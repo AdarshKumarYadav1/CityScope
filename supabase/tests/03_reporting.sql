@@ -389,6 +389,88 @@ begin
   );
 end $$;
 
+-- Check 13: Expired geocode_cache (> 48h) is ignored by submit_new_issue
+do $$
+declare
+  v_cat uuid;
+  v_issue_id uuid;
+  v_rec record;
+begin
+  select id into v_cat from public.categories where slug = 'roads-potholes';
+
+  insert into public.geocode_cache (key, response, created_at)
+  values (
+    public.geocode_cache_key(23.2400, 77.4400),
+    '{"location_name":"Expired Place, Bhopal","locality":"Expired Locality"}'::jsonb,
+    now() - interval '49 hours'
+  )
+  on conflict (key) do update set
+    response = excluded.response,
+    created_at = excluded.created_at;
+
+  perform set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  execute 'set local role authenticated';
+
+  v_issue_id := public.submit_new_issue(v_cat, 'Expired cache pin', null, 23.2400, 77.4400, 2::smallint, 1, '[]'::jsonb);
+
+  execute 'reset role';
+
+  select location_name, locality into v_rec from public.issues where id = v_issue_id;
+  insert into _test_results (name, expected, actual, passed)
+  values (
+    '13. Expired geocode_cache (>48h) ignored in submit_new_issue',
+    'location_name=NULL, locality=NULL',
+    format('location_name=%s, locality=%s', coalesce(v_rec.location_name, 'NULL'), coalesce(v_rec.locality, 'NULL')),
+    (v_rec.location_name is null and v_rec.locality is null)
+  );
+end $$;
+
+-- Check 14: reserve_geocode_slot refuses without advancing next_allowed_at when wait > max_wait_ms
+do $$
+declare
+  v_before timestamptz;
+  v_after timestamptz;
+  v_slot record;
+begin
+  update public.geocode_rate_limit set next_allowed_at = clock_timestamp() + interval '10 seconds' where id = 1;
+  select next_allowed_at into v_before from public.geocode_rate_limit where id = 1;
+
+  select * into v_slot from public.reserve_geocode_slot();
+  select next_allowed_at into v_after from public.geocode_rate_limit where id = 1;
+
+  insert into _test_results (name, expected, actual, passed)
+  values (
+    '14. reserve_geocode_slot refuses when wait > max_wait_ms without advancing',
+    'slot_at=NULL, unchanged=true',
+    format('slot_at=%s, unchanged=%s', coalesce(v_slot.slot_at::text, 'NULL'), v_before = v_after),
+    (v_slot.slot_at is null and v_before = v_after)
+  );
+end $$;
+
+-- Check 15: Missing setting fails loudly with ERR_SETTINGS_MISSING
+do $$
+declare
+  v_cat uuid;
+  v_failed boolean := false;
+begin
+  select id into v_cat from public.categories where slug = 'roads-potholes';
+  delete from public.settings where key = 'report_limits';
+
+  perform set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+  execute 'set local role authenticated';
+
+  begin
+    perform public.submit_new_issue(v_cat, 'No settings', null, 23.25, 77.41, 2::smallint, 1, '[]'::jsonb);
+  exception when others then
+    if sqlerrm like '%ERR_SETTINGS_MISSING%' then v_failed := true; end if;
+  end;
+
+  execute 'reset role';
+
+  insert into _test_results (name, expected, actual, passed)
+  values ('15. Missing setting raises ERR_SETTINGS_MISSING loudly', 'true', v_failed::text, v_failed);
+end $$;
+
 select check_id, name, expected, actual, passed
 from (
   select

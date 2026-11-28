@@ -47,6 +47,7 @@ export function validateReportForm(input: ReportValidationInput): string | null 
 
 export function mapSubmitError(error: { message?: string } | null | undefined): string {
   const msg = error?.message ?? '';
+  if (msg.includes('ERR_SETTINGS_MISSING')) return 'report.settingsMissing';
   if (msg.includes('ERR_OUTSIDE_CITY')) return 'report.outsideCityError';
   if (msg.includes('ERR_TITLE_REQUIRED')) return 'report.titleRequired';
   if (msg.includes('ERR_TITLE_TOO_LONG')) return 'report.titleTooLong';

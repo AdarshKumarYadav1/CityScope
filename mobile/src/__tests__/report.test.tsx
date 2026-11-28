@@ -134,6 +134,7 @@ describe('Phase 3 Report Form Validation, Media Limits & i18n', () => {
 
     expect(mapSubmitError({ message: 'ERR_OUTSIDE_CITY' })).toBe('report.outsideCityError');
     expect(mapSubmitError({ message: 'ERR_IMAGE_TOO_LARGE' })).toBe('report.imageTooLarge');
+    expect(mapSubmitError({ message: 'ERR_SETTINGS_MISSING' })).toBe('report.settingsMissing');
   });
 
   it('keeps English and Hindi i18n keys completely aligned', () => {

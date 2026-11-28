@@ -142,8 +142,8 @@ values
   ),
   (
     'geocode',
-    '{"min_interval_ms": 1000, "cache_decimals": 4, "max_wait_ms": 5000, "locality_fields": ["neighbourhood", "suburb", "residential", "quarter", "village", "town"]}'::jsonb,
-    'Geocoding rate limit interval, cache precision, max queue wait, and locality extraction order'
+    '{"min_interval_ms": 1000, "cache_decimals": 4, "max_wait_ms": 5000, "cache_ttl_hours": 48, "locality_fields": ["neighbourhood", "suburb", "residential", "quarter", "village", "town"]}'::jsonb,
+    'Geocoding rate limit interval, cache precision, max queue wait, cache TTL hours, and locality extraction order'
   ),
   (
     'report_limits',

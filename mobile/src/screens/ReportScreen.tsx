@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
@@ -278,6 +278,75 @@ export function ReportScreen({ navigation }: Props) {
     void loadFormConfig();
   }, [loadFormConfig]);
 
+  async function processPickerAsset(
+    asset: ImagePicker.ImagePickerAsset,
+    mediaLimits: MediaLimits
+  ) {
+    if (asset.type === 'video') {
+      const sizeBytes =
+        typeof asset.fileSize === 'number' ? asset.fileSize : await getFileSizeBytes(asset.uri);
+      const videoErr = validateVideoAgainstLimits(sizeBytes, asset.duration, mediaLimits);
+      if (videoErr === 'report.videoTooLong') {
+        setErrorParams({ max: mediaLimits.max_video_seconds });
+        setErrorKey(videoErr);
+        return;
+      }
+      if (videoErr === 'report.videoTooLarge') {
+        setErrorParams({ max: mediaLimits.max_video_mb });
+        setErrorKey(videoErr);
+        return;
+      }
+      setMedia({
+        uri: asset.uri,
+        kind: 'video',
+        mimeType: asset.mimeType || 'video/mp4',
+        sizeBytes,
+        durationSeconds: asset.duration ? Math.round(asset.duration / 1000) : undefined,
+      });
+    } else {
+      const compressed = await compressPhotoWithinLimit(asset.uri, mediaLimits.max_image_kb);
+      setMedia({
+        uri: compressed.uri,
+        kind: 'photo',
+        mimeType: compressed.mimeType,
+        sizeBytes: compressed.sizeBytes,
+      });
+    }
+  }
+
+  async function handleCaptureMedia(mode: 'photo' | 'video') {
+    if (!config) return;
+    setErrorKey(null);
+    setProcessingMedia(true);
+
+    try {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) {
+        setErrorKey('report.cameraPermissionDenied');
+        return;
+      }
+
+      const res = await ImagePicker.launchCameraAsync({
+        mediaTypes: mode === 'video' ? ['videos'] : ['images'],
+        videoMaxDuration: mode === 'video' ? config.mediaLimits.max_video_seconds : undefined,
+        quality: 1,
+      });
+
+      if (res.canceled || res.assets.length === 0) return;
+
+      await processPickerAsset(res.assets[0], config.mediaLimits);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'ERR_IMAGE_TOO_LARGE') {
+        setErrorParams({ max: config.mediaLimits.max_image_kb });
+        setErrorKey('report.imageTooLarge');
+      } else {
+        setErrorKey('report.mediaUploadError');
+      }
+    } finally {
+      setProcessingMedia(false);
+    }
+  }
+
   async function handlePickMedia() {
     if (!config) return;
     setErrorKey(null);
@@ -286,7 +355,7 @@ export function ReportScreen({ navigation }: Props) {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) {
-        setErrorKey('report.mediaUploadError');
+        setErrorKey('report.mediaPermissionDenied');
         return;
       }
 
@@ -297,40 +366,7 @@ export function ReportScreen({ navigation }: Props) {
 
       if (res.canceled || res.assets.length === 0) return;
 
-      const asset = res.assets[0];
-      if (asset.type === 'video') {
-        const sizeBytes =
-          typeof asset.fileSize === 'number' ? asset.fileSize : await getFileSizeBytes(asset.uri);
-        const videoErr = validateVideoAgainstLimits(sizeBytes, asset.duration, config.mediaLimits);
-        if (videoErr === 'report.videoTooLong') {
-          setErrorParams({ max: config.mediaLimits.max_video_seconds });
-          setErrorKey(videoErr);
-          return;
-        }
-        if (videoErr === 'report.videoTooLarge') {
-          setErrorParams({ max: config.mediaLimits.max_video_mb });
-          setErrorKey(videoErr);
-          return;
-        }
-        setMedia({
-          uri: asset.uri,
-          kind: 'video',
-          mimeType: asset.mimeType || 'video/mp4',
-          sizeBytes,
-          durationSeconds: asset.duration ? Math.round(asset.duration / 1000) : undefined,
-        });
-      } else {
-        const compressed = await compressPhotoWithinLimit(
-          asset.uri,
-          config.mediaLimits.max_image_kb
-        );
-        setMedia({
-          uri: compressed.uri,
-          kind: 'photo',
-          mimeType: compressed.mimeType,
-          sizeBytes: compressed.sizeBytes,
-        });
-      }
+      await processPickerAsset(res.assets[0], config.mediaLimits);
     } catch (err) {
       if (err instanceof Error && err.message === 'ERR_IMAGE_TOO_LARGE') {
         setErrorParams({ max: config.mediaLimits.max_image_kb });
@@ -524,7 +560,14 @@ export function ReportScreen({ navigation }: Props) {
           ) : placeName ? (
             <View>
               <Text className="text-sm font-medium text-foreground">{placeName}</Text>
-              <Text className="text-xs text-muted mt-0.5">{t('report.geocodeAttribution')}</Text>
+              <Pressable
+                onPress={() => void Linking.openURL('https://locationiq.com')}
+                accessibilityRole="link"
+                accessibilityLabel={t('report.geocodeAttribution')}
+                className="min-h-[44px] justify-center"
+              >
+                <Text className="text-xs text-muted underline">{t('report.geocodeAttribution')}</Text>
+              </Pressable>
             </View>
           ) : geocodeFailed ? (
             <Text className="text-xs text-muted">{t('report.nameUnavailable')}</Text>
@@ -572,13 +615,35 @@ export function ReportScreen({ navigation }: Props) {
             />
           </Card>
         ) : (
-          <Button
-            label={processingMedia ? t('report.processingMedia') : t('report.pickMedia')}
-            variant="secondary"
-            onPress={() => void handlePickMedia()}
-            loading={processingMedia}
-            disabled={busy}
-          />
+          <View className="gap-2">
+            <View className="flex-row gap-2">
+              <View className="flex-1">
+                <Button
+                  label={processingMedia ? t('report.processingMedia') : t('report.takePhoto')}
+                  variant="secondary"
+                  onPress={() => void handleCaptureMedia('photo')}
+                  loading={processingMedia}
+                  disabled={busy}
+                />
+              </View>
+              <View className="flex-1">
+                <Button
+                  label={processingMedia ? t('report.processingMedia') : t('report.recordVideo')}
+                  variant="secondary"
+                  onPress={() => void handleCaptureMedia('video')}
+                  loading={processingMedia}
+                  disabled={busy}
+                />
+              </View>
+            </View>
+            <Button
+              label={processingMedia ? t('report.processingMedia') : t('report.pickMedia')}
+              variant="secondary"
+              onPress={() => void handlePickMedia()}
+              loading={processingMedia}
+              disabled={busy}
+            />
+          </View>
         )}
       </FormSection>
 
