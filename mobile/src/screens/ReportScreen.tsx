@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
@@ -7,6 +7,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { LocationPickerMap } from '../components/LocationPickerMap';
+import { SimilarIssuesModal, type SimilarCategoryInfo } from '../components/SimilarIssuesModal';
 import {
   Banner,
   Button,
@@ -26,6 +27,12 @@ import {
   type SelectedMedia,
 } from '../lib/mediaHelper';
 import {
+  findSimilarIssues,
+  submitNewIssueReport,
+  type SimilarIssueMatch,
+} from '../lib/duplicates';
+import {
+  mapDuplicateCheckError,
   mapSubmitError,
   validateReportForm,
   type MediaLimits,
@@ -40,6 +47,7 @@ interface CategoryRow {
   slug: string;
   name_en: string;
   name_hi: string;
+  is_individual: boolean;
   sort_order: number;
 }
 
@@ -123,9 +131,21 @@ export function ReportScreen({ navigation }: Props) {
 
   const [media, setMedia] = useState<SelectedMedia | null>(null);
   const [processingMedia, setProcessingMedia] = useState(false);
-  const [submittingStage, setSubmittingStage] = useState<'idle' | 'uploading' | 'submitting'>('idle');
+  const [submittingStage, setSubmittingStage] = useState<
+    'idle' | 'checking' | 'uploading' | 'submitting'
+  >('idle');
+  const [similarIssues, setSimilarIssues] = useState<SimilarIssueMatch[]>([]);
+  const [similarModalOpen, setSimilarModalOpen] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [errorParams, setErrorParams] = useState<Record<string, unknown>>({});
+
+  const categoriesById = useMemo(() => {
+    const map = new Map<string, SimilarCategoryInfo>();
+    for (const cat of config?.categories ?? []) {
+      map.set(cat.id, cat);
+    }
+    return map;
+  }, [config]);
 
   const reverseGeocodePin = useCallback(async (lat: number, lon: number) => {
     const seq = ++geocodeSeqRef.current;
@@ -206,7 +226,7 @@ export function ReportScreen({ navigation }: Props) {
       const [catRes, cityRes, settingsRes] = await Promise.all([
         supabase
           .from('categories')
-          .select('id, slug, name_en, name_hi, sort_order')
+          .select('id, slug, name_en, name_hi, is_individual, sort_order')
           .eq('is_active', true)
           .order('sort_order', { ascending: true }),
         supabase
@@ -256,9 +276,11 @@ export function ReportScreen({ navigation }: Props) {
       };
 
       setConfig(loaded);
-      if (loaded.peopleAffectedOptions.length > 0 && !loaded.peopleAffectedOptions.includes(peopleAffected)) {
-        setPeopleAffected(loaded.peopleAffectedOptions[0]);
-      }
+      setPeopleAffected((prev) =>
+        loaded.peopleAffectedOptions.length > 0 && !loaded.peopleAffectedOptions.includes(prev)
+          ? loaded.peopleAffectedOptions[0]
+          : prev
+      );
 
       const firstCenter = loaded.cities.length > 0 ? getCityCenter(loaded.cities[0]) : null;
       if (firstCenter) {
@@ -272,7 +294,7 @@ export function ReportScreen({ navigation }: Props) {
     } finally {
       setLoadingConfig(false);
     }
-  }, [locateFromGps, peopleAffected]);
+  }, [locateFromGps]);
 
   useEffect(() => {
     void loadFormConfig();
@@ -379,8 +401,43 @@ export function ReportScreen({ navigation }: Props) {
     }
   }
 
+  async function submitNewIssueWithPreservedForm() {
+    if (!config || !profile || !categoryId || pinLat === null || pinLon === null) return;
+    setErrorKey(null);
+    setErrorParams({});
+
+    try {
+      const mediaPayload: Array<{ storage_path: string }> = [];
+      if (media) {
+        setSubmittingStage('uploading');
+        const storagePath = await uploadIssueMedia(profile.id, media);
+        mediaPayload.push({ storage_path: storagePath });
+      }
+
+      setSubmittingStage('submitting');
+      await submitNewIssueReport({
+        categoryId,
+        title,
+        description: description.trim() || null,
+        latitude: pinLat,
+        longitude: pinLon,
+        urgency,
+        peopleAffected,
+        media: mediaPayload,
+      });
+
+      Alert.alert(t('report.successTitle'), t('report.successMessage'), [
+        { text: t('common.ok'), onPress: () => navigation.goBack() },
+      ]);
+    } catch (err) {
+      setErrorKey(mapSubmitError(err as { message?: string }));
+    } finally {
+      setSubmittingStage('idle');
+    }
+  }
+
   async function handleSubmit() {
-    if (!config || !profile) return;
+    if (!config || !profile || submittingStage !== 'idle') return;
     setErrorKey(null);
     setErrorParams({});
 
@@ -403,37 +460,27 @@ export function ReportScreen({ navigation }: Props) {
       return;
     }
 
-    try {
-      const mediaPayload: Array<{ storage_path: string }> = [];
-      if (media) {
-        setSubmittingStage('uploading');
-        const storagePath = await uploadIssueMedia(profile.id, media);
-        mediaPayload.push({ storage_path: storagePath });
-      }
+    if (!categoryId || pinLat === null || pinLon === null) return;
 
-      setSubmittingStage('submitting');
-      const { error } = await supabase.rpc('submit_new_issue', {
-        p_category_id: categoryId,
-        p_title: title.trim(),
-        p_description: description.trim() || null,
-        p_latitude: pinLat,
-        p_longitude: pinLon,
-        p_urgency: urgency,
-        p_people_affected: peopleAffected,
-        p_media: mediaPayload,
+    try {
+      setSubmittingStage('checking');
+      const matches = await findSimilarIssues({
+        categoryId,
+        latitude: pinLat,
+        longitude: pinLon,
+        title,
       });
 
-      if (error) {
-        setErrorKey(mapSubmitError(error));
+      if (matches.length > 0) {
+        setSimilarIssues(matches);
+        setSimilarModalOpen(true);
+        setSubmittingStage('idle');
         return;
       }
 
-      Alert.alert(t('report.successTitle'), t('report.successMessage'), [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      await submitNewIssueWithPreservedForm();
     } catch (err) {
-      setErrorKey(mapSubmitError(err as { message?: string }));
-    } finally {
+      setErrorKey(mapDuplicateCheckError(err as { message?: string }));
       setSubmittingStage('idle');
     }
   }
@@ -649,7 +696,9 @@ export function ReportScreen({ navigation }: Props) {
 
       <Button
         label={
-          submittingStage === 'uploading'
+          submittingStage === 'checking'
+            ? t('report.checkingDuplicates')
+            : submittingStage === 'uploading'
             ? t('report.uploadingMedia')
             : submittingStage === 'submitting'
             ? t('report.submitting')
@@ -659,6 +708,23 @@ export function ReportScreen({ navigation }: Props) {
         loading={submittingStage !== 'idle'}
         disabled={busy}
         className="mt-2 mb-4"
+      />
+
+      <SimilarIssuesModal
+        visible={similarModalOpen}
+        issues={similarIssues}
+        categoriesById={categoriesById}
+        peopleAffectedOptions={config.peopleAffectedOptions}
+        submittingNewIssue={submittingStage === 'uploading' || submittingStage === 'submitting'}
+        onClose={() => setSimilarModalOpen(false)}
+        onDifferentIssue={() => {
+          setSimilarModalOpen(false);
+          void submitNewIssueWithPreservedForm();
+        }}
+        onSupportComplete={() => {
+          setSimilarModalOpen(false);
+          navigation.goBack();
+        }}
       />
     </Screen>
   );

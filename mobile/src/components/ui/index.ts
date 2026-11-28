@@ -7,3 +7,4 @@ export { Banner } from './Banner';
 export { LoadingState } from './LoadingState';
 export { EmptyState } from './EmptyState';
 export { FormSection } from './FormSection';
+export { StatusBadge } from './StatusBadge';

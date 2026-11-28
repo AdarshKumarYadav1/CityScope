@@ -47,7 +47,9 @@ export function validateReportForm(input: ReportValidationInput): string | null 
 
 export function mapSubmitError(error: { message?: string } | null | undefined): string {
   const msg = error?.message ?? '';
+  if (msg.includes('ERR_UNAUTHENTICATED')) return 'report.unauthenticatedError';
   if (msg.includes('ERR_SETTINGS_MISSING')) return 'report.settingsMissing';
+  if (msg.includes('ERR_INVALID_COORDINATES')) return 'report.invalidCoordinatesError';
   if (msg.includes('ERR_OUTSIDE_CITY')) return 'report.outsideCityError';
   if (msg.includes('ERR_TITLE_REQUIRED')) return 'report.titleRequired';
   if (msg.includes('ERR_TITLE_TOO_LONG')) return 'report.titleTooLong';
@@ -56,13 +58,29 @@ export function mapSubmitError(error: { message?: string } | null | undefined): 
   if (msg.includes('ERR_IMAGE_TOO_LARGE')) return 'report.imageTooLarge';
   if (msg.includes('ERR_VIDEO_TOO_LARGE')) return 'report.videoTooLarge';
   if (msg.includes('ERR_TOO_MANY_MEDIA')) return 'report.tooManyMedia';
-  if (msg.includes('ERR_INVALID_MEDIA_TYPE') || msg.includes('ERR_INVALID_MEDIA_PATH')) {
+  if (
+    msg.includes('ERR_INVALID_MEDIA_TYPE') ||
+    msg.includes('ERR_INVALID_MEDIA_PATH') ||
+    msg.includes('ERR_INVALID_MEDIA') ||
+    msg.includes('ERR_MEDIA_NOT_FOUND')
+  ) {
     return 'report.mediaUploadError';
   }
+  if (msg.includes('ERR_ALREADY_SUPPORTED')) return 'report.alreadySupportedError';
+  if (msg.includes('ERR_SELF_SUPPORT')) return 'report.selfSupportError';
+  if (msg.includes('ERR_ISSUE_RESOLVED')) return 'report.issueResolvedError';
+  if (msg.includes('ERR_ISSUE_REJECTED')) return 'report.issueRejectedError';
+  if (msg.includes('ERR_ISSUE_NOT_ACTIVE')) return 'report.issueNotActiveError';
+  if (msg.includes('ERR_ISSUE_NOT_FOUND')) return 'report.issueNotFoundError';
 
   const lower = msg.toLowerCase();
   if (lower.includes('fetch') || lower.includes('network') || lower.includes('failed')) {
     return 'auth.networkError';
   }
   return 'report.submitError';
+}
+
+export function mapDuplicateCheckError(error: { message?: string } | null | undefined): string {
+  const mapped = mapSubmitError(error);
+  return mapped === 'report.submitError' ? 'report.duplicateCheckError' : mapped;
 }
