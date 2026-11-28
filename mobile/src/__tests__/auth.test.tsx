@@ -1,0 +1,150 @@
+import React from 'react';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import App from '../../App';
+import i18n from '../i18n';
+
+const mockSignInWithPassword = jest.fn();
+const mockSignUp = jest.fn();
+const mockSignOut = jest.fn();
+const mockGetSession = jest.fn();
+const mockOnAuthStateChange = jest.fn();
+const mockProfileSelectSingle = jest.fn();
+const mockProfileUpdateEq = jest.fn();
+
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+
+jest.mock('react-native-webview', () => ({
+  WebView: () => null,
+}));
+
+jest.mock('expo-location', () => ({
+  getForegroundPermissionsAsync: jest.fn().mockResolvedValue({ granted: false }),
+  requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ granted: false }),
+  getCurrentPositionAsync: jest.fn(),
+  Accuracy: { Balanced: 3 },
+}));
+
+jest.mock('expo-image-picker', () => ({
+  requestMediaLibraryPermissionsAsync: jest.fn(),
+  launchImageLibraryAsync: jest.fn(),
+}));
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn().mockResolvedValue(null),
+  setItem: jest.fn().mockResolvedValue(undefined),
+  removeItem: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn().mockResolvedValue(null),
+  setItemAsync: jest.fn().mockResolvedValue(undefined),
+  deleteItemAsync: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('../lib/supabase', () => ({
+  supabase: {
+    auth: {
+      signInWithPassword: (...args: unknown[]) => mockSignInWithPassword(...args),
+      signUp: (...args: unknown[]) => mockSignUp(...args),
+      signOut: (...args: unknown[]) => mockSignOut(...args),
+      getSession: (...args: unknown[]) => mockGetSession(...args),
+      onAuthStateChange: (...args: unknown[]) => mockOnAuthStateChange(...args),
+    },
+    from: (table: string) => {
+      if (table === 'profiles') {
+        return {
+          select: () => ({
+            eq: () => ({
+              single: () => mockProfileSelectSingle(),
+            }),
+          }),
+          update: (values: unknown) => ({
+            eq: (...args: unknown[]) => mockProfileUpdateEq(values, ...args),
+          }),
+        };
+      }
+      throw new Error(`Unexpected table: ${table}`);
+    },
+  },
+}));
+
+describe('Mobile Phase 2 Auth & Language', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await i18n.changeLanguage('en');
+
+    mockGetSession.mockResolvedValue({ data: { session: null } });
+    mockOnAuthStateChange.mockReturnValue({
+      data: { subscription: { unsubscribe: jest.fn() } },
+    });
+    mockSignOut.mockResolvedValue({ error: null });
+    mockProfileUpdateEq.mockResolvedValue({ error: null });
+  });
+
+  it('validates required email, email format, and required password on login', async () => {
+    const { getByText, getByPlaceholderText, findByText } = await render(<App />);
+
+    const signInBtn = await findByText('Sign In');
+    await fireEvent.press(signInBtn);
+    expect(await findByText('Email is required.')).toBeTruthy();
+
+    await fireEvent.changeText(getByPlaceholderText('you@example.com'), 'invalid-email');
+    await fireEvent.press(getByText('Sign In'));
+    expect(await findByText('Please enter a valid email address.')).toBeTruthy();
+
+    await fireEvent.changeText(getByPlaceholderText('you@example.com'), 'citizen@test.com');
+    await fireEvent.press(getByText('Sign In'));
+    expect(await findByText('Password is required.')).toBeTruthy();
+    expect(mockSignInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it('switches language while signed in and updates profiles.language', async () => {
+    mockSignInWithPassword.mockResolvedValue({
+      data: {
+        user: { id: 'cit-1', email: 'citizen@test.com' },
+        session: { user: { id: 'cit-1', email: 'citizen@test.com' } },
+      },
+      error: null,
+    });
+    mockProfileSelectSingle.mockResolvedValue({
+      data: { id: 'cit-1', full_name: 'Asha', role: 'citizen', language: 'en' },
+      error: null,
+    });
+
+    const { getByText, getByPlaceholderText, findByText } = await render(<App />);
+
+    await findByText('Sign In');
+    await fireEvent.changeText(getByPlaceholderText('you@example.com'), 'citizen@test.com');
+    await fireEvent.changeText(getByPlaceholderText('Enter your password'), 'pass123');
+    await fireEvent.press(getByText('Sign In'));
+
+    expect(await findByText('Welcome, Asha')).toBeTruthy();
+
+    await fireEvent.press(getByText('हिन्दी'));
+
+    await waitFor(() => {
+      expect(getByText('स्वागत है, Asha')).toBeTruthy();
+    });
+    expect(mockProfileUpdateEq).toHaveBeenCalledWith({ language: 'hi' }, 'id', 'cit-1');
+  });
+
+  it('defers profile lookup out of onAuthStateChange callback to avoid deadlock', async () => {
+    let authCallback: ((event: string, session: unknown) => void) | undefined;
+    mockOnAuthStateChange.mockImplementation((cb: (event: string, session: unknown) => void) => {
+      authCallback = cb;
+      return { data: { subscription: { unsubscribe: jest.fn() } } };
+    });
+    mockProfileSelectSingle.mockResolvedValue({
+      data: { id: 'cit-2', full_name: 'Vikram', role: 'citizen', language: 'en' },
+      error: null,
+    });
+
+    const { findByText } = await render(<App />);
+    await findByText('Sign In');
+
+    authCallback?.('SIGNED_IN', { user: { id: 'cit-2', email: 'v@test.com' } });
+    expect(mockProfileSelectSingle).not.toHaveBeenCalled();
+
+    expect(await findByText('Welcome, Vikram')).toBeTruthy();
+  });
+});

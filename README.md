@@ -1,40 +1,58 @@
 # Civic Issue Platform
 
-Crowdsourced civic issue reporting and resolution platform (Phase 1: Foundation).
+Crowdsourced civic issue reporting and resolution platform (Phase 3: Reporting, GPS & Pin, Media Upload, Reverse Geocoder).
 
 ## Repository Structure
 
 - `mobile/` — Citizen mobile app (Expo + React Native + TypeScript)
 - `admin/` — Municipal admin web dashboard (React + Vite + TypeScript + Tailwind CSS)
-- `supabase/` — Supabase CLI config, ordered SQL migrations, configuration seed, and SQL verification tests
+- `supabase/` — Supabase CLI config, ordered SQL migrations, Edge Functions, configuration seed, and verification tests
 
 ## Prerequisites
 
 - Node.js 20+ and npm
 - A Supabase project (free tier supported)
-- Optional: Docker + Supabase CLI (`npx supabase`) for local database development
+- Optional: Docker + Supabase CLI (`npx supabase`) for local database development (remote deployment uses `--use-api` and does not require Docker)
 
-## 1. Database Setup (Supabase)
+## 1. Database, Auth & Edge Function Setup (Supabase)
 
-1. Create a new project at [supabase.com](https://supabase.com).
-2. In the Supabase Dashboard, go to **SQL Editor** and run the migrations in order:
-   - `supabase/migrations/00001_extensions_and_enums.sql`
-   - `supabase/migrations/00002_tables_and_indexes.sql`
-   - `supabase/migrations/00003_rls_and_views.sql`
-   - `supabase/migrations/00004_storage.sql`
-   *(Alternatively, link your project with `npx supabase link --project-ref <ref>` and run `npx supabase db push`.)*
-3. Run `supabase/seed.sql` in the SQL Editor to load Bhopal, the 8 starter departments, 13 categories, and default settings.
-4. Run `supabase/tests/01_rls_and_schema.sql` in the SQL Editor to verify RLS, views, and constraints.
+1. Link and push migrations:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>
+   npx supabase db push --remote
+   npx supabase db push --include-seed --remote
+   ```
+2. **Disable Email Confirmation (Prototype)**:
+   - In the Supabase Dashboard, go to **Authentication → Providers → Email**.
+   - Toggle **Confirm email** to **OFF** and save.
+3. **Set Nominatim User-Agent Secret & Deploy `reverse-geocode`**:
+   OpenStreetMap Nominatim requires an identifying `User-Agent` containing a real contact email or website URL:
+   ```bash
+   npx supabase secrets set NOMINATIM_USER_AGENT="CivicIssuePlatform/1.0 (<your-contact-email-or-url>)"
+   npx supabase secrets list
+   npx supabase functions deploy reverse-geocode --use-api --remote
+   ```
+4. **Run SQL verification tests**:
+   - `supabase/tests/01_rls_and_schema.sql`
+   - `supabase/tests/02_auth_profiles.sql`
+   - `supabase/tests/03_reporting.sql`
+5. **Run Edge Function integration tests** (`reverse-geocode`):
+   Create `supabase/tests/.test-login` (gitignored) from `supabase/tests/.test-login.example` with a real test citizen's email and password, then run:
+   ```bash
+   node supabase/tests/test_reverse_geocode.mjs
+   ```
 
 ### Creating the First Admin
 
-Admins are never created through the apps. After a user signs up in Supabase Auth, promote them to `admin` in the SQL Editor:
-
-```sql
-update public.profiles
-set role = 'admin'
-where id = '<user-uuid-from-auth-users>';
-```
+Admins are never created through the apps.
+1. Register a user in the mobile app (or add a user in Supabase Dashboard → **Authentication → Users**).
+2. Promote that user to `admin` in the Supabase SQL Editor:
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where id = '<user-uuid-from-auth-users>';
+   ```
 
 ## 2. Admin Web App (`admin/`)
 
@@ -46,9 +64,10 @@ npm install
 npm run dev
 ```
 
-To typecheck and build:
+To test, typecheck, and build:
 
 ```bash
+npx vitest run
 npx tsc --noEmit
 npm run build
 ```
@@ -60,5 +79,50 @@ cd mobile
 cp .env.example .env
 # Fill in EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY
 npm install
-npx expo start
+npx expo start -c
 ```
+
+*(Use `-c` to clear the Metro cache after Tailwind/NativeWind config changes.)*
+
+To test and typecheck:
+
+```bash
+npm test
+npx tsc --noEmit
+```
+
+## 4. Phase 3 Manual Test Checklist
+
+1. **Full happy path (GPS + photo + submit)**:
+   - Open `mobile/` in Expo Go, tap **Report an Issue**, grant GPS permission, adjust the pin on the map, confirm the resolved place name appears underneath, attach a photo, choose urgency/people affected, and submit.
+   - Confirm in Supabase SQL Editor:
+     - `public.issues` has the new row with coordinates, `location_name`, and `locality`.
+     - `public.reports` has the `'original'` report row.
+     - `public.media` has the `'report'` media row.
+     - `public.status_history` has the initial row (`from_status is null`, `to_status = 'reported'`).
+     - The uploaded file exists in the private `issue-media` Storage bucket under `<user_id>/`.
+2. **GPS denied**:
+   - Deny location permission and open **Report an Issue**; confirm the pin starts at Bhopal's center and can be dragged/tapped manually.
+3. **Over-length video**:
+   - Try picking a video longer than `media_limits.max_video_seconds` (30s); confirm it is refused with the translated error before uploading.
+4. **Pin outside Bhopal**:
+   - Move the pin outside Bhopal's bounds and submit; confirm the hint appears and the database refuses submission with the translated out-of-city error.
+5. **Airplane mode**:
+   - Turn on Airplane mode and submit; confirm a translated network error is shown and no half-saved issue/report exists in the database.
+6. **Hindi form**:
+   - Switch to **हिन्दी** and verify all category names, labels, buttons, and errors display in Hindi.
+
+## 5. Phase 3U Manual Visual Checklist (Mobile UI)
+
+1. **Every screen in English and in Hindi**:
+   - Check Login, Register, Home, and ReportScreen (plus Category modal) in both **English** and **हिन्दी**.
+   - Verify Devanagari matras/vowels have no clipped top or bottom edges.
+2. **Long Hindi text**:
+   - Type a long Hindi string in Full Name, Title, and Description fields and confirm wrapping/scrolling works cleanly without clipping.
+3. **360 dp phone width**:
+   - Check on a narrow (~360 dp) phone/viewport that headers (`appName` + `LanguageSwitcher`) and chip rows (`Urgency`, `People Affected`) wrap cleanly without horizontal overflow.
+4. **Keyboard open on every form**:
+   - Focus Email, Password, Full Name, Title, and Description (multiline) and confirm `KeyboardAvoidingView` keeps the focused field and submit button reachable.
+5. **Error, loading, and empty states**:
+   - Trigger validation/network errors on Login, Register, and ReportScreen; verify red `Banner` and field error text are clearly readable.
+   - Verify `LoadingState` on app boot and ReportScreen load, and the `LocationPickerMap` container + loading overlay + resolved address box.

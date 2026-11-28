@@ -32,6 +32,8 @@ Thumbs.db
 *.swp
 *.swo
 
-# Supabase local
+# Supabase local & test credentials
 supabase/.temp/
 supabase/.branches/
+supabase/tests/.test-login
+!supabase/tests/.test-login.example

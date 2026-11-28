@@ -42,7 +42,9 @@ begin
     (v_citizen_a, 'Citizen A', 'citizen'),
     (v_citizen_b, 'Citizen B', 'citizen'),
     (v_admin, 'Admin User', 'admin')
-  on conflict (id) do nothing;
+  on conflict (id) do update set
+    full_name = excluded.full_name,
+    role = excluded.role;
 
   insert into public.issues (id, city_id, category_id, title, location, location_name, locality, created_by)
   values
@@ -108,9 +110,9 @@ begin
   insert into _test_results (name, expected, actual, passed)
   values (
     '2. Seed counts',
-    'cities=1, depts=8, cats=13, settings=12',
+    'cities=1, depts=8, cats=13, settings>=12',
     format('cities=%s, depts=%s, cats=%s, settings=%s', v_cities, v_depts, v_cats, v_settings),
-    (v_cities = 1 and v_depts = 8 and v_cats = 13 and v_settings = 12)
+    (v_cities = 1 and v_depts = 8 and v_cats = 13 and v_settings >= 12)
   );
 end $$;
 

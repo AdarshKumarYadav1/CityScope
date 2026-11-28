@@ -1,15 +1,27 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { LoginPage } from './pages/LoginPage';
+import { DashboardPage } from './pages/DashboardPage';
+
 export function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-6">
-      <div className="max-w-md w-full rounded-xl bg-white shadow-sm border border-slate-200 p-6 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Civic Issue Platform — Admin
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Phase 1 foundation ready.
-        </p>
-      </div>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

@@ -142,8 +142,18 @@ values
   ),
   (
     'geocode',
-    '{"min_interval_ms": 1000, "cache_decimals": 4}'::jsonb,
-    'Geocoding rate limit interval and cache coordinate precision'
+    '{"min_interval_ms": 1000, "cache_decimals": 4, "max_wait_ms": 5000, "locality_fields": ["neighbourhood", "suburb", "residential", "quarter", "village", "town"]}'::jsonb,
+    'Geocoding rate limit interval, cache precision, max queue wait, and locality extraction order'
+  ),
+  (
+    'report_limits',
+    '{"title_max_length": 120, "description_max_length": 1000, "max_media_per_report": 1}'::jsonb,
+    'Character and attachment limits for citizen issue reports'
+  ),
+  (
+    'people_affected_options',
+    '[1, 5, 10, 25, 50, 100]'::jsonb,
+    'Allowed discrete options for the people affected selector'
   )
 on conflict (key) do update set
   value = excluded.value,
