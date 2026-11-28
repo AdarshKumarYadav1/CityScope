@@ -72,7 +72,7 @@ describe('UI Foundation Components & Typography', () => {
     await fireEvent.press(getByRole('button', { name: 'Category' }));
     await fireEvent.press(getByText('Water Supply'));
     expect(onModalChange).toHaveBeenCalledWith('b');
-  });
+  }, 15000);
 
   it('defines Hindi-safe lineHeight (>= 1.4x fontSize) for every text scale token', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports

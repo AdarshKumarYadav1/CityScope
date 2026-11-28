@@ -65,6 +65,7 @@ export const en = {
     gpsDeniedHint: 'Location permission was denied or unavailable. Drag or tap on the map to set the pin manually.',
     outsideCityHint: 'Pin appears outside supported city bounds. Move it inside the city area.',
     geocoding: 'Looking up address...',
+    geocodeAttribution: 'Search by LocationIQ.com',
     nameUnavailable: 'Place name unavailable (coordinates will still be saved).',
     urgencyLabel: 'Urgency',
     urgencyLow: 'Low',

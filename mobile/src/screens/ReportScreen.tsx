@@ -522,7 +522,10 @@ export function ReportScreen({ navigation }: Props) {
           {geocoding ? (
             <Text className="text-xs text-muted">{t('report.geocoding')}</Text>
           ) : placeName ? (
-            <Text className="text-sm font-medium text-foreground">{placeName}</Text>
+            <View>
+              <Text className="text-sm font-medium text-foreground">{placeName}</Text>
+              <Text className="text-xs text-muted mt-0.5">{t('report.geocodeAttribution')}</Text>
+            </View>
           ) : geocodeFailed ? (
             <Text className="text-xs text-muted">{t('report.nameUnavailable')}</Text>
           ) : null}

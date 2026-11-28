@@ -65,6 +65,7 @@ export const hi = {
     gpsDeniedHint: 'स्थान की अनुमति नहीं मिली या उपलब्ध नहीं है। पिन सेट करने के लिए मानचित्र पर टैप करें या खींचें।',
     outsideCityHint: 'पिन समर्थित शहर की सीमा से बाहर दिखता है। कृपया इसे शहर क्षेत्र के अंदर लाएं।',
     geocoding: 'पता खोजा जा रहा है...',
+    geocodeAttribution: 'LocationIQ.com द्वारा खोज (Search by LocationIQ.com)',
     nameUnavailable: 'स्थान का नाम उपलब्ध नहीं है (निर्देशांक फिर भी सहेजे जाएंगे)।',
     urgencyLabel: 'तात्कालिकता',
     urgencyLow: 'कम',

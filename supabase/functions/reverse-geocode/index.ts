@@ -170,9 +170,9 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // 4. Require configured User-Agent before reserving a rate-limit slot
-    const userAgent = Deno.env.get('NOMINATIM_USER_AGENT')?.trim();
-    if (!userAgent) {
+    // 4. Require configured LocationIQ API key before reserving a rate-limit slot
+    const apiKey = Deno.env.get('LOCATIONIQ_API_KEY')?.trim();
+    if (!apiKey) {
       return jsonResponse({ ok: false, cached: false, location_name: null, locality: null });
     }
 
@@ -189,11 +189,13 @@ Deno.serve(async (req: Request) => {
       await new Promise((resolve) => setTimeout(resolve, waitMs + 5));
     }
 
-    // 6. Call Nominatim reverse API in English
+    // 6. Call LocationIQ reverse API in English (OSM-backed, Nominatim-compatible schema)
     const upstreamCalledAt = new Date().toISOString();
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
-      String(latitude)
-    )}&lon=${encodeURIComponent(String(longitude))}&addressdetails=1&accept-language=en`;
+    const url = `https://us1.locationiq.com/v1/reverse?key=${encodeURIComponent(
+      apiKey
+    )}&lat=${encodeURIComponent(String(latitude))}&lon=${encodeURIComponent(
+      String(longitude)
+    )}&format=json&addressdetails=1&accept-language=en`;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -202,7 +204,7 @@ Deno.serve(async (req: Request) => {
     try {
       upstreamRes = await fetch(url, {
         headers: {
-          'User-Agent': userAgent,
+          'Accept': 'application/json',
           'Accept-Language': 'en',
         },
         signal: controller.signal,
@@ -212,11 +214,14 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!upstreamRes.ok) {
+      const errSnippet = (await upstreamRes.text().catch(() => '')).slice(0, 120);
+      console.warn('reverse-geocode upstream HTTP error:', upstreamRes.status, upstreamRes.headers.get('server'), errSnippet);
       return jsonResponse({ ok: false, cached: false, location_name: null, locality: null });
     }
 
     const payload = (await upstreamRes.json()) as Record<string, unknown>;
     if (payload.error || !payload.address || typeof payload.address !== 'object') {
+      console.warn('reverse-geocode invalid payload:', Boolean(payload.error));
       return jsonResponse({ ok: false, cached: false, location_name: null, locality: null });
     }
 
@@ -241,7 +246,8 @@ Deno.serve(async (req: Request) => {
       location_name: locationName,
       locality,
     });
-  } catch {
+  } catch (err) {
+    console.error('reverse-geocode unexpected error:', err instanceof Error ? err.message : 'unknown');
     return jsonResponse({ ok: false, cached: false, location_name: null, locality: null });
   }
 });

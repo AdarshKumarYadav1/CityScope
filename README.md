@@ -26,10 +26,13 @@ Crowdsourced civic issue reporting and resolution platform (Phase 3: Reporting, 
 2. **Disable Email Confirmation (Prototype)**:
    - In the Supabase Dashboard, go to **Authentication → Providers → Email**.
    - Toggle **Confirm email** to **OFF** and save.
-3. **Set Nominatim User-Agent Secret & Deploy `reverse-geocode`**:
-   OpenStreetMap Nominatim requires an identifying `User-Agent` containing a real contact email or website URL:
+3. **Set LocationIQ API Key Secret & Deploy `reverse-geocode`**:
+   - Create a free LocationIQ account at [my.locationiq.com](https://my.locationiq.com) (free tier: **5,000 requests/day**, **2 requests/second**, no credit card required; requires `"Search by LocationIQ.com"` attribution and 48-hour max request-response cache TTL on the free plan).
+   - If the daily limit is reached, `reverse-geocode` returns `ok: false` and reports still save with coordinates and `null` names.
+   - Set the secret (and remove any old `NOMINATIM_USER_AGENT` if present) and deploy without Docker:
    ```bash
-   npx supabase secrets set NOMINATIM_USER_AGENT="CivicIssuePlatform/1.0 (<your-contact-email-or-url>)"
+   npx supabase secrets set LOCATIONIQ_API_KEY="<your-locationiq-token>"
+   npx supabase secrets unset NOMINATIM_USER_AGENT
    npx supabase secrets list
    npx supabase functions deploy reverse-geocode --use-api --remote
    ```
