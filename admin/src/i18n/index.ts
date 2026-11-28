@@ -28,6 +28,13 @@ export function setStoredLanguage(lang: 'en' | 'hi'): void {
   if (typeof window !== 'undefined') {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
   }
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = lang;
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = initialLanguage;
 }
 
 export default i18n;

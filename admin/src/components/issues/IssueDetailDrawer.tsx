@@ -1,0 +1,691 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  AlertTriangle,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  FileImage,
+  Lock,
+  MapPin,
+  ShieldAlert,
+  Users,
+  X,
+} from 'lucide-react';
+import { useCityScopeData } from '../../context/CityScopeDataContext';
+import { BACKEND_CAPABILITIES } from '../../lib/capabilities';
+import { formatDateTime, getLocalizedName } from '../../lib/format';
+import { PriorityBadge, SeverityMeter, StatusBadge } from '../ui/Badges';
+import type { EnrichedIssue, IssueStatus, LanguageCode } from '../../types/database';
+
+const WORKFLOW_STEPS: IssueStatus[] = [
+  'reported',
+  'verified',
+  'assigned',
+  'in_progress',
+  'resolved',
+];
+
+const NEXT_STEP_MAP: Partial<Record<IssueStatus, IssueStatus>> = {
+  reported: 'verified',
+  verified: 'assigned',
+  assigned: 'in_progress',
+  in_progress: 'resolved',
+};
+
+interface IssueDetailDrawerProps {
+  issue: EnrichedIssue | null;
+  onClose: () => void;
+}
+
+export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
+  const { t, i18n } = useTranslation();
+  const lang: LanguageCode = i18n.language === 'hi' ? 'hi' : 'en';
+  const {
+    categories,
+    departments,
+    media,
+    statusHistory,
+    profilesById,
+    updateIssueAttributes,
+    getSignedMediaUrl,
+  } = useCityScopeData();
+
+  const [selectedDeptId, setSelectedDeptId] = useState<string>('');
+  const [selectedSeverity, setSelectedSeverity] = useState<string>('');
+  const [savingDept, setSavingDept] = useState(false);
+  const [savingSeverity, setSavingSeverity] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  // Guarded workflow modal states (for UI validation & demonstration while Phase 7 RPCs are pending)
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [resolutionNote, setResolutionNote] = useState('');
+  const [resolutionFileName, setResolutionFileName] = useState<string | null>(null);
+  const [workflowValidationError, setWorkflowValidationError] = useState<string | null>(null);
+
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const [loadingMedia, setLoadingMedia] = useState(false);
+
+  const category = useMemo(
+    () => categories.find((c) => c.id === issue?.category_id) ?? null,
+    [categories, issue?.category_id]
+  );
+
+  const issueMedia = useMemo(
+    () => (issue ? media.filter((m) => m.issue_id === issue.id) : []),
+    [media, issue]
+  );
+
+  const issueHistory = useMemo(
+    () =>
+      issue
+        ? statusHistory
+            .filter((h) => h.issue_id === issue.id)
+            .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+        : [],
+    [statusHistory, issue]
+  );
+
+  useEffect(() => {
+    if (!issue) return;
+    setSelectedDeptId(issue.department_id ?? '');
+    setSelectedSeverity(issue.severity_override !== null ? String(issue.severity_override) : '');
+    setActionFeedback(null);
+    setRejectionReason('');
+    setResolutionNote('');
+    setResolutionFileName(null);
+    setWorkflowValidationError(null);
+  }, [issue]);
+
+  useEffect(() => {
+    if (!issue || issueMedia.length === 0) {
+      setSignedUrls({});
+      return;
+    }
+    let cancelled = false;
+    setLoadingMedia(true);
+
+    Promise.all(
+      issueMedia.map(async (item) => {
+        const url = await getSignedMediaUrl(item.storage_path);
+        return [item.id, url] as const;
+      })
+    )
+      .then((entries) => {
+        if (cancelled) return;
+        const map: Record<string, string> = {};
+        for (const [id, url] of entries) {
+          if (url) map[id] = url;
+        }
+        setSignedUrls(map);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingMedia(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [issue, issueMedia, getSignedMediaUrl]);
+
+  useEffect(() => {
+    if (!issue) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [issue, onClose]);
+
+  if (!issue) return null;
+
+  const isClosed = issue.status === 'resolved' || issue.status === 'rejected';
+  const nextStep = NEXT_STEP_MAP[issue.status];
+  const currentStepIdx = WORKFLOW_STEPS.indexOf(issue.status);
+
+  async function handleSaveDepartment() {
+    if (!issue) return;
+    setSavingDept(true);
+    setActionFeedback(null);
+    const res = await updateIssueAttributes(issue.id, {
+      department_id: selectedDeptId || null,
+    });
+    setSavingDept(false);
+    setActionFeedback(
+      res.ok
+        ? { type: 'success', message: t('issues.actions.updateSuccess') }
+        : { type: 'error', message: res.error || t('issues.actions.updateError') }
+    );
+  }
+
+  async function handleSaveSeverity() {
+    if (!issue) return;
+    setSavingSeverity(true);
+    setActionFeedback(null);
+    const parsed = selectedSeverity ? Number(selectedSeverity) : null;
+    const res = await updateIssueAttributes(issue.id, {
+      severity_override: parsed,
+    });
+    setSavingSeverity(false);
+    setActionFeedback(
+      res.ok
+        ? { type: 'success', message: t('issues.actions.updateSuccess') }
+        : { type: 'error', message: res.error || t('issues.actions.updateError') }
+    );
+  }
+
+  function handleValidateGuardedAction(kind: 'reject' | 'resolve') {
+    if (kind === 'reject' && !rejectionReason.trim()) {
+      setWorkflowValidationError(t('issues.actions.rejectionReasonRequired'));
+      return;
+    }
+    if (kind === 'resolve' && (!resolutionNote.trim() || !resolutionFileName)) {
+      setWorkflowValidationError(t('issues.actions.resolutionRequirements'));
+      return;
+    }
+    setWorkflowValidationError(null);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={issue.title}>
+      <div
+        className="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] transition-opacity"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      <div className="admin-surface relative z-10 w-full max-w-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col h-full overflow-hidden">
+        {/* Drawer Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 px-6 py-4 bg-white dark:bg-slate-900">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <StatusBadge status={issue.status} />
+              <PriorityBadge level={issue.priority_level} score={issue.priority_score} />
+              <span className="font-mono-num text-[11px] text-slate-400">
+                #{issue.id.slice(0, 8)}
+              </span>
+            </div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+              {issue.title}
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              {getLocalizedName(category, lang)}
+              {issue.locality ? ` • ${issue.locality}` : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.close')}
+            className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition shrink-0"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 bg-[#F7F8FA] dark:bg-slate-950">
+          {category?.is_individual && (
+            <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+              <span>{t('issues.individualPrivacyBadge')}</span>
+            </div>
+          )}
+
+          {/* 1. Issue Information */}
+          <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {t('issues.detail.sectionInfo')}
+            </h3>
+
+            <div>
+              <div className="text-xs font-medium text-slate-500 mb-1">
+                {t('issues.detail.description')}
+              </div>
+              <p className="text-sm text-slate-800 leading-relaxed bg-slate-50 rounded-lg border border-slate-100 p-3">
+                {issue.original_description || t('issues.detail.noDescription')}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+                <div className="flex items-center gap-1.5 text-slate-500 mb-1">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('issues.detail.locationName')}</span>
+                </div>
+                <div className="font-medium text-slate-900">
+                  {issue.location_name || issue.locality || t('common.unspecified')}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+                <div className="flex items-center gap-1.5 text-slate-500 mb-1">
+                  <MapPin className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  <span>{t('issues.detail.exactLocation')}</span>
+                </div>
+                <div className="font-mono-num font-medium text-slate-900">
+                  {issue.latitude !== null && issue.longitude !== null
+                    ? `${issue.latitude.toFixed(5)}, ${issue.longitude.toFixed(5)}`
+                    : t('common.unspecified')}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+                <div className="flex items-center gap-1.5 text-slate-500 mb-1">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('issues.detail.reportedAt')}</span>
+                </div>
+                <div className="font-medium text-slate-900">
+                  {formatDateTime(issue.created_at, lang)}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+                <div className="flex items-center gap-1.5 text-slate-500 mb-1">
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('issues.detail.severity')}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <SeverityMeter value={issue.effective_severity} />
+                  {issue.severity_override === null && category && (
+                    <span className="text-[11px] text-slate-500">
+                      ({t('issues.detail.categoryDefault', { value: category.default_severity })})
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {issue.rejection_reason && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                <span className="font-semibold">{t('issues.detail.rejectionReasonLabel')}: </span>
+                {issue.rejection_reason}
+              </div>
+            )}
+
+            {issue.resolution_note && (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                <span className="font-semibold">{t('issues.detail.resolutionNoteLabel')}: </span>
+                {issue.resolution_note}
+              </div>
+            )}
+          </section>
+
+          {/* 2. Community Impact */}
+          <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {t('issues.detail.sectionImpact')}
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
+                <div className="text-[11px] text-slate-500">{t('issues.detail.reportsCount')}</div>
+                <div className="font-mono-num mt-1 text-lg font-semibold text-slate-900">
+                  {issue.report_count}
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
+                <div className="text-[11px] text-slate-500">{t('issues.detail.supportersCount')}</div>
+                <div className="font-mono-num mt-1 text-lg font-semibold text-slate-900">
+                  {issue.supporter_count}
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
+                <div className="flex items-center gap-1 text-[11px] text-slate-500">
+                  <Users className="h-3 w-3" aria-hidden="true" />
+                  <span>{t('issues.detail.affectedCitizens')}</span>
+                </div>
+                <div className="font-mono-num mt-1 text-lg font-semibold text-slate-900">
+                  {issue.total_people_affected}
+                </div>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
+                <div className="text-[11px] text-slate-500">{t('issues.detail.avgUrgency')}</div>
+                <div className="font-mono-num mt-1 text-lg font-semibold text-slate-900">
+                  {issue.avg_urgency !== null ? `${issue.avg_urgency.toFixed(1)}/3` : '—'}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. Evidence & Media */}
+          <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {t('issues.detail.sectionEvidence')}
+            </h3>
+
+            {loadingMedia ? (
+              <div className="text-xs text-slate-500 py-4">{t('issues.detail.mediaLoading')}</div>
+            ) : issueMedia.length === 0 ? (
+              <div className="flex items-center gap-2 text-xs text-slate-500 py-2">
+                <FileImage className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                <span>{t('issues.detail.noMedia')}</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {issueMedia.map((item) => {
+                  const url = signedUrls[item.id];
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-lg border border-slate-200 overflow-hidden bg-slate-50"
+                    >
+                      <div className="px-2.5 py-1.5 border-b border-slate-200 bg-white flex items-center justify-between text-[11px] font-medium text-slate-600">
+                        <span>
+                          {item.purpose === 'resolution'
+                            ? t('issues.detail.mediaResolutionLabel')
+                            : t('issues.detail.mediaReportLabel')}
+                        </span>
+                        <span className="uppercase text-[10px] text-slate-400">
+                          {item.media_type}
+                        </span>
+                      </div>
+                      {url ? (
+                        item.media_type === 'video' ? (
+                          <video src={url} controls className="w-full h-44 object-cover bg-black" />
+                        ) : (
+                          <a href={url} target="_blank" rel="noreferrer" className="block">
+                            <img
+                              src={url}
+                              alt={issue.title}
+                              className="w-full h-44 object-cover hover:opacity-95 transition"
+                            />
+                          </a>
+                        )
+                      ) : (
+                        <div className="h-44 flex items-center justify-center text-xs text-slate-400">
+                          {t('common.noData')}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* 4. Status Timeline */}
+          <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {t('issues.detail.sectionTimeline')}
+            </h3>
+
+            {/* 5-step progress track */}
+            <div className="grid grid-cols-5 gap-1.5">
+              {WORKFLOW_STEPS.map((step, index) => {
+                const isDone =
+                  issue.status !== 'rejected' &&
+                  currentStepIdx >= 0 &&
+                  index <= currentStepIdx;
+                return (
+                  <div key={step} className="space-y-1.5">
+                    <div
+                      className={`h-1.5 rounded-full ${
+                        isDone ? 'bg-[#0F766E]' : 'bg-slate-200'
+                      }`}
+                    />
+                    <div
+                      className={`text-[11px] font-medium truncate ${
+                        isDone ? 'text-slate-900' : 'text-slate-400'
+                      }`}
+                    >
+                      {t(`status.${step}`)}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {issueHistory.length === 0 ? (
+              <p className="text-xs text-slate-500">{t('issues.detail.noHistory')}</p>
+            ) : (
+              <ol className="space-y-2.5 border-l-2 border-slate-200 pl-3.5 ml-1">
+                {issueHistory.map((entry) => {
+                  const actor = profilesById[entry.changed_by];
+                  const actorLabel = actor?.full_name || t('issues.detail.systemOrCitizen');
+                  return (
+                    <li key={entry.id} className="relative text-xs">
+                      <span
+                        className="absolute -left-[19px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#0F766E]"
+                        aria-hidden="true"
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-900">
+                          {entry.from_status ? `${t(`status.${entry.from_status}`)} → ` : ''}
+                          {t(`status.${entry.to_status}`)}
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          {formatDateTime(entry.created_at, lang)}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {t('issues.detail.changedBy', { actor: actorLabel })}
+                        {entry.note ? ` — ${entry.note}` : ''}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+
+          {/* 5. Administrative Actions */}
+          <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {t('issues.detail.sectionActions')}
+            </h3>
+
+            {actionFeedback && (
+              <div
+                role="status"
+                className={`rounded-lg border px-3 py-2 text-xs ${
+                  actionFeedback.type === 'success'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border-red-200 bg-red-50 text-red-700'
+                }`}
+              >
+                {actionFeedback.message}
+              </div>
+            )}
+
+            {/* Enabled DB Actions: Department & Severity Override */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label
+                  htmlFor="detail-dept-select"
+                  className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                >
+                  <Building2 className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <span>{t('issues.actions.assignDepartment')}</span>
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id="detail-dept-select"
+                    value={selectedDeptId}
+                    onChange={(e) => setSelectedDeptId(e.target.value)}
+                    disabled={isClosed || !BACKEND_CAPABILITIES.issueAttributeUpdate}
+                    className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+                  >
+                    <option value="">{t('common.unassigned')}</option>
+                    {departments.map((dept) => (
+                      <option key={dept.id} value={dept.id}>
+                        {getLocalizedName(dept, lang)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveDepartment()}
+                    disabled={isClosed || savingDept}
+                    className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0D625B] disabled:opacity-50 transition cursor-pointer shrink-0"
+                  >
+                    {savingDept ? t('common.saving') : t('issues.actions.saveDepartment')}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="detail-severity-select"
+                  className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                >
+                  <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <span>{t('issues.actions.overrideSeverity')}</span>
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id="detail-severity-select"
+                    value={selectedSeverity}
+                    onChange={(e) => setSelectedSeverity(e.target.value)}
+                    disabled={isClosed || !BACKEND_CAPABILITIES.issueAttributeUpdate}
+                    className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+                  >
+                    <option value="">{t('issues.actions.useCategoryDefault')}</option>
+                    {[1, 2, 3, 4, 5].map((lvl) => (
+                      <option key={lvl} value={String(lvl)}>
+                        {lvl} / 5
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveSeverity()}
+                    disabled={isClosed || savingSeverity}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition cursor-pointer shrink-0"
+                  >
+                    {savingSeverity ? t('common.saving') : t('issues.actions.saveSeverity')}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Guarded Status Workflow & Resolution Proof Section */}
+            <div className="pt-3 border-t border-slate-200 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-800">
+                  {t('issues.actions.workflowSectionTitle')}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  {t('common.pendingPhase')}
+                </span>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
+                {t('issues.actions.workflowGuardNotice')}
+              </div>
+
+              {workflowValidationError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                >
+                  {workflowValidationError}
+                </div>
+              )}
+
+              {/* Step & Reject Controls */}
+              <div className="flex flex-wrap items-center gap-2">
+                {issue.status === 'reported' && (
+                  <button
+                    type="button"
+                    disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('issues.actions.verifyIssue')}
+                  </button>
+                )}
+
+                {nextStep && nextStep !== 'resolved' && issue.status !== 'reported' && (
+                  <button
+                    type="button"
+                    disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    {t('issues.actions.advanceStatus', { status: t(`status.${nextStep}`) })}
+                  </button>
+                )}
+              </div>
+
+              {/* Reject Form (only from reported or verified per Blueprint) */}
+              {(issue.status === 'reported' || issue.status === 'verified') && (
+                <div className="rounded-lg border border-slate-200 p-3 space-y-2">
+                  <label
+                    htmlFor="rejection-reason-input"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    {t('issues.actions.rejectIssue')}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="rejection-reason-input"
+                      type="text"
+                      value={rejectionReason}
+                      onChange={(e) => setRejectionReason(e.target.value)}
+                      placeholder={t('issues.actions.rejectionReasonPlaceholder')}
+                      className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-rose-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleValidateGuardedAction('reject')}
+                      disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
+                      className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 disabled:opacity-45 disabled:cursor-not-allowed"
+                    >
+                      {t('issues.actions.rejectIssue')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Resolve with Mandatory After-Photo + Resolution Note */}
+              {issue.status === 'in_progress' && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-2.5">
+                  <div className="text-xs font-semibold text-emerald-900">
+                    {t('issues.actions.resolveIssue')}
+                  </div>
+                  <p className="text-[11px] text-emerald-800">
+                    {t('issues.actions.resolutionRequirements')}
+                  </p>
+                  <textarea
+                    rows={2}
+                    value={resolutionNote}
+                    onChange={(e) => setResolutionNote(e.target.value)}
+                    placeholder={t('issues.actions.resolutionNotePlaceholder')}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-emerald-700 focus:outline-none"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-xs text-slate-700">
+                      <span className="block text-[11px] font-medium mb-1">
+                        {t('issues.actions.resolutionPhotoLabel')}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) =>
+                          setResolutionFileName(e.target.files?.[0]?.name ?? null)
+                        }
+                        className="text-xs text-slate-600 file:mr-2 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleValidateGuardedAction('resolve')}
+                      disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
+                      className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed"
+                    >
+                      {t('issues.actions.resolveIssue')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
