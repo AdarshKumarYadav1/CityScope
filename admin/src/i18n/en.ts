@@ -727,6 +727,14 @@ export const en = {
       description:
         'Civic Issue Intelligence & Resolution Platform connecting citizens and municipal authorities.',
       copyright: '© 2026 ChaukasCitizen. All rights reserved.',
+      downloadTitle: 'Get the ChaukasCitizen Mobile App',
+      downloadSubtitle:
+        'Install the native Citizen app on Android or iOS, or use the Citizen Web App directly in your browser.',
+      downloadAndroid: 'Download Android (.apk)',
+      downloadIos: 'Download iOS (.ipa / TestFlight)',
+      openWebApp: 'Open Citizen Web App',
+      downloadUnavailable:
+        'Native app build link not configured yet. Configure VITE_ANDROID_APK_URL / VITE_IOS_APP_URL (or use the Citizen Web App).',
     },
   },
   accounts: {

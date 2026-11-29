@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
+  Download,
   ExternalLink,
   Layers,
   Lock,
@@ -25,6 +26,9 @@ export function LandingPage() {
   const howItWorksRef = useRef<HTMLElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState(false);
+  const androidApkUrl = import.meta.env.VITE_ANDROID_APK_URL?.trim() || '';
+  const iosAppUrl = import.meta.env.VITE_IOS_APP_URL?.trim() || '';
   const [activeWorkflowStep, setActiveWorkflowStep] = useState(0);
   const [howInView, setHowInView] = useState(() => typeof IntersectionObserver === 'undefined');
 
@@ -750,6 +754,75 @@ export function LandingPage() {
                   </Link>
                 </div>
               </div>
+            </div>
+
+            {/* Download Mobile App (APK / iOS) */}
+            <div className="mx-auto max-w-4xl rounded-3xl border border-[#65CFC6]/35 bg-[#1B4B47]/80 dark:bg-[#102B29]/90 p-6 sm:p-8 text-center space-y-4">
+              <div className="space-y-1.5">
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#FFFDF8]">
+                  {t('landing.footer.downloadTitle')}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#DCEFE4] max-w-xl mx-auto">
+                  {t('landing.footer.downloadSubtitle')}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {androidApkUrl ? (
+                  <a
+                    href={androidApkUrl}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#FFFDF8] px-4 py-2.5 text-xs font-bold text-[#1F5752] hover:bg-[#F1ECE0] transition shadow-xs"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>{t('landing.footer.downloadAndroid')}</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setDownloadNotice(true)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#FFFDF8] px-4 py-2.5 text-xs font-bold text-[#1F5752] hover:bg-[#F1ECE0] transition shadow-xs cursor-pointer"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>{t('landing.footer.downloadAndroid')}</span>
+                  </button>
+                )}
+
+                {iosAppUrl ? (
+                  <a
+                    href={iosAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#FFFDF8]/45 bg-transparent px-4 py-2.5 text-xs font-bold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>{t('landing.footer.downloadIos')}</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setDownloadNotice(true)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#FFFDF8]/45 bg-transparent px-4 py-2.5 text-xs font-bold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition cursor-pointer"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>{t('landing.footer.downloadIos')}</span>
+                  </button>
+                )}
+
+                <a
+                  href="/portal"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#65CFC6]/50 bg-[#286D67]/60 px-4 py-2.5 text-xs font-bold text-[#FFFDF8] hover:bg-[#286D67] transition"
+                >
+                  <Smartphone className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('landing.footer.openWebApp')}</span>
+                </a>
+              </div>
+              {downloadNotice && (
+                <p className="text-xs text-[#F1D995]">
+                  {t('landing.footer.downloadUnavailable')}
+                </p>
+              )}
             </div>
 
             <div className="mx-auto max-w-2xl flex items-center justify-center gap-1.5 text-[11px] text-[#C9DECE]">
