@@ -12,9 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Map as MapIcon,
-  MapPin,
   Menu,
-  RefreshCw,
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
@@ -27,8 +25,6 @@ import { LanguageSwitcher } from '../LanguageSwitcher';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { CityScopeLogo } from '../ui/CityScopeLogo';
 import { DashboardAmbientBackdrop } from '../ui/DashboardAmbientBackdrop';
-import { getLocalizedName } from '../../lib/format';
-import type { LanguageCode } from '../../types/database';
 
 interface NavItem {
   to: string;
@@ -38,18 +34,12 @@ interface NavItem {
 }
 
 export function AppShell() {
-  const { t, i18n } = useTranslation();
-  const lang: LanguageCode = i18n.language === 'hi' ? 'hi' : 'en';
+  const { t } = useTranslation();
   const { profile, session, signOut } = useAuth();
   const {
-    cities,
-    activeCityId,
-    setActiveCityId,
     globalSearch,
     setGlobalSearch,
     unreadCount,
-    loading,
-    refreshAll,
   } = useCityScopeData();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -92,23 +82,6 @@ export function AppShell() {
       ],
     },
   ];
-
-  const currentNavLabel = (() => {
-    for (const group of navGroups) {
-      for (const item of group.items) {
-        if (
-          item.to === '/admin'
-            ? location.pathname === '/admin'
-            : location.pathname.startsWith(item.to)
-        ) {
-          return t(item.labelKey);
-        }
-      }
-    }
-    return t('nav.overview');
-  })();
-
-  const activeCities = cities.filter((c) => c.is_active);
 
   function renderSidebarContent(isMobile = false) {
     const isCompact = collapsed && !isMobile;
@@ -251,38 +224,22 @@ export function AppShell() {
 
       {/* Main Content Column */}
       <div className="relative z-10 flex-1 flex flex-col min-w-0">
-        {/* Topbar */}
-        <header className="sticky top-3 z-30 mx-4 lg:mx-6 mt-3 h-14 rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/78 dark:bg-[#1B2321]/78 backdrop-blur-xl px-4 flex items-center justify-between gap-3 shadow-[0_4px_20px_-10px_rgba(48,61,58,0.1)]">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Debloated Floating Header Pills matching Dribbble reference */}
+        <header className="sticky top-3 z-30 mx-4 lg:mx-6 mt-3 flex items-center justify-between gap-3">
+          {/* Left: Mobile Menu + Expansive Floating Search Bar */}
+          <div className="flex flex-1 items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label={t('common.openMenu')}
-              className="lg:hidden rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] p-2 text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B]"
+              className="cs-comic-btn-sm lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/88 dark:bg-[#1B2321]/88 backdrop-blur-xl text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B] shadow-[0_2px_12px_-6px_rgba(48,61,58,0.12)] cursor-pointer"
             >
               <Menu className="h-4 w-4" />
             </button>
 
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#6E7D78] dark:text-[#97A6A0]">
-                <span>{t('common.appName')}</span>
-                <span aria-hidden="true">/</span>
-                <span className="text-[#286D67] dark:text-[#65CFC6] truncate">
-                  {currentNavLabel}
-                </span>
-              </div>
-              <h1 className="font-display text-base font-bold tracking-tight text-[#303D3A] dark:text-[#F4EFE3] truncate">
-                {currentNavLabel}
-              </h1>
-            </div>
-          </div>
-
-          {/* Center / Right Utility Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Global Search */}
-            <div className="relative hidden md:block w-56 xl:w-72">
+            <div className="relative flex-1 max-w-2xl">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6E7D78]"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6E7D78]"
                 aria-hidden="true"
               />
               <input
@@ -300,81 +257,28 @@ export function AppShell() {
                 }}
                 placeholder={t('topbar.searchPlaceholder')}
                 aria-label={t('topbar.searchPlaceholder')}
-                className="h-8 w-full rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#F7F2E6]/70 dark:bg-[#242E2B] pl-8 pr-3 text-xs text-[#303D3A] dark:text-[#F4EFE3] placeholder:text-[#6E7D78] focus:border-[#286D67] dark:focus:border-[#65CFC6] focus:bg-[#FFFDF8] dark:focus:bg-[#1B2321] focus:outline-none transition"
+                className="h-10 w-full rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/88 dark:bg-[#1B2321]/88 backdrop-blur-xl pl-10 pr-4 text-xs sm:text-sm text-[#303D3A] dark:text-[#F4EFE3] placeholder:text-[#6E7D78] shadow-[0_2px_12px_-6px_rgba(48,61,58,0.1)] focus:border-[#286D67] dark:focus:border-[#65CFC6] focus:bg-[#FFFDF8] dark:focus:bg-[#1B2321] focus:outline-none transition"
               />
             </div>
+          </div>
 
-            {/* Active City Selector */}
-            <div className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 h-8">
-              <MapPin
-                className="h-3.5 w-3.5 text-[#286D67] dark:text-[#65CFC6] shrink-0"
-                aria-hidden="true"
-              />
-              <label htmlFor="topbar-city-select" className="sr-only">
-                {t('topbar.cityLabel')}
-              </label>
-              <select
-                id="topbar-city-select"
-                value={activeCityId}
-                onChange={(e) => setActiveCityId(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] focus:outline-none cursor-pointer pr-1"
-              >
-                <option value="all">{t('common.allCities')}</option>
-                {activeCities.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {getLocalizedName(city, lang)}
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* Right: Dark Switch, Translate, Profile Window */}
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeSwitcher className="h-10 rounded-2xl px-3 bg-[#FFFDF8]/88 dark:bg-[#1B2321]/88 backdrop-blur-xl shadow-[0_2px_12px_-6px_rgba(48,61,58,0.1)]" />
+            <LanguageSwitcher className="h-10 rounded-2xl px-1.5 bg-[#EFE7D6]/80 dark:bg-[#1B2321]/88 backdrop-blur-xl shadow-[0_2px_12px_-6px_rgba(48,61,58,0.1)]" />
 
-            {/* Refresh */}
-            <button
-              type="button"
-              onClick={() => void refreshAll()}
-              disabled={loading}
-              title={t('common.refresh')}
-              aria-label={t('common.refresh')}
-              className="cs-comic-btn-sm inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] disabled:opacity-50 cursor-pointer"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-
-            <ThemeSwitcher />
-            <LanguageSwitcher />
-
-            {/* Notification Bell */}
-            <button
-              type="button"
-              onClick={() => navigate('/admin/notifications')}
-              title={
-                unreadCount > 0
-                  ? t('topbar.unreadCount', { count: unreadCount })
-                  : t('topbar.noUnread')
-              }
-              aria-label={t('nav.notifications')}
-              className="cs-comic-btn-sm relative inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
-            >
-              <Bell className="h-4 w-4" />
-              {unreadCount > 0 && (
-                <span className="font-mono-num absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E88D75] px-1 text-[10px] font-bold text-[#FFFDF8]">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </button>
-
-            {/* Admin Profile Menu */}
+            {/* Admin Profile Window */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
                 aria-expanded={profileMenuOpen}
-                className="cs-comic-btn inline-flex h-8 items-center gap-2 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
+                className="cs-comic-btn inline-flex h-10 items-center gap-2 rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/88 dark:bg-[#1B2321]/88 backdrop-blur-xl px-3 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] shadow-[0_2px_12px_-6px_rgba(48,61,58,0.1)] cursor-pointer"
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-[#7952A6] text-[11px] font-bold text-[#FFFDF8]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-xl bg-[#7952A6] text-[11px] font-bold text-[#FFFDF8]">
                   {displayName.slice(0, 1).toUpperCase()}
                 </span>
-                <span className="hidden xl:inline max-w-[130px] truncate">{displayName}</span>
+                <span className="hidden sm:inline max-w-[130px] truncate">{displayName}</span>
                 <ChevronDown className="h-3.5 w-3.5 text-[#6E7D78]" aria-hidden="true" />
               </button>
 

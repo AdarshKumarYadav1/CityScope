@@ -145,11 +145,10 @@ export function AuthorityIssuesPage() {
           <button
             type="button"
             onClick={() => setViewMode('list')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold cursor-pointer transition ${
-              viewMode === 'list'
-                ? 'bg-[#286D67] text-[#FFFDF8]'
-                : 'text-[#52615D] dark:text-[#CBD4CE]'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold cursor-pointer transition ${viewMode === 'list'
+              ? 'bg-[#286D67] text-[#FFFDF8]'
+              : 'text-[#52615D] dark:text-[#CBD4CE]'
+              }`}
           >
             <List className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('authority.listView')}</span>
@@ -157,11 +156,10 @@ export function AuthorityIssuesPage() {
           <button
             type="button"
             onClick={() => setViewMode('map')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold cursor-pointer transition ${
-              viewMode === 'map'
-                ? 'bg-[#286D67] text-[#FFFDF8]'
-                : 'text-[#52615D] dark:text-[#CBD4CE]'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold cursor-pointer transition ${viewMode === 'map'
+              ? 'bg-[#286D67] text-[#FFFDF8]'
+              : 'text-[#52615D] dark:text-[#CBD4CE]'
+              }`}
           >
             <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('authority.mapView')}</span>

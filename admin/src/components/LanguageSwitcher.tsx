@@ -1,13 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const { t, i18n } = useTranslation();
   const { changeLanguage } = useAuth();
   const currentLang = i18n.language === 'hi' ? 'hi' : 'en';
 
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#EFE7D6]/70 dark:bg-[#242E2B] p-1">
+    <div
+      className={`inline-flex items-center gap-1.5 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#EFE7D6]/70 dark:bg-[#242E2B] p-1 ${className}`}
+    >
       <button
         type="button"
         onClick={() => void changeLanguage('en')}
