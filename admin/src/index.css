@@ -397,14 +397,17 @@
   border-color: #2c3834;
 }
 
-/* Harmonized light-mode warm-cream surface adaptation for admin pages and drawers */
-:root:not(.dark) .admin-surface .bg-white {
-  background-color: #FFFDF8;
+/* Harmonized light-mode warm-cream surface adaptation with frosted backdrop blur across all admin pages */
+:root:not(.dark) .admin-surface .bg-white,
+:root:not(.dark) .admin-surface .bg-\[\#FFFDF8\] {
+  background-color: rgb(255 253 248 / 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 :root:not(.dark) .admin-surface .bg-slate-50,
 :root:not(.dark) .admin-surface .bg-slate-50\/70,
 :root:not(.dark) .admin-surface .bg-slate-50\/60 {
-  background-color: #F7F2E6;
+  background-color: rgb(247 242 230 / 0.78);
 }
 :root:not(.dark) .admin-surface .border-slate-200,
 :root:not(.dark) .admin-surface .border-slate-100,
@@ -429,16 +432,18 @@
   color: #6E7D78;
 }
 
-/* Harmonized dark-mode surface adaptation for admin pages and drawers */
+/* Harmonized dark-mode surface adaptation with frosted backdrop blur across all admin pages */
 :root.dark .admin-surface .bg-white,
 :root.dark .admin-surface .bg-\[\#FFFDF8\] {
-  background-color: #1B2321;
+  background-color: rgb(27 35 33 / 0.76);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 :root.dark .admin-surface .bg-\[\#F7F2E6\],
 :root.dark .admin-surface .bg-slate-50,
 :root.dark .admin-surface .bg-slate-50\/70,
 :root.dark .admin-surface .bg-slate-50\/60 {
-  background-color: #242E2B;
+  background-color: rgb(36 46 43 / 0.78);
 }
 :root.dark .admin-surface .border-\[\#E2D9C5\],
 :root.dark .admin-surface .border-slate-200,

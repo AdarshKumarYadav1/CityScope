@@ -26,6 +26,7 @@ import { useCityScopeData } from '../../context/CityScopeDataContext';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { CityScopeLogo } from '../ui/CityScopeLogo';
+import { DashboardAmbientBackdrop } from '../ui/DashboardAmbientBackdrop';
 import { getLocalizedName } from '../../lib/format';
 import type { LanguageCode } from '../../types/database';
 
@@ -223,21 +224,11 @@ export function AppShell() {
 
   return (
     <div className="relative min-h-screen flex bg-[#F7F2E6] dark:bg-[#141A18] text-[#303D3A] dark:text-[#F4EFE3] transition-colors">
-      {/* Aesthetic pastel circles in background behind frosted content cards */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div className="absolute -top-24 left-[18%] h-80 w-80 rounded-full bg-[#F1D995]/55 dark:bg-[#6E5824]/25" />
-        <div className="absolute top-[12%] -right-16 h-96 w-96 rounded-full bg-[#65CFC6]/40 dark:bg-[#286D67]/25" />
-        <div className="absolute top-[42%] left-[26%] h-72 w-72 rounded-full bg-[#A9B6E8]/42 dark:bg-[#495587]/22" />
-        <div className="absolute bottom-[8%] right-[16%] h-80 w-80 rounded-full bg-[#E9BDB4]/48 dark:bg-[#6B423D]/22" />
-        <div className="absolute -bottom-24 left-[8%] h-96 w-96 rounded-full bg-[#C9DECE]/65 dark:bg-[#286D67]/22" />
-      </div>
+      <DashboardAmbientBackdrop />
 
       {/* Desktop Sidebar */}
       <aside
-        className={`relative z-20 hidden lg:block shrink-0 border-r border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] transition-[width] duration-200 ease-out sticky top-0 h-screen ${
+        className={`relative z-20 hidden lg:block shrink-0 border-r border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/78 dark:bg-[#1B2321]/78 backdrop-blur-xl transition-[width] duration-200 ease-out sticky top-0 h-screen ${
           collapsed ? 'w-[68px]' : 'w-64'
         }`}
       >

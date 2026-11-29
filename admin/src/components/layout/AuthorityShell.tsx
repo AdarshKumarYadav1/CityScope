@@ -13,6 +13,7 @@ import { useAuthorityData } from '../../context/AuthorityContext';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 import { CityScopeLogo } from '../ui/CityScopeLogo';
+import { DashboardAmbientBackdrop } from '../ui/DashboardAmbientBackdrop';
 
 export function AuthorityShell() {
   const { t } = useTranslation();
@@ -28,8 +29,9 @@ export function AuthorityShell() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F2E6] dark:bg-[#141A18] text-[#303D3A] dark:text-[#F4EFE3] transition-colors">
-      <header className="sticky top-0 z-30 border-b border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8]/95 dark:bg-[#1B2321]/95 backdrop-blur-xs">
+    <div className="relative min-h-screen flex flex-col bg-[#F7F2E6] dark:bg-[#141A18] text-[#303D3A] dark:text-[#F4EFE3] transition-colors">
+      <DashboardAmbientBackdrop />
+      <header className="sticky top-0 z-30 border-b border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/78 dark:bg-[#1B2321]/78 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <Link to="/authority" className="flex items-center gap-2.5 shrink-0">
@@ -133,7 +135,7 @@ export function AuthorityShell() {
         </div>
       </header>
 
-      <main className="admin-surface flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+      <main className="admin-surface relative z-10 flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <Outlet />
       </main>
     </div>
