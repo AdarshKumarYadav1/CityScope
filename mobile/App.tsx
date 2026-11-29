@@ -74,8 +74,8 @@ function buildWebLinking(
         ForgotPassword: 'forgot-password',
       }
     : {
-        Home: '',
         Community: 'community',
+        Home: 'dashboard',
         Report: 'report',
         MyReports: 'my-reports',
         Nearby: 'nearby',
@@ -98,14 +98,14 @@ function buildWebLinking(
       }
 
       if (cleanPath === '/' || cleanPath === '/login' || cleanPath === '/register') {
-        return getStateFromPath('', options);
+        return getStateFromPath('community', options);
       }
       return getStateFromPath(stripped.replace(/^\/+/, ''), options);
     },
     getPathFromState: (state, options) => {
       const innerPath = getPathFromState(state, options);
       if (innerPath === '/' || innerPath === '') {
-        return PORTAL_BASE_PATH;
+        return `${PORTAL_BASE_PATH}/community`;
       }
       return `${PORTAL_BASE_PATH}${innerPath.startsWith('/') ? innerPath : `/${innerPath}`}`;
     },
@@ -135,9 +135,9 @@ function RootNavigator() {
           <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
         </AuthStack.Navigator>
       ) : (
-        <AppStack.Navigator screenOptions={{ headerShown: false }}>
-          <AppStack.Screen name="Home" component={HomeScreen} />
+        <AppStack.Navigator initialRouteName="Community" screenOptions={{ headerShown: false }}>
           <AppStack.Screen name="Community" component={CommunityFeedScreen} />
+          <AppStack.Screen name="Home" component={HomeScreen} />
           <AppStack.Screen name="Report" component={ReportScreen} />
           <AppStack.Screen name="MyReports" component={MyReportsScreen} />
           <AppStack.Screen name="Nearby" component={NearbyIssuesScreen} />

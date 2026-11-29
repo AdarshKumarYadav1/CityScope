@@ -1,8 +1,10 @@
 import { createElement, useState, type ReactNode } from 'react';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { CommunityIcon, type CommunityIconName } from './community/CommunityIcon';
+import { UserProfilePanel } from './community/UserProfilePanel';
 import { Screen } from './ui';
 
 export type CitizenNavRoute =
@@ -21,6 +23,7 @@ interface CitizenShellProps {
     route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Notifications' | 'Profile'
   ) => void;
   title?: string;
+  rightSidebar?: ReactNode;
   children: ReactNode;
   scroll?: boolean;
 }
@@ -28,20 +31,22 @@ interface CitizenShellProps {
 const NAV_ITEMS: Array<{
   route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Notifications' | 'Profile';
   labelKey: string;
+  icon: CommunityIconName;
 }> = [
-  { route: 'Home', labelKey: 'home.navDashboard' },
-  { route: 'Community', labelKey: 'home.navCommunity' },
-  { route: 'Nearby', labelKey: 'home.navNearby' },
-  { route: 'Report', labelKey: 'home.navReport' },
-  { route: 'MyReports', labelKey: 'home.navMyReports' },
-  { route: 'Notifications', labelKey: 'home.navNotifications' },
-  { route: 'Profile', labelKey: 'home.navProfile' },
+  { route: 'Home', labelKey: 'home.navDashboard', icon: 'dashboard' },
+  { route: 'Community', labelKey: 'home.navCommunity', icon: 'feed' },
+  { route: 'Nearby', labelKey: 'home.navNearby', icon: 'nearby' },
+  { route: 'Report', labelKey: 'home.navReport', icon: 'report' },
+  { route: 'MyReports', labelKey: 'home.navMyReports', icon: 'reports' },
+  { route: 'Notifications', labelKey: 'home.navNotifications', icon: 'bell' },
+  { route: 'Profile', labelKey: 'home.navProfile', icon: 'user' },
 ];
 
 export function CitizenShell({
   activeRoute,
   onNavigate,
   title,
+  rightSidebar,
   children,
   scroll = true,
 }: CitizenShellProps) {
@@ -55,6 +60,14 @@ export function CitizenShell({
   }
 
   const displayName = profile?.full_name || session?.user.email || t('common.citizen');
+  const emailRaw = session?.user.email || 'citizen';
+  const handle = emailRaw.includes('@') ? emailRaw.split('@')[0] : emailRaw;
+  const roleLabel =
+    profile?.role === 'admin'
+      ? t('common.admin')
+      : profile?.role === 'authority'
+      ? t('common.authority')
+      : t('common.citizen');
 
   function openExternalPath(path: string) {
     if (typeof window !== 'undefined') {
@@ -64,59 +77,96 @@ export function CitizenShell({
     }
   }
 
+  const brandBlock = (
+    <Pressable
+      onPress={() => onNavigate('Community')}
+      accessibilityRole="button"
+      className="flex-row items-center gap-2.5 py-1 active:opacity-85"
+    >
+      {!logoImgFailed ? (
+        createElement('img', {
+          src: '/brand/chaukas-icon.png',
+          alt: '',
+          'aria-hidden': 'true',
+          onError: () => setLogoImgFailed(true),
+          style: { width: 34, height: 34, objectFit: 'contain' },
+        })
+      ) : (
+        <View className="h-8 w-8 rounded-lg bg-primary items-center justify-center">
+          <Text className="text-primary-foreground font-bold text-sm">CC</Text>
+        </View>
+      )}
+      <View className="min-w-0">
+        <Text
+          className="text-base font-bold text-foreground"
+          style={{ fontFamily: "'Fraunces', serif" }}
+        >
+          {t('common.appName')}
+        </Text>
+        <Text className="text-[11px] font-semibold text-primary">{t('home.portalTitle')}</Text>
+      </View>
+    </Pressable>
+  );
+
   return (
     <View className="flex-1 bg-background min-h-screen">
-      {/* Top Web Navigation Bar — matches ChaukasCitizen Pastel AppShell & AuthorityShell */}
-      <View className="bg-surface border-b border-border-subtle px-4 py-3">
-        <View className="w-full max-w-6xl mx-auto flex-row items-center justify-between gap-3 flex-wrap">
-          <View className="flex-row items-center gap-3 flex-wrap">
-            <Pressable
-              onPress={() => onNavigate('Home')}
-              accessibilityRole="button"
-              className="min-h-[44px] flex-row items-center gap-2.5 pr-2"
-            >
-              {!logoImgFailed ? (
-                createElement('img', {
-                  src: '/brand/chaukas-icon.png',
-                  alt: '',
-                  'aria-hidden': 'true',
-                  onError: () => setLogoImgFailed(true),
-                  style: { width: 32, height: 32, objectFit: 'contain' },
-                })
-              ) : (
-                <View className="h-8 w-8 rounded-md bg-primary items-center justify-center">
-                  <Text className="text-primary-foreground font-bold text-sm">CC</Text>
-                </View>
-              )}
-              <View>
-                <Text
-                  className="text-sm font-bold text-foreground"
-                  style={{ fontFamily: "'Fraunces', serif" }}
-                >
-                  {t('common.appName')}
-                </Text>
-                <Text className="text-xs font-semibold text-primary">{t('home.portalTitle')}</Text>
-              </View>
-            </Pressable>
+      {/* Compact Tablet & Mobile Header + Collapsible Navigation Drawer */}
+      <View className="lg:hidden bg-surface border-b border-border-subtle px-4 py-3">
+        <View className="w-full max-w-6xl mx-auto flex-row items-center justify-between gap-2">
+          {brandBlock}
 
-            <View className="hidden md:flex flex-row items-center gap-1">
+          <View className="flex-row items-center gap-2">
+            <LanguageSwitcher />
+            <Pressable
+              onPress={() => setMobileMenuOpen((prev) => !prev)}
+              accessibilityRole="button"
+              accessibilityLabel={title ?? t('home.portalTitle')}
+              accessibilityState={{ expanded: mobileMenuOpen }}
+              className="min-h-[40px] min-w-[40px] px-2.5 rounded-lg border border-border-subtle bg-background items-center justify-center"
+            >
+              <CommunityIcon name={mobileMenuOpen ? 'close' : 'menu'} size={18} color="#2D3532" />
+            </Pressable>
+          </View>
+        </View>
+
+        {mobileMenuOpen ? (
+          <View className="mt-3 pt-3 border-t border-border-subtle gap-3">
+            <UserProfilePanel
+              displayName={displayName}
+              handle={handle}
+              roleLabel={roleLabel}
+              onPressProfile={() => {
+                setMobileMenuOpen(false);
+                onNavigate('Profile');
+              }}
+            />
+
+            <View className="gap-1">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeRoute === item.route;
                 return (
                   <Pressable
                     key={item.route}
-                    onPress={() => onNavigate(item.route)}
+                    onPress={() => {
+                      setMobileMenuOpen(false);
+                      onNavigate(item.route);
+                    }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
-                    className={`min-h-[44px] px-3 py-2 rounded-md justify-center border ${
-                      isActive
-                        ? 'bg-success-bg border-success-border'
-                        : 'bg-transparent border-transparent'
+                    className={`min-h-[42px] px-3.5 py-2 rounded-xl flex-row items-center gap-2.5 ${
+                      isActive ? 'bg-olive' : 'bg-transparent hover:bg-surface-subtle/70'
                     }`}
                   >
+                    <CommunityIcon
+                      name={item.icon}
+                      size={16}
+                      color={isActive ? '#FFFDF9' : '#5A6661'}
+                    />
                     <Text
-                      className={`text-sm font-semibold ${
-                        isActive ? 'text-success' : 'text-muted'
+                      className={`text-sm ${
+                        isActive
+                          ? 'text-primary-foreground font-semibold'
+                          : 'text-foreground font-medium'
                       }`}
                     >
                       {t(item.labelKey)}
@@ -125,109 +175,150 @@ export function CitizenShell({
                 );
               })}
             </View>
-          </View>
 
-          <View className="flex-row items-center gap-2 flex-wrap">
-            <Pressable
-              onPress={() => openExternalPath('/')}
-              accessibilityRole="link"
-              className="min-h-[44px] px-3 py-2 rounded-md border border-border-subtle bg-surface justify-center"
-            >
-              <Text className="text-xs font-semibold text-muted">{t('common.publicSite')}</Text>
-            </Pressable>
-
-            {profile?.role === 'admin' ? (
+            <View className="pt-2 border-t border-border-subtle flex-row items-center justify-between gap-2 flex-wrap">
               <Pressable
-                onPress={() => openExternalPath('/admin')}
+                onPress={() => {
+                  setMobileMenuOpen(false);
+                  openExternalPath('/');
+                }}
                 accessibilityRole="link"
-                className="min-h-[44px] px-3 py-2 rounded-md border border-success-border bg-success-bg justify-center"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-border-subtle bg-surface flex-row items-center gap-1.5"
               >
-                <Text className="text-xs font-semibold text-success">{t('common.adminPortal')}</Text>
+                <CommunityIcon name="globe" size={14} color="#5A6661" />
+                <Text className="text-xs font-semibold text-muted">{t('common.publicSite')}</Text>
               </Pressable>
-            ) : null}
 
-            {profile?.role === 'authority' ? (
               <Pressable
-                onPress={() => openExternalPath('/authority')}
-                accessibilityRole="link"
-                className="min-h-[44px] px-3 py-2 rounded-md border border-success-border bg-success-bg justify-center"
+                onPress={() => {
+                  setMobileMenuOpen(false);
+                  void signOut();
+                }}
+                accessibilityRole="button"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-danger-bg border border-danger-border flex-row items-center gap-1.5"
               >
-                <Text className="text-xs font-semibold text-success">
-                  {t('common.authorityPortal')}
-                </Text>
+                <CommunityIcon name="logout" size={14} color="#963626" />
+                <Text className="text-xs font-semibold text-danger">{t('common.logout')}</Text>
               </Pressable>
-            ) : null}
-
-            <LanguageSwitcher />
-
-            <Pressable
-              onPress={() => setMobileMenuOpen((prev) => !prev)}
-              accessibilityRole="button"
-              accessibilityLabel={title ?? t('home.portalTitle')}
-              className="md:hidden min-h-[44px] min-w-[44px] px-3 rounded-md border border-border bg-surface items-center justify-center"
-            >
-              <Text className="text-sm font-semibold text-foreground">
-                {mobileMenuOpen ? t('common.close') : '☰'}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => void signOut()}
-              accessibilityRole="button"
-              className="hidden md:flex min-h-[44px] px-3 py-2 rounded-md border border-danger-border bg-danger-bg justify-center"
-            >
-              <Text className="text-xs font-semibold text-danger">{t('common.logout')}</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Narrow Browser / Tablet Navigation Drawer */}
-        {mobileMenuOpen ? (
-          <View className="md:hidden mt-3 pt-3 border-t border-border-subtle gap-1.5">
-            <Text className="text-xs font-medium text-muted px-2 pb-1">{displayName}</Text>
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeRoute === item.route;
-              return (
-                <Pressable
-                  key={item.route}
-                  onPress={() => {
-                    setMobileMenuOpen(false);
-                    onNavigate(item.route);
-                  }}
-                  accessibilityRole="button"
-                  className={`min-h-[44px] px-3 py-2 rounded-md justify-center border ${
-                    isActive
-                      ? 'bg-success-bg border-success-border'
-                      : 'bg-background border-transparent'
-                  }`}
-                >
-                  <Text
-                    className={`text-sm font-semibold ${
-                      isActive ? 'text-success' : 'text-foreground'
-                    }`}
-                  >
-                    {t(item.labelKey)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-            <Pressable
-              onPress={() => {
-                setMobileMenuOpen(false);
-                void signOut();
-              }}
-              accessibilityRole="button"
-              className="min-h-[44px] px-3 py-2 rounded-md bg-danger-bg border border-danger-border justify-center mt-1"
-            >
-              <Text className="text-sm font-semibold text-danger">{t('common.logout')}</Text>
-            </Pressable>
+            </View>
           </View>
         ) : null}
       </View>
 
-      <Screen scroll={scroll} className="w-full max-w-6xl mx-auto">
-        {children}
-      </Screen>
+      {/* Main Responsive Shell Body (3-Column on Desktop when rightSidebar is provided) */}
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerClassName="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7"
+      >
+        <View className="flex-col lg:flex-row items-start gap-6 xl:gap-7">
+          {/* Desktop Sticky Left Sidebar (Dribbble + LinkedIn Structure) */}
+          <View
+            className="hidden lg:flex w-[252px] xl:w-[268px] shrink-0 rounded-2xl bg-surface border border-border-subtle p-4 justify-between"
+            style={{ position: 'sticky' as unknown as undefined, top: 24 }}
+          >
+            <View className="gap-4">
+              <View className="px-1">{brandBlock}</View>
+
+              <UserProfilePanel
+                displayName={displayName}
+                handle={handle}
+                roleLabel={roleLabel}
+                onPressProfile={() => onNavigate('Profile')}
+              />
+
+              <View className="gap-1">
+                {NAV_ITEMS.map((item) => {
+                  const isActive = activeRoute === item.route;
+                  return (
+                    <Pressable
+                      key={item.route}
+                      onPress={() => onNavigate(item.route)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      className={`min-h-[42px] px-3.5 py-2 rounded-xl flex-row items-center gap-3 ${
+                        isActive ? 'bg-olive' : 'bg-transparent hover:bg-surface-subtle/75'
+                      }`}
+                    >
+                      <CommunityIcon
+                        name={item.icon}
+                        size={16}
+                        color={isActive ? '#FFFDF9' : '#5A6661'}
+                      />
+                      <Text
+                        className={`text-sm ${
+                          isActive
+                            ? 'text-primary-foreground font-semibold'
+                            : 'text-foreground font-medium'
+                        }`}
+                      >
+                        {t(item.labelKey)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Bottom Utility Cluster */}
+            <View className="mt-6 pt-4 border-t border-border-subtle gap-2.5">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-[11px] font-medium text-subtle">{t('common.language')}</Text>
+                <LanguageSwitcher />
+              </View>
+
+              {profile?.role === 'admin' ? (
+                <Pressable
+                  onPress={() => openExternalPath('/admin')}
+                  accessibilityRole="link"
+                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-success-border bg-success-bg justify-center items-center"
+                >
+                  <Text className="text-xs font-semibold text-success">
+                    {t('common.adminPortal')}
+                  </Text>
+                </Pressable>
+              ) : null}
+
+              {profile?.role === 'authority' ? (
+                <Pressable
+                  onPress={() => openExternalPath('/authority')}
+                  accessibilityRole="link"
+                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-success-border bg-success-bg justify-center items-center"
+                >
+                  <Text className="text-xs font-semibold text-success">
+                    {t('common.authorityPortal')}
+                  </Text>
+                </Pressable>
+              ) : null}
+
+              <Pressable
+                onPress={() => openExternalPath('/')}
+                accessibilityRole="link"
+                className="min-h-[38px] px-3 py-2 rounded-lg border border-border-subtle bg-background flex-row items-center gap-2"
+              >
+                <CommunityIcon name="globe" size={14} color="#5A6661" />
+                <Text className="text-xs font-semibold text-muted">{t('common.publicSite')}</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => void signOut()}
+                accessibilityRole="button"
+                className="min-h-[38px] px-3 py-2 rounded-lg border border-danger-border bg-danger-bg flex-row items-center gap-2"
+              >
+                <CommunityIcon name="logout" size={14} color="#963626" />
+                <Text className="text-xs font-semibold text-danger">{t('common.logout')}</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Spacious Center Feed / Primary Content */}
+          <View className="w-full lg:flex-1 min-w-0">{children}</View>
+
+          {/* Optional Narrow Contextual Right Sidebar */}
+          {rightSidebar ? (
+            <View className="w-full lg:w-[288px] xl:w-[308px] shrink-0">{rightSidebar}</View>
+          ) : null}
+        </View>
+      </ScrollView>
     </View>
   );
 }

@@ -318,8 +318,17 @@ describe('Phase 5 Citizen Portal: Community Feed, Issue Details & Enhanced Nearb
     );
 
     expect(await findByText('Collapsed road culvert near hospital')).toBeTruthy();
+    expect(getByText('Community Feed')).toBeTruthy();
+    expect(getByText('Share an update or report something in your neighbourhood...')).toBeTruthy();
+    expect(getByText('Add Photo')).toBeTruthy();
+    expect(getByText('Add Location')).toBeTruthy();
     expect(getByText('Critical · 84')).toBeTruthy();
     expect(getByText('Showing 1 of 2 issues')).toBeTruthy();
+
+    // Collapsible Category & Status panel opens cleanly
+    await fireEvent.press(getByText('Category & Status'));
+    expect(getAllByText('All Categories').length).toBeGreaterThanOrEqual(1);
+    expect(getAllByText('All Statuses').length).toBeGreaterThanOrEqual(1);
 
     // Pagination Load More loads second item with privacy banner
     await fireEvent.press(getByText('Load More Issues'));
@@ -355,6 +364,28 @@ describe('Phase 5 Citizen Portal: Community Feed, Issue Details & Enhanced Nearb
         expect.objectContaining({ p_search: 'culvert' })
       );
     });
+
+    // Web 3-column layout renders sticky left sidebar + discovery right sidebar
+    const { Platform } = require('react-native');
+    const origOS = Platform.OS;
+    Platform.OS = 'web';
+    try {
+      const webView = await render(
+        <AuthProvider>
+          <CommunityFeedScreen
+            navigation={nav as never}
+            route={{ key: 'comm-web', name: 'Community' } as never}
+          />
+        </AuthProvider>
+      );
+      expect(await webView.findByText('Community Snapshot')).toBeTruthy();
+      expect(webView.getByText('Trending Categories')).toBeTruthy();
+      expect(webView.getByText('Community Highlights')).toBeTruthy();
+      expect(webView.getByText('Public Site')).toBeTruthy();
+      expect(webView.getByText('Log Out')).toBeTruthy();
+    } finally {
+      Platform.OS = origOS;
+    }
   });
 
   it('renders IssueDetailScreen with breakdown, timeline, resolution photo & safe denied fallback', async () => {

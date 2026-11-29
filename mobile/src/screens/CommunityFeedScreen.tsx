@@ -1,22 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useAuth } from '../context/AuthContext';
 import { CitizenShell } from '../components/CitizenShell';
-import { SupportIssuePanel } from '../components/SupportIssuePanel';
-import {
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  FormSection,
-  LoadingState,
-  OptionPicker,
-  PriorityBadge,
-  StatusBadge,
-  TextField,
-} from '../components/ui';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { Banner, Button, Card, EmptyState, LoadingState } from '../components/ui';
+import { CommunityIcon } from '../components/community/CommunityIcon';
+import { CommunityRightSidebar } from '../components/community/CommunityRightSidebar';
+import { FeedFilterBar } from '../components/community/FeedFilterBar';
+import { IssueCard } from '../components/community/IssueCard';
+import { PostComposer } from '../components/community/PostComposer';
 import {
   fetchCitizenMetadata,
   fetchCommunityFeed,
@@ -37,7 +32,11 @@ const PAGE_SIZE = 12;
 
 function getCityFallbackCenter(cities: CitizenCity[]): { lat: number; lon: number } {
   const first = cities[0];
-  if (first?.center && Array.isArray(first.center.coordinates) && first.center.coordinates.length === 2) {
+  if (
+    first?.center &&
+    Array.isArray(first.center.coordinates) &&
+    first.center.coordinates.length === 2
+  ) {
     return { lat: first.center.coordinates[1], lon: first.center.coordinates[0] };
   }
   return { lat: 23.2599, lon: 77.4126 };
@@ -45,6 +44,7 @@ function getCityFallbackCenter(cities: CitizenCity[]): { lat: number; lon: numbe
 
 export function CommunityFeedScreen({ navigation }: Props) {
   const { t, i18n } = useTranslation();
+  const { profile, session } = useAuth();
   const isHindi = i18n.language === 'hi';
 
   const [loading, setLoading] = useState(true);
@@ -72,6 +72,8 @@ export function CommunityFeedScreen({ navigation }: Props) {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
   );
+
+  const displayName = profile?.full_name || session?.user.email || t('common.citizen');
 
   const categoriesById = useMemo(
     () => new Map(categories.map((c) => [c.id, c])),
@@ -221,22 +223,6 @@ export function CommunityFeedScreen({ navigation }: Props) {
     };
   }, []);
 
-  function formatDate(iso: string): string {
-    try {
-      return new Intl.DateTimeFormat(isHindi ? 'hi-IN' : 'en-IN', {
-        dateStyle: 'medium',
-      }).format(new Date(iso));
-    } catch {
-      return iso.slice(0, 10);
-    }
-  }
-
-  function urgencyLabel(u: 1 | 2 | 3): string {
-    if (u === 3) return t('report.urgencyHigh');
-    if (u === 1) return t('report.urgencyLow');
-    return t('report.urgencyMedium');
-  }
-
   function handleClearFilters() {
     setFilter('all');
     setSort('recent');
@@ -255,34 +241,84 @@ export function CommunityFeedScreen({ navigation }: Props) {
     });
   }
 
+  const rightSidebar = (
+    <CommunityRightSidebar
+      items={items}
+      totalCount={totalCount}
+      categories={categories}
+      activeCategoryId={categoryFilter}
+      isHindi={isHindi}
+      onSelectCategory={(nextCat) => {
+        setCategoryFilter(nextCat);
+        void loadFeed({ append: false, nextOffset: 0, nextCategory: nextCat });
+      }}
+      onOpenIssue={(issueId) => navigation.navigate('IssueDetail', { issueId })}
+      onOpenNearby={() => navigation.navigate('Nearby')}
+    />
+  );
+
   return (
     <CitizenShell
       activeRoute="Community"
       onNavigate={(route) => navigation.navigate(route)}
       title={t('community.screenTitle')}
+      rightSidebar={rightSidebar}
     >
-      <View className="flex-row items-center justify-between gap-2 mb-4 flex-wrap">
+      {/* Compact native top strip when not on web desktop */}
+      {Platform.OS !== 'web' ? (
+        <View className="flex-row items-center justify-between gap-2 mb-4 flex-wrap">
+          <View className="flex-1 min-w-[140px]">
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+              {displayName}
+            </Text>
+            <Text className="text-xs text-muted">{t('home.portalTitle')}</Text>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => navigation.navigate('Home')}
+              accessibilityRole="button"
+              className="px-2.5 py-1.5 rounded-md border border-border-subtle bg-surface"
+            >
+              <Text className="text-xs font-semibold text-foreground">{t('home.navDashboard')}</Text>
+            </Pressable>
+            <LanguageSwitcher />
+          </View>
+        </View>
+      ) : null}
+
+      {/* Minimal Editorial Page Heading */}
+      <View className="flex-row items-start justify-between gap-3 mb-4 flex-wrap">
         <View className="flex-1 min-w-[200px]">
           <Text
-            className="text-2xl font-bold text-foreground"
+            className="text-2xl font-bold text-foreground tracking-tight"
             style={Platform.OS === 'web' ? { fontFamily: "'Fraunces', serif" } : undefined}
           >
             {t('community.screenTitle')}
           </Text>
           <Text className="text-sm text-muted mt-1">{t('community.subtitle')}</Text>
         </View>
-        <View className="flex-row items-center gap-2 flex-wrap">
-          <Button
-            label={t('common.refresh')}
-            variant="secondary"
+
+        <View className="flex-row items-center gap-2">
+          <Pressable
             onPress={() => void loadFeed({ append: false, nextOffset: 0 })}
-          />
+            accessibilityRole="button"
+            className="min-h-[40px] rounded-xl border border-border-subtle bg-surface px-3.5 py-2 flex-row items-center gap-1.5 active:opacity-80"
+          >
+            <CommunityIcon name="refresh" size={14} color="#5A6661" />
+            <Text className="text-xs font-semibold text-foreground">{t('common.refresh')}</Text>
+          </Pressable>
           <Button
             label={t('home.reportIssue')}
             onPress={() => navigation.navigate('Report')}
           />
         </View>
       </View>
+
+      {/* Prominent Dribbble / LinkedIn Post Composer */}
+      <PostComposer
+        userName={displayName}
+        onStartReport={() => navigation.navigate('Report')}
+      />
 
       {!backendReady ? (
         <Banner variant="warning" message={t('community.migrationNotice')} className="mb-4" />
@@ -292,114 +328,37 @@ export function CommunityFeedScreen({ navigation }: Props) {
         <Banner variant={feedback.type} message={feedback.message} className="mb-4" />
       ) : null}
 
-      {/* Filter & Search Bar */}
-      <Card className="p-4 mb-4">
-        <View className="flex-row items-end gap-2 flex-wrap mb-3">
-          <View className="flex-1 min-w-[200px]">
-            <TextField
-              label={t('common.search')}
-              placeholder={t('community.searchPlaceholder')}
-              value={searchInput}
-              onChangeText={setSearchInput}
-              onSubmitEditing={() => {
-                setAppliedSearch(searchInput);
-                void loadFeed({ append: false, nextOffset: 0, nextSearch: searchInput });
-              }}
-            />
-          </View>
-          <Button
-            label={t('common.search')}
-            variant="secondary"
-            onPress={() => {
-              setAppliedSearch(searchInput);
-              void loadFeed({ append: false, nextOffset: 0, nextSearch: searchInput });
-            }}
-          />
-        </View>
-
-        <FormSection title={t('community.filterLabel')} className="mb-3">
-          <OptionPicker
-            mode="chips"
-            value={filter}
-            onChange={(val) => {
-              setFilter(val);
-              void loadFeed({ append: false, nextOffset: 0, nextFilter: val });
-            }}
-            options={[
-              { value: 'all' as const, label: t('community.filters.all') },
-              { value: 'nearby' as const, label: t('community.filters.nearby') },
-              { value: 'most_supported' as const, label: t('community.filters.mostSupported') },
-              { value: 'recently_reported' as const, label: t('community.filters.recentlyReported') },
-              { value: 'recently_updated' as const, label: t('community.filters.recentlyUpdated') },
-              { value: 'high_urgency' as const, label: t('community.filters.highUrgency') },
-              { value: 'resolved' as const, label: t('community.filters.resolved') },
-            ]}
-          />
-        </FormSection>
-
-        <FormSection title={t('community.sortLabel')} className="mb-3">
-          <OptionPicker
-            mode="chips"
-            value={sort}
-            onChange={(val) => {
-              setSort(val);
-              void loadFeed({ append: false, nextOffset: 0, nextSort: val });
-            }}
-            options={[
-              { value: 'recent' as const, label: t('community.sortOptions.recent') },
-              { value: 'highest_priority' as const, label: t('community.sortOptions.highestPriority') },
-              { value: 'most_supported' as const, label: t('community.sortOptions.mostSupported') },
-              { value: 'recently_updated' as const, label: t('community.sortOptions.recentlyUpdated') },
-            ]}
-          />
-        </FormSection>
-
-        <View className="flex-col md:flex-row gap-3">
-          <View className="flex-1">
-            <FormSection title={t('common.allCategories')} className="mb-0">
-              <OptionPicker
-                mode="modal"
-                label={t('common.allCategories')}
-                placeholder={t('common.allCategories')}
-                closeLabel={t('common.close')}
-                value={categoryFilter}
-                onChange={(val) => {
-                  setCategoryFilter(val);
-                  void loadFeed({ append: false, nextOffset: 0, nextCategory: val });
-                }}
-                options={[
-                  { value: 'all', label: t('common.allCategories') },
-                  ...categories.map((c) => ({
-                    value: c.id,
-                    label: isHindi ? c.name_hi : c.name_en,
-                  })),
-                ]}
-              />
-            </FormSection>
-          </View>
-
-          <View className="flex-1">
-            <FormSection title={t('common.allStatuses')} className="mb-0">
-              <OptionPicker
-                mode="chips"
-                value={statusFilter}
-                onChange={(val) => {
-                  setStatusFilter(val);
-                  void loadFeed({ append: false, nextOffset: 0, nextStatus: val });
-                }}
-                options={[
-                  { value: 'all' as const, label: t('common.allStatuses') },
-                  { value: 'reported' as const, label: t('status.reported') },
-                  { value: 'verified' as const, label: t('status.verified') },
-                  { value: 'assigned' as const, label: t('status.assigned') },
-                  { value: 'in_progress' as const, label: t('status.in_progress') },
-                  { value: 'resolved' as const, label: t('status.resolved') },
-                ]}
-              />
-            </FormSection>
-          </View>
-        </View>
-      </Card>
+      {/* Compact Organized Search & Filter Strip */}
+      <FeedFilterBar
+        searchInput={searchInput}
+        onChangeSearchInput={setSearchInput}
+        onSubmitSearch={() => {
+          setAppliedSearch(searchInput);
+          void loadFeed({ append: false, nextOffset: 0, nextSearch: searchInput });
+        }}
+        filter={filter}
+        onChangeFilter={(val) => {
+          setFilter(val);
+          void loadFeed({ append: false, nextOffset: 0, nextFilter: val });
+        }}
+        sort={sort}
+        onChangeSort={(val) => {
+          setSort(val);
+          void loadFeed({ append: false, nextOffset: 0, nextSort: val });
+        }}
+        categoryFilter={categoryFilter}
+        onChangeCategoryFilter={(val) => {
+          setCategoryFilter(val);
+          void loadFeed({ append: false, nextOffset: 0, nextCategory: val });
+        }}
+        statusFilter={statusFilter}
+        onChangeStatusFilter={(val) => {
+          setStatusFilter(val);
+          void loadFeed({ append: false, nextOffset: 0, nextStatus: val });
+        }}
+        categories={categories}
+        isHindi={isHindi}
+      />
 
       {errorKey ? (
         <Card className="p-4 mb-4">
@@ -426,148 +385,46 @@ export function CommunityFeedScreen({ navigation }: Props) {
           </View>
         </Card>
       ) : (
-        <View className="gap-3">
-          {items.map((item) => {
-            const cat = categoriesById.get(item.category_id);
-            const dept = item.department_id ? departmentsById.get(item.department_id) : undefined;
-            const showThumbnail = Boolean(item.thumbnailUrl && !item.is_individual);
-
-            return (
-              <Card key={item.issue_id} className="p-4">
-                <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                  <View className="flex-row items-center gap-2 flex-wrap">
-                    <View className="rounded-sm bg-background border border-border-subtle px-2.5 py-1">
-                      <Text className="text-xs font-medium text-muted">
-                        {cat ? (isHindi ? cat.name_hi : cat.name_en) : '—'}
-                      </Text>
-                    </View>
-                    {dept ? (
-                      <View className="rounded-sm bg-surface-subtle border border-border-subtle px-2.5 py-1">
-                        <Text className="text-xs font-medium text-foreground">
-                          {isHindi ? dept.name_hi : dept.name_en}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
-
-                  <View className="flex-row items-center gap-2 flex-wrap">
-                    <PriorityBadge level={item.priority_level} score={item.priority_score} />
-                    <StatusBadge status={item.status} />
-                  </View>
-                </View>
-
-                <View className="flex-col md:flex-row gap-3 mt-3">
-                  {showThumbnail ? (
-                    <Image
-                      source={{ uri: item.thumbnailUrl! }}
-                      accessibilityLabel={item.title}
-                      className="w-full md:w-36 h-40 md:h-28 rounded-md bg-background"
-                      resizeMode="cover"
-                    />
-                  ) : null}
-
-                  <View className="flex-1">
-                    <Pressable
-                      onPress={() => navigation.navigate('IssueDetail', { issueId: item.issue_id })}
-                      accessibilityRole="button"
-                    >
-                      <Text
-                        className="text-base font-bold text-foreground"
-                        style={Platform.OS === 'web' ? { fontFamily: "'Fraunces', serif" } : undefined}
-                      >
-                        {item.title}
-                      </Text>
-                    </Pressable>
-
-                    {item.description_preview ? (
-                      <Text className="text-sm text-muted mt-1" numberOfLines={2}>
-                        {item.description_preview}
-                      </Text>
-                    ) : null}
-
-                    <View className="flex-row flex-wrap items-center gap-2 mt-2">
-                      <Text className="text-xs text-muted">{formatDate(item.created_at)}</Text>
-                      <Text className="text-xs font-semibold text-foreground">
-                        • {t('duplicates.supportersPlural', { count: item.supporter_count })}
-                      </Text>
-                      <Text className="text-xs text-muted">
-                        • {t('duplicates.peopleAffectedTotal', { count: item.total_people_affected })}
-                      </Text>
-                      <Text className="text-xs text-muted">
-                        • {t('community.urgencyTag', { level: urgencyLabel(item.urgency) })}
-                      </Text>
-                    </View>
-
-                    {item.is_individual ? (
-                      <View className="mt-2 rounded-md bg-warning-bg border border-warning-border px-3 py-1.5">
-                        <Text className="text-xs text-warning">{t('nearby.privacyHidden')}</Text>
-                      </View>
-                    ) : item.location_name || item.locality || item.distance_meters !== null ? (
-                      <View className="mt-2 flex-row flex-wrap items-center gap-2">
-                        {item.distance_meters !== null ? (
-                          <Text className="text-xs font-semibold text-primary">
-                            {item.distance_meters < 10
-                              ? t('duplicates.distanceVeryClose')
-                              : t('duplicates.distanceMeters', {
-                                  meters: Math.round(item.distance_meters),
-                                })}
-                          </Text>
-                        ) : null}
-                        {item.locality || item.location_name ? (
-                          <Text className="text-xs text-muted">
-                            {item.distance_meters !== null ? '• ' : ''}
-                            {item.location_name || item.locality}
-                          </Text>
-                        ) : null}
-                      </View>
-                    ) : null}
-                  </View>
-                </View>
-
-                <View className="flex-row flex-wrap items-center gap-2 mt-3">
-                  <Button
-                    label={t('community.viewDetails')}
-                    variant="secondary"
-                    onPress={() => navigation.navigate('IssueDetail', { issueId: item.issue_id })}
-                  />
-                </View>
-
-                <SupportIssuePanel
-                  issueId={item.issue_id}
-                  issueTitle={item.title}
-                  status={item.status}
-                  isOwnIssue={item.is_own_issue}
-                  alreadySupported={item.already_supported}
-                  peopleOptions={peopleOptions}
-                  actionLabel={t('nearby.supportAction')}
-                  onSupported={(res, title) => {
-                    setItems((prev) =>
-                      prev.map((row) =>
-                        row.issue_id === item.issue_id
-                          ? {
-                              ...row,
-                              already_supported: true,
-                              supporter_count: res.supporter_count,
-                              report_count: res.report_count,
-                              total_people_affected: res.total_people_affected,
-                            }
-                          : row
-                      )
-                    );
-                    setFeedback({
-                      type: 'success',
-                      message: t('duplicates.supportSuccessMessage', { title }),
-                    });
-                  }}
-                />
-              </Card>
-            );
-          })}
+        <View className="gap-4">
+          {items.map((item) => (
+            <IssueCard
+              key={item.issue_id}
+              item={item}
+              category={categoriesById.get(item.category_id)}
+              department={item.department_id ? departmentsById.get(item.department_id) : undefined}
+              currentUserName={displayName}
+              peopleOptions={peopleOptions}
+              isHindi={isHindi}
+              onOpenDetail={(issueId) => navigation.navigate('IssueDetail', { issueId })}
+              onSupported={(res, title) => {
+                setItems((prev) =>
+                  prev.map((row) =>
+                    row.issue_id === item.issue_id
+                      ? {
+                          ...row,
+                          already_supported: true,
+                          supporter_count: res.supporter_count,
+                          report_count: res.report_count,
+                          total_people_affected: res.total_people_affected,
+                        }
+                      : row
+                  )
+                );
+                setFeedback({
+                  type: 'success',
+                  message: t('duplicates.supportSuccessMessage', { title }),
+                });
+              }}
+            />
+          ))}
 
           {/* Server Pagination Footer */}
-          <Card className="p-4 mt-1 flex-row items-center justify-between gap-3 flex-wrap">
+          <Card className="p-4 flex-row items-center justify-between gap-3 flex-wrap">
             <Text className="text-xs font-medium text-muted">
-              {t('community.showingCount', { shown: items.length, total: Math.max(totalCount, items.length) })}
+              {t('community.showingCount', {
+                shown: items.length,
+                total: Math.max(totalCount, items.length),
+              })}
             </Text>
             {hasMore ? (
               <Button

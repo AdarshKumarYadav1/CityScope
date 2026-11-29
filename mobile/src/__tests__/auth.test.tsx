@@ -50,6 +50,7 @@ jest.mock('../lib/supabase', () => ({
       getSession: (...args: unknown[]) => mockGetSession(...args),
       onAuthStateChange: (...args: unknown[]) => mockOnAuthStateChange(...args),
     },
+    rpc: () => Promise.resolve({ data: [], error: null }),
     from: (table: string) => {
       if (table === 'profiles') {
         return {
@@ -63,7 +64,31 @@ jest.mock('../lib/supabase', () => ({
           }),
         };
       }
-      throw new Error(`Unexpected table: ${table}`);
+      if (table === 'categories' || table === 'cities' || table === 'departments') {
+        return {
+          select: () => ({
+            eq: () => ({
+              order: () => Promise.resolve({ data: [], error: null }),
+              then: (resolve: (v: unknown) => void) => resolve({ data: [], error: null }),
+            }),
+            order: () => Promise.resolve({ data: [], error: null }),
+          }),
+        };
+      }
+      if (table === 'settings') {
+        return {
+          select: () => ({
+            in: () => Promise.resolve({ data: [], error: null }),
+          }),
+        };
+      }
+      return {
+        select: () => ({
+          eq: () => ({
+            order: () => Promise.resolve({ data: [], error: null }),
+          }),
+        }),
+      };
     },
   },
 }));
@@ -98,7 +123,7 @@ describe('Mobile Phase 2 Auth & Language', () => {
     expect(mockSignInWithPassword).not.toHaveBeenCalled();
   });
 
-  it('switches language while signed in and updates profiles.language', async () => {
+  it('lands on Community Feed after sign in, switches language + updates profile, and opens Dashboard', async () => {
     mockSignInWithPassword.mockResolvedValue({
       data: {
         user: { id: 'cit-1', email: 'citizen@test.com' },
@@ -118,14 +143,20 @@ describe('Mobile Phase 2 Auth & Language', () => {
     await fireEvent.changeText(getByPlaceholderText('Enter your password'), 'pass123');
     await fireEvent.press(getByText('Sign In'));
 
-    expect(await findByText('Welcome, Asha')).toBeTruthy();
+    // Requirement 1: Community Feed is the first screen immediately after login
+    expect(await findByText('Community Feed')).toBeTruthy();
+    expect(getByText('Asha')).toBeTruthy();
 
     await fireEvent.press(getByText('हिन्दी'));
 
     await waitFor(() => {
-      expect(getByText('स्वागत है, Asha')).toBeTruthy();
+      expect(getByText('सामुदायिक फ़ीड')).toBeTruthy();
     });
     expect(mockProfileUpdateEq).toHaveBeenCalledWith({ language: 'hi' }, 'id', 'cit-1');
+
+    // Dashboard remains reachable from navigation
+    await fireEvent.press(getByText('डैशबोर्ड'));
+    expect(await findByText('स्वागत है, Asha')).toBeTruthy();
   });
 
   it('defers profile lookup out of onAuthStateChange callback to avoid deadlock', async () => {
@@ -145,7 +176,8 @@ describe('Mobile Phase 2 Auth & Language', () => {
     authCallback?.('SIGNED_IN', { user: { id: 'cit-2', email: 'v@test.com' } });
     expect(mockProfileSelectSingle).not.toHaveBeenCalled();
 
-    expect(await findByText('Welcome, Vikram')).toBeTruthy();
+    expect(await findByText('Community Feed')).toBeTruthy();
+    expect(await findByText('Vikram')).toBeTruthy();
   });
 
   it('toggles password visibility and supports hackathon demo login on Citizen LoginScreen', async () => {
@@ -183,7 +215,8 @@ describe('Mobile Phase 2 Auth & Language', () => {
       });
 
       await fireEvent.press(demoBtn);
-      expect(await findByText('Welcome, Demo Citizen')).toBeTruthy();
+      expect(await findByText('Community Feed')).toBeTruthy();
+      expect(await findByText('Demo Citizen')).toBeTruthy();
       expect(mockSignInWithPassword).toHaveBeenCalledWith({
         email: 'demo-citizen@chaukascitizen.gov',
         password: 'citizen-demo-pass',
