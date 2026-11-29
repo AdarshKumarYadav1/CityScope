@@ -1,6 +1,6 @@
 export const en = {
   common: {
-    appName: 'CityScope',
+    appName: 'ChaukasCitizen',
     platformSubtitle: 'Civic Intelligence Platform',
     adminTitle: 'Municipal Operations',
     language: 'Language',
@@ -52,7 +52,7 @@ export const en = {
     loginTitle: 'Admin Sign In',
     loginSubtitle: 'Sign in with your municipal administrator account.',
     email: 'Email',
-    emailPlaceholder: 'admin@cityscope.gov',
+    emailPlaceholder: 'admin@chaukascitizen.gov',
     password: 'Password',
     passwordPlaceholder: 'Enter your password',
     signIn: 'Sign In',
@@ -414,9 +414,43 @@ export const en = {
       eyebrow: 'Civic Infrastructure Intelligence',
       headline: 'Your City. Your Voice. Real Change.',
       supportingText:
-        'From broken roads to overflowing waste, report the issues that matter. CityScope connects citizens and municipal authorities to turn everyday problems into measurable progress.',
+        'Everyday problems deserve attention. ChaukasCitizen connects citizens and municipal authorities to turn local issues into meaningful action.',
       primaryCta: 'Get Started',
       secondaryCta: 'Discover How It Works',
+    },
+    flowStory: {
+      eyebrow: 'Interactive City Story',
+      title: 'From One Citizen Photo to Community Action.',
+      scrollHint: 'Autoplays in view · Click any step',
+      staticHint: 'Select a step below',
+      pinLabel: 'Issue Pinned',
+      pinSub: 'GPS & photo attached',
+      beats: {
+        cityscape: {
+          title: 'The Illustrated City',
+          body: 'A lively lakeside neighbourhood moves through its morning routine.',
+        },
+        enter: {
+          title: 'Walking the Block',
+          body: 'A resident walks down the pavement with ChaukasCitizen in hand.',
+        },
+        pothole: {
+          title: 'Discovering the Pothole',
+          body: 'She spots a deep road hazard blocking safe passage.',
+        },
+        photo: {
+          title: 'Capturing Visual Proof',
+          body: 'One quick photograph attaches clear evidence and location.',
+        },
+        squiggle: {
+          title: 'Rising to the City Grid',
+          body: 'A bright connection links the street report to a structured record.',
+        },
+        community: {
+          title: 'Community & Resolution',
+          body: 'Neighbours support the shared report so authorities can resolve it.',
+        },
+      },
     },
     heroVisual: {
       mapTitle: 'Bhopal Civic Grid',
@@ -428,10 +462,10 @@ export const en = {
       statusTrack: 'Reported → Verified → Assigned → In Progress → Resolved',
     },
     about: {
-      eyebrow: 'Why CityScope',
+      eyebrow: 'Why ChaukasCitizen',
       title: 'Better Cities Begin With Better Connections.',
       description:
-        'CityScope gives citizens a simple way to report local issues while helping authorities understand community impact and focus on what matters most.',
+        'ChaukasCitizen gives citizens a simple way to report local issues while helping authorities understand community impact and focus on what matters most.',
       architectureLabel: 'Dual-App Platform Architecture',
       citizenCardTitle: 'Citizen Mobile App',
       citizenCardDesc:
@@ -445,44 +479,40 @@ export const en = {
       title: 'Everything Your City Needs to Move Forward.',
       items: {
         report: {
-          title: 'Report What Matters',
-          description:
-            'Citizens can report local civic issues with descriptions, photos and precise location information.',
+          tag: 'REPORT',
+          description: 'Capture everyday civic issues with photographs and precise locations.',
         },
         community: {
-          title: 'Community-Powered Impact',
-          description:
-            'Similar reports are grouped together, allowing multiple citizens to support an existing issue.',
+          tag: 'COMMUNITY',
+          description: 'Support existing reports and make shared problems visible.',
         },
         priority: {
-          title: 'Intelligent Prioritisation',
-          description:
-            'Issues are prioritised using reports, affected citizens, severity, time pending and community urgency.',
+          tag: 'PRIORITISE',
+          description: 'Understand which problems affect the most people.',
         },
         resolution: {
-          title: 'Transparent Resolution',
-          description:
-            'Follow issue progress and see verified before-and-after evidence when problems are resolved.',
+          tag: 'RESOLVE',
+          description: 'Track progress and see before-and-after evidence.',
         },
       },
     },
     howItWorks: {
       eyebrow: 'Workflow',
-      title: 'How CityScope Works',
+      title: 'How ChaukasCitizen Works',
       stepLabel: 'STEP {{num}}',
       steps: {
         report: {
-          tag: 'REPORT',
+          title: '1. Report.',
           description:
             'A citizen identifies a civic problem and submits its details, media and location.',
         },
         mobilise: {
-          tag: 'MOBILISE',
+          title: '2. Community supports.',
           description:
             'Similar reports can be supported by other citizens, helping authorities understand the actual community impact.',
         },
         resolve: {
-          tag: 'RESOLVE',
+          title: '3. Authorities resolve.',
           description:
             'Municipal administrators verify, assign and track the issue through to resolution.',
         },
@@ -507,7 +537,7 @@ export const en = {
           title: 'Community Participation',
           subtitle: 'Duplicate Detection & Support Grouping',
           detail:
-            'Instead of fragmenting attention across dozens of identical complaints, CityScope surfaces nearby open issues so residents can add their support in one tap.',
+            'Instead of fragmenting attention across dozens of identical complaints, ChaukasCitizen surfaces nearby open issues so residents can add their support in one tap.',
           h1: 'One issue cluster unites original reporters and supporting citizens',
           h2: 'Tracks combined affected citizens and average reported urgency',
           h3: 'In-app status notifications keep every supporter informed',
@@ -533,19 +563,19 @@ export const en = {
       },
     },
     join: {
-      headline: 'Your Neighbourhood Deserves Better.',
+      headline: 'Better Neighbourhoods Start With You.',
       supportingText: 'Every report brings your community one step closer to a better city.',
-      cta: 'Join CityScope',
-      citizenAppTitle: 'Citizen Sign-Up via CityScope Mobile App',
+      cta: 'Join ChaukasCitizen',
+      citizenAppTitle: 'Citizen Sign-Up via ChaukasCitizen Mobile App',
       citizenAppBody:
-        'In the current release, citizens register and submit reports through the CityScope React Native mobile application (Expo). Municipal administrator accounts are provisioned separately by your city authority.',
+        'In the current release, citizens register and submit reports through the ChaukasCitizen React Native mobile application (Expo). Municipal administrator accounts are provisioned separately by your city authority.',
       adminProvisionNote: 'Admin accounts are never created through public registration.',
       mobileBadge: 'Mobile App',
     },
     footer: {
       description:
         'Civic Issue Intelligence & Resolution Platform connecting citizens and municipal authorities.',
-      copyright: '© 2026 CityScope. All rights reserved.',
+      copyright: '© 2026 ChaukasCitizen. All rights reserved.',
     },
   },
 } as const;

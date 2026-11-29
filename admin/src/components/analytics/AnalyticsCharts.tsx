@@ -5,12 +5,12 @@ import { EmptyState } from '../ui/States';
 import type { CategoryRow, EnrichedIssue, IssueStatus, LanguageCode } from '../../types/database';
 
 const STATUS_BAR_COLORS: Record<IssueStatus, string> = {
-  reported: 'bg-slate-400',
-  verified: 'bg-sky-500',
-  assigned: 'bg-indigo-500',
-  in_progress: 'bg-amber-500',
-  resolved: 'bg-emerald-600',
-  rejected: 'bg-rose-500',
+  reported: 'bg-[#CFC2A8] dark:bg-[#52615D]',
+  verified: 'bg-[#A9B6E8]',
+  assigned: 'bg-[#7952A6]',
+  in_progress: 'bg-[#F1D995]',
+  resolved: 'bg-[#286D67] dark:bg-[#65CFC6]',
+  rejected: 'bg-[#E88D75]',
 };
 
 const ALL_STATUSES: IssueStatus[] = [
@@ -133,10 +133,10 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
                     {item.count}
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-[#EFE7D6] dark:bg-[#242E2B] overflow-hidden">
                   <div
                     style={{ width: `${Math.round((item.count / maxCategoryCount) * 100)}%` }}
-                    className="h-full rounded-full bg-[#0F766E] dark:bg-teal-500 transition-all"
+                    className="h-full rounded-full bg-[#286D67] dark:bg-[#65CFC6] transition-all"
                   />
                 </div>
               </div>
@@ -164,10 +164,10 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
                     {item.count}
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-[#EFE7D6] dark:bg-[#242E2B] overflow-hidden">
                   <div
                     style={{ width: `${Math.round((item.count / maxLocalityCount) * 100)}%` }}
-                    className="h-full rounded-full bg-sky-600 dark:bg-sky-500 transition-all"
+                    className="h-full rounded-full bg-[#7952A6] dark:bg-[#A9B6E8] transition-all"
                   />
                 </div>
               </div>
@@ -277,7 +277,7 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
                       <div
                         style={{ height: `${hPct}%` }}
                         title={`${point.day}: ${point.count}`}
-                        className="w-full max-w-[22px] rounded-t bg-[#0F766E]/85 dark:bg-teal-500/85 hover:bg-[#0F766E] dark:hover:bg-teal-400 transition"
+                        className="w-full max-w-[22px] rounded-t-md bg-[#286D67]/85 dark:bg-[#65CFC6]/85 hover:bg-[#286D67] dark:hover:bg-[#65CFC6] transition"
                       />
                     </div>
                     <span className="font-mono-num text-[10px] text-slate-400 truncate w-full text-center">

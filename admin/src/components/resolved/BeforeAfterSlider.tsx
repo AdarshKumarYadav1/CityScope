@@ -43,7 +43,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, title }: BeforeAfterSli
         onPointerCancel={() => {
           draggingRef.current = false;
         }}
-        className="relative w-full aspect-[16/10] overflow-hidden rounded-lg border border-slate-200 bg-slate-100 select-none cursor-ew-resize"
+        className="relative w-full aspect-[16/10] overflow-hidden rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#EFE7D6] dark:bg-[#242E2B] select-none cursor-ew-resize"
       >
         {/* After image (base layer) */}
         <img
@@ -63,20 +63,20 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, title }: BeforeAfterSli
         />
 
         {/* Labels */}
-        <span className="pointer-events-none absolute top-2.5 left-2.5 rounded-md bg-slate-900/75 px-2 py-0.5 text-[11px] font-medium text-white">
+        <span className="pointer-events-none absolute top-2.5 left-2.5 rounded-lg bg-[#303D3A]/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFFDF8]">
           {t('resolved.beforeLabel')}
         </span>
-        <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-md bg-emerald-800/85 px-2 py-0.5 text-[11px] font-medium text-white">
+        <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-lg bg-[#286D67]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#FFFDF8]">
           {t('resolved.afterLabel')}
         </span>
 
         {/* Divider line + handle */}
         <div
           style={{ left: `${position}%` }}
-          className="pointer-events-none absolute inset-y-0 -translate-x-1/2 w-0.5 bg-white shadow-[0_0_6px_rgba(15,23,42,0.5)]"
+          className="pointer-events-none absolute inset-y-0 -translate-x-1/2 w-0.5 bg-[#FFFDF8] shadow-[0_0_6px_rgba(48,61,58,0.5)]"
           aria-hidden="true"
         >
-          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md">
+          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex h-8 w-8 items-center justify-center rounded-full border border-[#E2D9C5] bg-[#FFFDF8] text-[#303D3A] shadow-md">
             <MoveHorizontal className="h-4 w-4" />
           </div>
         </div>
@@ -84,7 +84,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, title }: BeforeAfterSli
 
       {/* Accessible keyboard range control */}
       <div className="flex items-center gap-3 px-0.5">
-        <span className="text-[11px] text-slate-400 shrink-0">{t('resolved.compareHint')}</span>
+        <span className="text-[11px] text-[#6E7D78] shrink-0">{t('resolved.compareHint')}</span>
         <input
           type="range"
           min={0}
@@ -92,7 +92,7 @@ export function BeforeAfterSlider({ beforeUrl, afterUrl, title }: BeforeAfterSli
           value={position}
           aria-label={t('resolved.sliderAriaLabel')}
           onChange={(e) => setPosition(Number(e.target.value))}
-          className="w-full accent-[#0F766E] h-1.5 cursor-pointer"
+          className="w-full accent-[#286D67] h-1.5 cursor-pointer"
         />
       </div>
     </div>

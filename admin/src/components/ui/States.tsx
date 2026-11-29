@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AlertCircle, Inbox, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
@@ -7,10 +7,10 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
     <div className="space-y-3 p-4" aria-busy="true">
       {Array.from({ length: rows }).map((_, idx) => (
         <div key={idx} className="flex items-center gap-4 animate-pulse">
-          <div className="h-4 flex-1 rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="h-4 w-28 rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="h-4 w-24 rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="h-4 w-20 rounded bg-slate-100 dark:bg-slate-800" />
+          <div className="h-4 flex-1 rounded-md bg-[#EFE7D6] dark:bg-[#242E2B]" />
+          <div className="h-4 w-28 rounded-md bg-[#EFE7D6] dark:bg-[#242E2B]" />
+          <div className="h-4 w-24 rounded-md bg-[#EFE7D6] dark:bg-[#242E2B]" />
+          <div className="h-4 w-20 rounded-md bg-[#EFE7D6] dark:bg-[#242E2B]" />
         </div>
       ))}
     </div>
@@ -23,11 +23,11 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 animate-pulse space-y-3"
+          className="rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-4 animate-pulse space-y-3"
         >
-          <div className="h-3 w-24 rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="h-7 w-16 rounded bg-slate-100 dark:bg-slate-800" />
-          <div className="h-3 w-32 rounded bg-slate-100 dark:bg-slate-800" />
+          <div className="h-3 w-24 rounded bg-[#EFE7D6] dark:bg-[#242E2B]" />
+          <div className="h-7 w-16 rounded bg-[#EFE7D6] dark:bg-[#242E2B]" />
+          <div className="h-3 w-32 rounded bg-[#EFE7D6] dark:bg-[#242E2B]" />
         </div>
       ))}
     </div>
@@ -39,20 +39,31 @@ export function EmptyState({
   description,
   icon,
   action,
+  useMascot = true,
 }: {
   title: string;
   description?: string;
   icon?: ReactNode;
   action?: ReactNode;
+  useMascot?: boolean;
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-        {icon ?? <Inbox className="h-5 w-5" aria-hidden="true" />}
-      </div>
-      <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+      {icon ? (
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#F7F2E6] dark:bg-[#242E2B] text-[#286D67] dark:text-[#65CFC6]">
+          {icon}
+        </div>
+      ) : useMascot ? (
+        <img
+          src="/illustrations/teal-pigeon.png"
+          alt=""
+          aria-hidden="true"
+          className="h-16 w-16 object-contain rounded-2xl bg-[#F7F2E6] dark:bg-[#242E2B] p-1.5 border border-[#E2D9C5] dark:border-[#2C3834]"
+        />
+      ) : null}
+      <h3 className="mt-3 text-sm font-semibold text-[#303D3A] dark:text-[#F4EFE3]">{title}</h3>
       {description && (
-        <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6E7D78] dark:text-[#97A6A0]">
           {description}
         </p>
       )}
@@ -72,17 +83,17 @@ export function ErrorBanner({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 dark:border-red-900/70 bg-red-50/90 dark:bg-red-950/50 px-4 py-3 text-sm text-red-800 dark:text-red-300"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E88D75] dark:border-[#8C4537] bg-[#FBE4DF] dark:bg-[#40211D] px-4 py-3 text-sm text-[#963626] dark:text-[#F2A694]"
     >
       <div className="flex items-center gap-2.5 min-w-0">
-        <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+        <AlertCircle className="h-4 w-4 shrink-0 text-[#B43C2E] dark:text-[#E88D75]" aria-hidden="true" />
         <span className="truncate">{message}</span>
       </div>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950 transition"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E88D75] dark:border-[#8C4537] bg-[#FFFDF8] dark:bg-[#1B2321] px-3 py-1 text-xs font-semibold text-[#963626] dark:text-[#F2A694] hover:bg-[#F7F2E6] dark:hover:bg-[#242E2B] transition"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           {t('common.retry')}

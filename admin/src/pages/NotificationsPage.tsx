@@ -58,10 +58,10 @@ export function NotificationsPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold ${
               realtimeConnected
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                : 'border-slate-200 bg-white text-slate-500'
+                ? 'border-[#9CD0B4] bg-[#DCEFE4] text-[#1D5C48] dark:border-[#286D67] dark:bg-[#19382E] dark:text-[#65CFC6]'
+                : 'border-[#E2D9C5] bg-[#FFFDF8] text-[#6E7D78]'
             }`}
           >
             <Radio className="h-3 w-3" aria-hidden="true" />
@@ -72,12 +72,14 @@ export function NotificationsPage() {
             </span>
           </span>
 
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+          <div className="inline-flex rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-0.5">
             <button
               type="button"
               onClick={() => setFilterMode('all')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
-                filterMode === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                filterMode === 'all'
+                  ? 'bg-[#286D67] text-[#FFFDF8]'
+                  : 'text-[#52615D] hover:text-[#303D3A]'
               }`}
             >
               {t('notifications.allFilter')} ({notifications.length})
@@ -85,10 +87,10 @@ export function NotificationsPage() {
             <button
               type="button"
               onClick={() => setFilterMode('unread')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 filterMode === 'unread'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#286D67] text-[#FFFDF8]'
+                  : 'text-[#52615D] hover:text-[#303D3A]'
               }`}
             >
               {t('notifications.unreadOnly')} ({unreadCount})
@@ -127,14 +129,16 @@ export function NotificationsPage() {
                 <li
                   key={notif.id}
                   className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 transition ${
-                    isUnread ? 'bg-[#F0FDFA]/60' : 'bg-white hover:bg-slate-50/70'
+                    isUnread
+                      ? 'bg-[#C9DECE]/35 dark:bg-[#286D67]/20'
+                      : 'bg-white hover:bg-slate-50/70'
                   }`}
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
                       {isUnread && (
                         <span
-                          className="h-2 w-2 rounded-full bg-teal-600 shrink-0"
+                          className="h-2 w-2 rounded-full bg-[#286D67] dark:bg-[#65CFC6] shrink-0"
                           aria-hidden="true"
                         />
                       )}
@@ -150,7 +154,7 @@ export function NotificationsPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedIssue(linkedIssue)}
-                        className="text-xs text-teal-700 hover:underline font-medium text-left cursor-pointer"
+                        className="text-xs text-[#286D67] dark:text-[#65CFC6] hover:underline font-semibold text-left cursor-pointer"
                       >
                         {linkedIssue.title}
                       </button>
@@ -167,7 +171,7 @@ export function NotificationsPage() {
                       onClick={() => void markNotificationRead(notif.id)}
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
                     >
-                      <Check className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 text-[#286D67]" aria-hidden="true" />
                       <span>{t('notifications.markRead')}</span>
                     </button>
                   )}

@@ -11,9 +11,9 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   // Prevent flashing protected content before session and admin role are verified
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F7F8FA] dark:bg-slate-950 text-slate-600 dark:text-slate-300">
-        <CityScopeLogo className="h-9 w-9 animate-pulse" />
-        <span className="text-xs font-medium">{t('common.loading')}</span>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F7F2E6] dark:bg-[#141A18] text-[#52615D] dark:text-[#CBD4CE]">
+        <CityScopeLogo className="h-10 w-10 animate-pulse" />
+        <span className="text-xs font-semibold">{t('common.loading')}</span>
       </div>
     );
   }

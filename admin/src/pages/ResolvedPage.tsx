@@ -116,7 +116,7 @@ export function ResolvedPage() {
           <EmptyState
             title={t('resolved.emptyTitle')}
             description={t('resolved.emptyBody')}
-            icon={<CheckCircle2 className="h-5 w-5 text-emerald-600" />}
+            icon={<CheckCircle2 className="h-5 w-5 text-[#286D67]" />}
           />
         </div>
       ) : (
@@ -141,7 +141,7 @@ export function ResolvedPage() {
               >
                 <div className="p-4 border-b border-slate-100 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[11px] font-medium text-teal-700">
+                    <div className="text-[11px] font-medium text-[#286D67]">
                       {getLocalizedName(cat, lang)}
                     </div>
                     <h3 className="mt-0.5 text-sm font-semibold text-slate-900 leading-snug">
@@ -185,8 +185,8 @@ export function ResolvedPage() {
                   )}
 
                   {issue.resolution_note && (
-                    <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 text-xs text-emerald-950">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 mb-1">
+                    <div className="rounded-xl border border-[#9CD0B4] dark:border-[#286D67] bg-[#DCEFE4]/70 dark:bg-[#19382E] p-3 text-xs text-[#1D5C48] dark:text-[#DCEFE4]">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#286D67] dark:text-[#65CFC6] mb-1">
                         {t('resolved.noteLabel')}
                       </div>
                       <p className="leading-relaxed">{issue.resolution_note}</p>
@@ -196,15 +196,15 @@ export function ResolvedPage() {
 
                 <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <MapPin className="h-3.5 w-3.5 text-[#6E7D78]" aria-hidden="true" />
                     {issue.locality || issue.location_name || t('common.unspecified')}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Building2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    <Building2 className="h-3.5 w-3.5 text-[#6E7D78]" aria-hidden="true" />
                     {dept ? getLocalizedName(dept, lang) : t('common.unassigned')}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <CalendarCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    <CalendarCheck className="h-3.5 w-3.5 text-[#286D67] dark:text-[#65CFC6]" aria-hidden="true" />
                     {t('resolved.resolvedOn', {
                       date: formatDateShort(issue.resolved_at ?? issue.created_at, lang),
                     })}

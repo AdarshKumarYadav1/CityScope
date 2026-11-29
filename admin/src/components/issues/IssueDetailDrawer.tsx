@@ -228,10 +228,10 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 bg-[#F7F8FA] dark:bg-slate-950">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 bg-[#F7F2E6] dark:bg-[#141A18]">
           {category?.is_individual && (
-            <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#F1D995] bg-[#FAF0CE] px-3 py-2 text-xs font-medium text-[#7A5714]">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-[#9A4B16]" aria-hidden="true" />
               <span>{t('issues.individualPrivacyBadge')}</span>
             </div>
           )}
@@ -301,15 +301,15 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
             </div>
 
             {issue.rejection_reason && (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
-                <span className="font-semibold">{t('issues.detail.rejectionReasonLabel')}: </span>
+              <div className="rounded-xl border border-[#E88D75] bg-[#FBE4DF] p-3 text-xs text-[#963626]">
+                <span className="font-bold">{t('issues.detail.rejectionReasonLabel')}: </span>
                 {issue.rejection_reason}
               </div>
             )}
 
             {issue.resolution_note && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
-                <span className="font-semibold">{t('issues.detail.resolutionNoteLabel')}: </span>
+              <div className="rounded-xl border border-[#9CD0B4] bg-[#DCEFE4] p-3 text-xs text-[#1D5C48]">
+                <span className="font-bold">{t('issues.detail.resolutionNoteLabel')}: </span>
                 {issue.resolution_note}
               </div>
             )}
@@ -423,13 +423,13 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                 return (
                   <div key={step} className="space-y-1.5">
                     <div
-                      className={`h-1.5 rounded-full ${
-                        isDone ? 'bg-[#0F766E]' : 'bg-slate-200'
+                      className={`h-2 rounded-full ${
+                        isDone ? 'bg-[#286D67] dark:bg-[#65CFC6]' : 'bg-[#EFE7D6] dark:bg-[#2C3834]'
                       }`}
                     />
                     <div
-                      className={`text-[11px] font-medium truncate ${
-                        isDone ? 'text-slate-900' : 'text-slate-400'
+                      className={`text-[11px] font-semibold truncate ${
+                        isDone ? 'text-[#303D3A]' : 'text-slate-400'
                       }`}
                     >
                       {t(`status.${step}`)}
@@ -442,14 +442,14 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
             {issueHistory.length === 0 ? (
               <p className="text-xs text-slate-500">{t('issues.detail.noHistory')}</p>
             ) : (
-              <ol className="space-y-2.5 border-l-2 border-slate-200 pl-3.5 ml-1">
+              <ol className="space-y-2.5 border-l-2 border-[#E2D9C5] pl-3.5 ml-1">
                 {issueHistory.map((entry) => {
                   const actor = profilesById[entry.changed_by];
                   const actorLabel = actor?.full_name || t('issues.detail.systemOrCitizen');
                   return (
                     <li key={entry.id} className="relative text-xs">
                       <span
-                        className="absolute -left-[19px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#0F766E]"
+                        className="absolute -left-[19px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[#FFFDF8] bg-[#286D67]"
                         aria-hidden="true"
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -481,10 +481,10 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
             {actionFeedback && (
               <div
                 role="status"
-                className={`rounded-lg border px-3 py-2 text-xs ${
+                className={`rounded-xl border px-3 py-2 text-xs font-medium ${
                   actionFeedback.type === 'success'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-red-200 bg-red-50 text-red-700'
+                    ? 'border-[#9CD0B4] bg-[#DCEFE4] text-[#1D5C48]'
+                    : 'border-[#E88D75] bg-[#FBE4DF] text-[#963626]'
                 }`}
               >
                 {actionFeedback.message}
@@ -507,7 +507,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     value={selectedDeptId}
                     onChange={(e) => setSelectedDeptId(e.target.value)}
                     disabled={isClosed || !BACKEND_CAPABILITIES.issueAttributeUpdate}
-                    className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+                    className="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#286D67] focus:outline-none disabled:opacity-60"
                   >
                     <option value="">{t('common.unassigned')}</option>
                     {departments.map((dept) => (
@@ -520,7 +520,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     type="button"
                     onClick={() => void handleSaveDepartment()}
                     disabled={isClosed || savingDept}
-                    className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0D625B] disabled:opacity-50 transition cursor-pointer shrink-0"
+                    className="rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer shrink-0"
                   >
                     {savingDept ? t('common.saving') : t('issues.actions.saveDepartment')}
                   </button>
@@ -593,7 +593,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                   <button
                     type="button"
                     disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7952A6] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('issues.actions.verifyIssue')}
@@ -604,7 +604,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                   <button
                     type="button"
                     disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     {t('issues.actions.advanceStatus', { status: t(`status.${nextStep}`) })}
                   </button>
@@ -613,7 +613,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
 
               {/* Reject Form (only from reported or verified per Blueprint) */}
               {(issue.status === 'reported' || issue.status === 'verified') && (
-                <div className="rounded-lg border border-slate-200 p-3 space-y-2">
+                <div className="rounded-xl border border-slate-200 p-3 space-y-2">
                   <label
                     htmlFor="rejection-reason-input"
                     className="block text-xs font-medium text-slate-700"
@@ -627,13 +627,13 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                       value={rejectionReason}
                       onChange={(e) => setRejectionReason(e.target.value)}
                       placeholder={t('issues.actions.rejectionReasonPlaceholder')}
-                      className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:border-rose-500 focus:outline-none"
+                      className="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-[#E88D75] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => handleValidateGuardedAction('reject')}
                       disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                      className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="rounded-xl border border-[#E88D75] bg-[#FBE4DF] px-3 py-1.5 text-xs font-semibold text-[#963626] disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       {t('issues.actions.rejectIssue')}
                     </button>
@@ -643,11 +643,11 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
 
               {/* Resolve with Mandatory After-Photo + Resolution Note */}
               {issue.status === 'in_progress' && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-2.5">
-                  <div className="text-xs font-semibold text-emerald-900">
+                <div className="rounded-xl border border-[#9CD0B4] bg-[#DCEFE4]/45 p-3 space-y-2.5">
+                  <div className="text-xs font-bold text-[#1D5C48]">
                     {t('issues.actions.resolveIssue')}
                   </div>
-                  <p className="text-[11px] text-emerald-800">
+                  <p className="text-[11px] text-[#286D67]">
                     {t('issues.actions.resolutionRequirements')}
                   </p>
                   <textarea
@@ -655,7 +655,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     value={resolutionNote}
                     onChange={(e) => setResolutionNote(e.target.value)}
                     placeholder={t('issues.actions.resolutionNotePlaceholder')}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-emerald-700 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="text-xs text-slate-700">
@@ -668,14 +668,14 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                         onChange={(e) =>
                           setResolutionFileName(e.target.files?.[0]?.name ?? null)
                         }
-                        className="text-xs text-slate-600 file:mr-2 file:rounded-md file:border file:border-slate-300 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium"
+                        className="text-xs text-slate-600 file:mr-2 file:rounded-lg file:border file:border-slate-300 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium"
                       />
                     </label>
                     <button
                       type="button"
                       onClick={() => handleValidateGuardedAction('resolve')}
                       disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                      className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       {t('issues.actions.resolveIssue')}
                     </button>

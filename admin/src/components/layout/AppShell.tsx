@@ -108,10 +108,10 @@ export function AppShell() {
   function renderSidebarContent(isMobile = false) {
     const isCompact = collapsed && !isMobile;
     return (
-      <div className="flex h-full flex-col bg-white dark:bg-slate-900">
+      <div className="flex h-full flex-col bg-[#FFFDF8] dark:bg-[#1B2321]">
         {/* Brand */}
         <div
-          className={`flex h-16 items-center border-b border-slate-200 dark:border-slate-800 px-3.5 ${
+          className={`flex h-16 items-center border-b border-[#E2D9C5] dark:border-[#2C3834] px-3.5 ${
             isCompact ? 'justify-center' : 'justify-between'
           }`}
         >
@@ -119,10 +119,10 @@ export function AppShell() {
             <CityScopeLogo className="h-8 w-8 shrink-0" />
             {!isCompact && (
               <div className="min-w-0">
-                <div className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+                <div className="font-display text-sm font-bold tracking-tight text-[#303D3A] dark:text-[#F4EFE3] truncate">
                   {t('common.appName')}
                 </div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                <div className="text-[11px] font-medium text-[#6E7D78] dark:text-[#97A6A0] truncate">
                   {t('common.platformSubtitle')}
                 </div>
               </div>
@@ -132,7 +132,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setMobileNavOpen(false)}
-              className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
+              className="rounded-xl p-1.5 text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B]"
               aria-label={t('common.close')}
             >
               <X className="h-5 w-5" />
@@ -145,7 +145,7 @@ export function AppShell() {
           {navGroups.map((group) => (
             <div key={group.titleKey}>
               {!isCompact && (
-                <div className="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div className="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6E7D78] dark:text-[#97A6A0]">
                   {t(group.titleKey)}
                 </div>
               )}
@@ -160,25 +160,25 @@ export function AppShell() {
                         onClick={() => setMobileNavOpen(false)}
                         title={isCompact ? t(item.labelKey) : undefined}
                         className={({ isActive }) =>
-                          `group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                          `group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-colors ${
                             isCompact ? 'justify-center' : ''
                           } ${
                             isActive
-                              ? 'bg-[#F0FDFA] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 border border-[#CCFBF1] dark:border-teal-800/70'
-                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                              ? 'bg-[#C9DECE]/75 dark:bg-[#286D67]/35 text-[#286D67] dark:text-[#65CFC6] border border-[#9CD0B4] dark:border-[#286D67]'
+                              : 'text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#242E2B] hover:text-[#303D3A] dark:hover:text-[#F4EFE3] border border-transparent'
                           }`
                         }
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {!isCompact && <span className="truncate flex-1">{t(item.labelKey)}</span>}
                         {!isCompact && item.badgeCount !== undefined && item.badgeCount > 0 && (
-                          <span className="font-mono-num inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-teal-700 px-1.5 text-[11px] font-semibold text-white">
+                          <span className="font-mono-num inline-flex h-5 min-w-5 items-center justify-center rounded-lg bg-[#E88D75] px-1.5 text-[11px] font-bold text-[#FFFDF8]">
                             {item.badgeCount}
                           </span>
                         )}
                         {isCompact && item.badgeCount !== undefined && item.badgeCount > 0 && (
                           <span
-                            className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-teal-600"
+                            className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#E88D75]"
                             aria-hidden="true"
                           />
                         )}
@@ -193,12 +193,12 @@ export function AppShell() {
 
         {/* Collapse toggle (desktop) */}
         {!isMobile && (
-          <div className="border-t border-slate-200 dark:border-slate-800 p-2.5">
+          <div className="border-t border-[#E2D9C5] dark:border-[#2C3834] p-2.5">
             <button
               type="button"
               onClick={() => setCollapsed((prev) => !prev)}
               aria-label={collapsed ? t('common.expandSidebar') : t('common.collapseSidebar')}
-              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition ${
+              className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#242E2B] hover:text-[#303D3A] dark:hover:text-[#F4EFE3] transition ${
                 isCompact ? 'justify-center' : ''
               }`}
             >
@@ -218,10 +218,10 @@ export function AppShell() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F7F8FA] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex bg-[#F7F2E6] dark:bg-[#141A18] text-[#303D3A] dark:text-[#F4EFE3] transition-colors">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-[width] duration-200 ease-out sticky top-0 h-screen ${
+        className={`hidden lg:block shrink-0 border-r border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] transition-[width] duration-200 ease-out sticky top-0 h-screen ${
           collapsed ? 'w-[68px]' : 'w-64'
         }`}
       >
@@ -232,11 +232,11 @@ export function AppShell() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/30 dark:bg-black/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#303D3A]/35 dark:bg-black/55 backdrop-blur-[1px]"
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
+          <aside className="relative z-10 w-64 max-w-[80vw] border-r border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] shadow-xl">
             {renderSidebarContent(true)}
           </aside>
         </div>
@@ -245,24 +245,26 @@ export function AppShell() {
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs px-4 lg:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8]/95 dark:bg-[#1B2321]/95 backdrop-blur-xs px-4 lg:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label={t('common.openMenu')}
-              className="lg:hidden rounded-lg border border-slate-200 dark:border-slate-700 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+              className="lg:hidden rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] p-2 text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B]"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#6E7D78] dark:text-[#97A6A0]">
                 <span>{t('common.appName')}</span>
                 <span aria-hidden="true">/</span>
-                <span className="text-slate-700 dark:text-slate-300 truncate">{currentNavLabel}</span>
+                <span className="text-[#286D67] dark:text-[#65CFC6] truncate">
+                  {currentNavLabel}
+                </span>
               </div>
-              <h1 className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100 truncate">
+              <h1 className="font-display text-base font-bold tracking-tight text-[#303D3A] dark:text-[#F4EFE3] truncate">
                 {currentNavLabel}
               </h1>
             </div>
@@ -273,7 +275,7 @@ export function AppShell() {
             {/* Global Search */}
             <div className="relative hidden md:block w-56 xl:w-72">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6E7D78]"
                 aria-hidden="true"
               />
               <input
@@ -291,13 +293,16 @@ export function AppShell() {
                 }}
                 placeholder={t('topbar.searchPlaceholder')}
                 aria-label={t('topbar.searchPlaceholder')}
-                className="h-8 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 pl-8 pr-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition"
+                className="h-8 w-full rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#F7F2E6]/70 dark:bg-[#242E2B] pl-8 pr-3 text-xs text-[#303D3A] dark:text-[#F4EFE3] placeholder:text-[#6E7D78] focus:border-[#286D67] dark:focus:border-[#65CFC6] focus:bg-[#FFFDF8] dark:focus:bg-[#1B2321] focus:outline-none transition"
               />
             </div>
 
             {/* Active City Selector */}
-            <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 h-8">
-              <MapPin className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400 shrink-0" aria-hidden="true" />
+            <div className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 h-8">
+              <MapPin
+                className="h-3.5 w-3.5 text-[#286D67] dark:text-[#65CFC6] shrink-0"
+                aria-hidden="true"
+              />
               <label htmlFor="topbar-city-select" className="sr-only">
                 {t('topbar.cityLabel')}
               </label>
@@ -305,7 +310,7 @@ export function AppShell() {
                 id="topbar-city-select"
                 value={activeCityId}
                 onChange={(e) => setActiveCityId(e.target.value)}
-                className="bg-transparent text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer pr-1"
+                className="bg-transparent text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] focus:outline-none cursor-pointer pr-1"
               >
                 <option value="all">{t('common.allCities')}</option>
                 {activeCities.map((city) => (
@@ -323,15 +328,12 @@ export function AppShell() {
               disabled={loading}
               title={t('common.refresh')}
               aria-label={t('common.refresh')}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white disabled:opacity-50 transition"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] disabled:opacity-50 transition"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
 
-            {/* Theme Switcher */}
             <ThemeSwitcher />
-
-            {/* Language Switcher */}
             <LanguageSwitcher />
 
             {/* Notification Bell */}
@@ -344,11 +346,11 @@ export function AppShell() {
                   : t('topbar.noUnread')
               }
               aria-label={t('nav.notifications')}
-              className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition"
+              className="relative inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="font-mono-num absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">
+                <span className="font-mono-num absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E88D75] px-1 text-[10px] font-bold text-[#FFFDF8]">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
@@ -360,13 +362,13 @@ export function AppShell() {
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
                 aria-expanded={profileMenuOpen}
-                className="inline-flex h-8 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+                className="inline-flex h-8 items-center gap-2 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-teal-700 text-[11px] font-semibold text-white">
+                <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-[#7952A6] text-[11px] font-bold text-[#FFFDF8]">
                   {displayName.slice(0, 1).toUpperCase()}
                 </span>
                 <span className="hidden xl:inline max-w-[130px] truncate">{displayName}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#6E7D78]" aria-hidden="true" />
               </button>
 
               {profileMenuOpen && (
@@ -376,20 +378,20 @@ export function AppShell() {
                     onClick={() => setProfileMenuOpen(false)}
                     aria-hidden="true"
                   />
-                  <div className="absolute right-0 mt-1.5 w-60 z-50 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 shadow-lg">
-                    <div className="px-2.5 py-2 border-b border-slate-100 dark:border-slate-800">
-                      <div className="text-[11px] font-medium text-slate-400">
+                  <div className="absolute right-0 mt-1.5 w-60 z-50 rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-1.5 shadow-lg">
+                    <div className="px-2.5 py-2 border-b border-[#EFE7D6] dark:border-[#2C3834]">
+                      <div className="text-[11px] font-medium text-[#6E7D78] dark:text-[#97A6A0]">
                         {t('topbar.signedInAs')}
                       </div>
-                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate mt-0.5">
+                      <div className="text-xs font-bold text-[#303D3A] dark:text-[#F4EFE3] truncate mt-0.5">
                         {displayName}
                       </div>
                       {displayEmail && (
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <div className="text-[11px] text-[#6E7D78] dark:text-[#97A6A0] truncate">
                           {displayEmail}
                         </div>
                       )}
-                      <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-teal-50 dark:bg-teal-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-teal-800 dark:text-teal-300 border border-teal-100 dark:border-teal-800">
+                      <div className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-[#C9DECE]/70 dark:bg-[#286D67]/40 px-2 py-0.5 text-[10px] font-bold text-[#286D67] dark:text-[#65CFC6] border border-[#9CD0B4] dark:border-[#286D67]">
                         <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                         {t('common.admin')}
                       </div>
@@ -400,7 +402,7 @@ export function AppShell() {
                         setProfileMenuOpen(false);
                         void signOut();
                       }}
-                      className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition"
+                      className="mt-1 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#963626] dark:text-[#F2A694] hover:bg-[#FBE4DF] dark:hover:bg-[#40211D] transition"
                     >
                       <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                       {t('common.logout')}

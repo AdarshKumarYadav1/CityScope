@@ -449,10 +449,10 @@ export function SettingsPage() {
       {feedback && (
         <div
           role={feedback.type === 'error' ? 'alert' : 'status'}
-          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-medium ${
+          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold ${
             feedback.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-red-200 bg-red-50 text-red-700'
+              ? 'border-[#9CD0B4] bg-[#DCEFE4] text-[#1D5C48]'
+              : 'border-[#E88D75] bg-[#FBE4DF] text-[#963626]'
           }`}
         >
           {feedback.type === 'success' && <CheckCircle2 className="h-4 w-4 shrink-0" />}
@@ -475,9 +475,9 @@ export function SettingsPage() {
                 setActiveTab(tab.id);
                 setFeedback(null);
               }}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${
                 active
-                  ? 'bg-[#0F766E] text-white shadow-xs'
+                  ? 'bg-[#286D67] text-[#FFFDF8] shadow-xs'
                   : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -508,7 +508,7 @@ export function SettingsPage() {
               <span
                 className={`font-mono-num rounded-md px-2.5 py-1 text-xs font-semibold ${
                   Math.abs(weightsSum - 1) <= 0.005
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    ? 'bg-[#DCEFE4] text-[#1D5C48] border border-[#9CD0B4]'
                     : 'bg-red-50 text-red-700 border border-red-200'
                 }`}
               >
@@ -543,7 +543,7 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setWeights((prev) => ({ ...prev, [field]: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                 </div>
               ))}
@@ -569,7 +569,7 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setCaps((p) => ({ ...p, reports: Math.max(1, Number(e.target.value) || 1) }))
                     }
-                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -587,7 +587,7 @@ export function SettingsPage() {
                         people_affected: Math.max(1, Number(e.target.value) || 1),
                       }))
                     }
-                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -605,7 +605,7 @@ export function SettingsPage() {
                         days_pending: Math.max(1, Number(e.target.value) || 1),
                       }))
                     }
-                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                 </div>
               </div>
@@ -632,7 +632,7 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setLevels((p) => ({ ...p, critical: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -648,7 +648,7 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setLevels((p) => ({ ...p, high: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -664,7 +664,7 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setLevels((p) => ({ ...p, medium: Number(e.target.value) || 0 }))
                     }
-                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                 </div>
               </div>
@@ -675,7 +675,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-medium text-white hover:bg-[#0D625B] disabled:opacity-50 transition cursor-pointer"
+              className="rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer"
             >
               {saving ? t('common.saving') : t('common.save')}
             </button>
@@ -701,7 +701,7 @@ export function SettingsPage() {
                   min="10"
                   value={dupRadius}
                   onChange={(e) => setDupRadius(Number(e.target.value) || 0)}
-                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
               <div>
@@ -716,7 +716,7 @@ export function SettingsPage() {
                   max="1"
                   value={dupSimilarity}
                   onChange={(e) => setDupSimilarity(Number(e.target.value) || 0)}
-                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
               <div>
@@ -730,7 +730,7 @@ export function SettingsPage() {
                   max="20"
                   value={dupMaxResults}
                   onChange={(e) => setDupMaxResults(Number(e.target.value) || 1)}
-                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
               <div>
@@ -745,7 +745,7 @@ export function SettingsPage() {
                   onChange={(e) =>
                     setHotspot((p) => ({ ...p, distance_meters: Number(e.target.value) || 50 }))
                   }
-                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
               <div>
@@ -760,7 +760,7 @@ export function SettingsPage() {
                   onChange={(e) =>
                     setHotspot((p) => ({ ...p, min_points: Number(e.target.value) || 2 }))
                   }
-                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
               <div>
@@ -774,7 +774,7 @@ export function SettingsPage() {
                   max="5"
                   value={privacyBlur}
                   onChange={(e) => setPrivacyBlur(Number(e.target.value) || 2)}
-                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
             </div>
@@ -792,7 +792,7 @@ export function SettingsPage() {
                   type="text"
                   value={tileUrl}
                   onChange={(e) => setTileUrl(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
               <div>
@@ -804,7 +804,7 @@ export function SettingsPage() {
                   type="text"
                   value={tileAttribution}
                   onChange={(e) => setTileAttribution(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-teal-700 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
                 />
               </div>
             </div>
@@ -896,7 +896,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-medium text-white hover:bg-[#0D625B] disabled:opacity-50 transition cursor-pointer"
+              className="rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer"
             >
               {saving ? t('common.saving') : t('common.save')}
             </button>
@@ -911,7 +911,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={openNewCategory}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-2 text-xs font-medium text-white hover:bg-[#0D625B] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] transition cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('settings.categoryForm.add')}</span>
@@ -921,7 +921,7 @@ export function SettingsPage() {
           {catFormOpen && (
             <form
               onSubmit={handleSaveCategory}
-              className="rounded-xl border border-teal-200 bg-white p-5 space-y-4"
+              className="rounded-xl border border-[#65CFC6] bg-white p-5 space-y-4"
             >
               <h3 className="text-sm font-semibold text-slate-900">
                 {editingCat ? t('settings.categoryForm.editTitle') : t('settings.categoryForm.newTitle')}
@@ -1023,7 +1023,7 @@ export function SettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white"
+                  className="rounded-lg bg-[#286D67] px-3 py-1.5 text-xs font-medium text-white"
                 >
                   {saving ? t('common.saving') : t('common.save')}
                 </button>
@@ -1083,7 +1083,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={openNewDepartment}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-2 text-xs font-medium text-white hover:bg-[#0D625B] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] transition cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('settings.departmentForm.add')}</span>
@@ -1093,7 +1093,7 @@ export function SettingsPage() {
           {deptFormOpen && (
             <form
               onSubmit={handleSaveDepartment}
-              className="rounded-xl border border-teal-200 bg-white p-5 space-y-4"
+              className="rounded-xl border border-[#65CFC6] bg-white p-5 space-y-4"
             >
               <h3 className="text-sm font-semibold text-slate-900">
                 {editingDept
@@ -1135,7 +1135,7 @@ export function SettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white"
+                  className="rounded-lg bg-[#286D67] px-3 py-1.5 text-xs font-medium text-white"
                 >
                   {saving ? t('common.saving') : t('common.save')}
                 </button>
@@ -1190,7 +1190,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={openNewCity}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-2 text-xs font-medium text-white hover:bg-[#0D625B] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] transition cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('settings.cityForm.add')}</span>
@@ -1200,7 +1200,7 @@ export function SettingsPage() {
           {cityFormOpen && (
             <form
               onSubmit={handleSaveCity}
-              className="rounded-xl border border-teal-200 bg-white p-5 space-y-4"
+              className="rounded-xl border border-[#65CFC6] bg-white p-5 space-y-4"
             >
               <h3 className="text-sm font-semibold text-slate-900">
                 {editingCity ? t('settings.cityForm.editTitle') : t('settings.cityForm.newTitle')}
@@ -1320,7 +1320,7 @@ export function SettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white"
+                  className="rounded-lg bg-[#286D67] px-3 py-1.5 text-xs font-medium text-white"
                 >
                   {saving ? t('common.saving') : t('common.save')}
                 </button>

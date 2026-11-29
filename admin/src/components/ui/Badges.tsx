@@ -3,33 +3,33 @@ import type { IssueStatus, PriorityLevel } from '../../types/database';
 
 const STATUS_STYLES: Record<IssueStatus, string> = {
   reported:
-    'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    'bg-[#EFE7D6] text-[#303D3A] border-[#D9CEB7] dark:bg-[#242E2B] dark:text-[#E2DCD0] dark:border-[#364440]',
   verified:
-    'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800',
+    'bg-[#E6ECFA] text-[#3B4B85] border-[#A9B6E8] dark:bg-[#232B47] dark:text-[#C5CFF5] dark:border-[#415087]',
   assigned:
-    'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
+    'bg-[#EDE4F6] text-[#59367B] border-[#C9B3E3] dark:bg-[#312145] dark:text-[#D9C6F0] dark:border-[#59367B]',
   in_progress:
-    'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    'bg-[#FAF0CE] text-[#7A5714] border-[#F1D995] dark:bg-[#3A2F16] dark:text-[#F1D995] dark:border-[#6E5824]',
   resolved:
-    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+    'bg-[#DCEFE4] text-[#1D5C48] border-[#9CD0B4] dark:bg-[#19382E] dark:text-[#65CFC6] dark:border-[#286D67]',
   rejected:
-    'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+    'bg-[#FBE4DF] text-[#963626] border-[#E88D75] dark:bg-[#40211D] dark:text-[#F2A694] dark:border-[#8C4537]',
 };
 
 const STATUS_DOTS: Record<IssueStatus, string> = {
-  reported: 'bg-slate-500',
-  verified: 'bg-sky-600 dark:bg-sky-400',
-  assigned: 'bg-indigo-600 dark:bg-indigo-400',
-  in_progress: 'bg-amber-500 dark:bg-amber-400',
-  resolved: 'bg-emerald-600 dark:bg-emerald-400',
-  rejected: 'bg-rose-600 dark:bg-rose-400',
+  reported: 'bg-[#6E7D78]',
+  verified: 'bg-[#6478BD]',
+  assigned: 'bg-[#7952A6]',
+  in_progress: 'bg-[#C9962B]',
+  resolved: 'bg-[#286D67] dark:bg-[#65CFC6]',
+  rejected: 'bg-[#E88D75]',
 };
 
 export function StatusBadge({ status }: { status: IssueStatus }) {
   const { t } = useTranslation();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${STATUS_STYLES[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOTS[status]}`} aria-hidden="true" />
       {t(`status.${status}`)}
@@ -39,11 +39,11 @@ export function StatusBadge({ status }: { status: IssueStatus }) {
 
 const PRIORITY_STYLES: Record<PriorityLevel, string> = {
   critical:
-    'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800',
-  high: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    'bg-[#FBE4DF] text-[#963626] border-[#E88D75] dark:bg-[#40211D] dark:text-[#F2A694] dark:border-[#8C4537]',
+  high: 'bg-[#FCE9D8] text-[#9A4B16] border-[#E8A975] dark:bg-[#3E2716] dark:text-[#F3B583] dark:border-[#854D22]',
   medium:
-    'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
-  low: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    'bg-[#FAF0CE] text-[#7A5714] border-[#F1D995] dark:bg-[#3A2F16] dark:text-[#F1D995] dark:border-[#6E5824]',
+  low: 'bg-[#DCEFE4] text-[#1D5C48] border-[#C9DECE] dark:bg-[#19382E] dark:text-[#9FD8BF] dark:border-[#286D67]',
 };
 
 export function PriorityBadge({
@@ -59,7 +59,7 @@ export function PriorityBadge({
     return (
       <span
         title={t('priority.pendingTooltip')}
-        className="inline-flex items-center rounded-md border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap"
+        className="inline-flex items-center rounded-lg border border-dashed border-[#CFC2A8] dark:border-[#3E4D48] bg-[#F7F2E6] dark:bg-[#242E2B] px-2 py-0.5 text-[11px] font-medium text-[#6E7D78] dark:text-[#97A6A0] whitespace-nowrap"
       >
         {t('priority.pendingBackend')}
       </span>
@@ -68,7 +68,7 @@ export function PriorityBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${PRIORITY_STYLES[level]}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${PRIORITY_STYLES[level]}`}
     >
       <span>{t(`priority.${level}`)}</span>
       {score !== null && (
@@ -82,12 +82,12 @@ export function SeverityMeter({ value }: { value: number }) {
   const clamped = Math.max(1, Math.min(5, Math.round(value)));
   const activeColor =
     clamped >= 5
-      ? 'bg-red-600'
+      ? 'bg-[#D95D48]'
       : clamped === 4
-        ? 'bg-amber-500'
+        ? 'bg-[#E88D75]'
         : clamped === 3
-          ? 'bg-sky-500'
-          : 'bg-slate-400';
+          ? 'bg-[#D4A73C]'
+          : 'bg-[#286D67] dark:bg-[#65CFC6]';
 
   return (
     <div className="inline-flex items-center gap-1.5" aria-label={`${clamped}/5`}>
@@ -96,12 +96,12 @@ export function SeverityMeter({ value }: { value: number }) {
           <span
             key={step}
             className={`h-2.5 w-1.5 rounded-[2px] ${
-              step <= clamped ? activeColor : 'bg-slate-200 dark:bg-slate-700'
+              step <= clamped ? activeColor : 'bg-[#E2D9C5] dark:bg-[#364440]'
             }`}
           />
         ))}
       </div>
-      <span className="font-mono-num text-xs font-medium text-slate-600 dark:text-slate-300">
+      <span className="font-mono-num text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE]">
         {clamped}/5
       </span>
     </div>

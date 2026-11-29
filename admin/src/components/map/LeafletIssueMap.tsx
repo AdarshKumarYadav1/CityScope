@@ -12,12 +12,12 @@ import type {
 } from '../../types/database';
 
 const STATUS_COLORS: Record<IssueStatus, string> = {
-  reported: '#64748B',
-  verified: '#0284C7',
-  assigned: '#4F46E5',
-  in_progress: '#D97706',
-  resolved: '#059669',
-  rejected: '#E11D48',
+  reported: '#6E7D78',
+  verified: '#6478BD',
+  assigned: '#7952A6',
+  in_progress: '#D4A73C',
+  resolved: '#286D67',
+  rejected: '#E88D75',
 };
 
 interface LeafletIssueMapProps {
@@ -165,7 +165,7 @@ export function LeafletIssueMap({
   return (
     <div
       ref={containerRef}
-      className={`w-full rounded-lg border border-slate-200 overflow-hidden z-0 ${heightClassName}`}
+      className={`w-full rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] overflow-hidden z-0 ${heightClassName}`}
       aria-label={t('map.title')}
     />
   );

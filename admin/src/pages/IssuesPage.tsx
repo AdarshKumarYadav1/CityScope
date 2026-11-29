@@ -178,7 +178,7 @@ export function IssuesPage() {
             }}
             placeholder={t('topbar.searchPlaceholder')}
             aria-label={t('common.search')}
-            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs focus:border-[#286D67] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -189,7 +189,7 @@ export function IssuesPage() {
             setPage(1);
           }}
           aria-label={t('common.allCategories')}
-          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-teal-700 focus:outline-none"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
         >
           <option value="all">{t('common.allCategories')}</option>
           {categories.map((cat) => (
@@ -206,7 +206,7 @@ export function IssuesPage() {
             setPage(1);
           }}
           aria-label={t('common.allStatuses')}
-          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-teal-700 focus:outline-none"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
         >
           <option value="all">{t('common.allStatuses')}</option>
           {(['reported', 'verified', 'assigned', 'in_progress', 'resolved', 'rejected'] as IssueStatus[]).map(
@@ -225,7 +225,7 @@ export function IssuesPage() {
             setPage(1);
           }}
           aria-label={t('common.allLocalities')}
-          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-teal-700 focus:outline-none"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
         >
           <option value="all">{t('common.allLocalities')}</option>
           {localities.map((loc) => (
@@ -242,7 +242,7 @@ export function IssuesPage() {
             setPage(1);
           }}
           aria-label={t('issues.allDates')}
-          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-teal-700 focus:outline-none"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
         >
           <option value="all">{t('issues.allDates')}</option>
           <option value="7d">{t('issues.last7Days')}</option>
@@ -254,7 +254,7 @@ export function IssuesPage() {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
           aria-label={t('dashboard.priorityQueue.sortBy')}
-          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-teal-700 focus:outline-none"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
         >
           <option value="created_desc">{t('dashboard.priorityQueue.sortOptions.createdDesc')}</option>
           <option value="reports_desc">{t('dashboard.priorityQueue.sortOptions.reportsDesc')}</option>

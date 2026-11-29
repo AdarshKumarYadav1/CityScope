@@ -7,14 +7,14 @@ export function LanguageSwitcher() {
   const currentLang = i18n.language === 'hi' ? 'hi' : 'en';
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1">
+    <div className="inline-flex items-center gap-1 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#EFE7D6]/70 dark:bg-[#242E2B] p-1">
       <button
         type="button"
         onClick={() => void changeLanguage('en')}
-        className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
+        className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
           currentLang === 'en'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            ? 'bg-[#FFFDF8] dark:bg-[#1B2321] text-[#303D3A] dark:text-[#F4EFE3] shadow-xs'
+            : 'text-[#6E7D78] dark:text-[#97A6A0] hover:text-[#303D3A] dark:hover:text-[#F4EFE3]'
         }`}
       >
         {t('common.english')}
@@ -22,10 +22,10 @@ export function LanguageSwitcher() {
       <button
         type="button"
         onClick={() => void changeLanguage('hi')}
-        className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
+        className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
           currentLang === 'hi'
-            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            ? 'bg-[#FFFDF8] dark:bg-[#1B2321] text-[#303D3A] dark:text-[#F4EFE3] shadow-xs'
+            : 'text-[#6E7D78] dark:text-[#97A6A0] hover:text-[#303D3A] dark:hover:text-[#F4EFE3]'
         }`}
       >
         {t('common.hindi')}

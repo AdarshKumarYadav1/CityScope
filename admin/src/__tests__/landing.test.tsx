@@ -54,24 +54,39 @@ describe('CityScope Public Landing Page & Routing Guard', () => {
     mockSignOut.mockResolvedValue({ error: null });
   });
 
-  it('renders public landing page at / without authentication', async () => {
+  it('renders public landing page at / with Flow story, features, and how-it-works without authentication', async () => {
     render(<App />);
 
     expect(
       await screen.findByRole('heading', { name: 'Your City. Your Voice. Real Change.' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Better Cities Begin With Better Connections.' })
+      screen.getByRole('heading', { name: 'From One Citizen Photo to Community Action.' })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Everything Your City Needs to Move Forward.' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Your Neighbourhood Deserves Better.' })
+      screen.getByRole('heading', { name: 'Better Cities Begin With Better Connections.' })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Better Neighbourhoods Start With You.' })
+    ).toBeInTheDocument();
+
+    // Brand logo lockup, animated girl-on-scooter asset, and Flow video are wired cleanly
+    expect(screen.getAllByAltText('ChaukasCitizen').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Join ChaukasCitizen/)).toBeInTheDocument();
+    expect(document.querySelector('img[src="/illustrations/woman-scooter.png"]')).toBeInTheDocument();
+    expect(document.querySelector('img[src="/illustrations/woman-submitted.png"]')).toBeInTheDocument();
+    expect(screen.queryByText('Illustrative Preview')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sample Cluster')).not.toBeInTheDocument();
+
+    const flowVideo = document.querySelector('video');
+    expect(flowVideo?.getAttribute('src')).toBe('/media/cityscope-flow-story.mp4');
 
     // Section anchors match navbar links
     expect(document.getElementById('hero')).toBeInTheDocument();
+    expect(document.getElementById('flow-story')).toBeInTheDocument();
     expect(document.getElementById('features')).toBeInTheDocument();
     expect(document.getElementById('how-it-works')).toBeInTheDocument();
     expect(document.getElementById('about')).toBeInTheDocument();
@@ -123,11 +138,11 @@ describe('CityScope Public Landing Page & Routing Guard', () => {
       await screen.findByRole('heading', { name: 'आपका शहर। आपकी आवाज़। वास्तविक बदलाव।' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'आपका मोहल्ला बेहतर का हकदार है।' })
+      screen.getByRole('heading', { name: 'बेहतर मोहल्लों की शुरुआत आपसे होती है।' })
     ).toBeInTheDocument();
   });
 
-  it('toggles accessible mobile navigation menu and switches Impact pillar tabs', async () => {
+  it('toggles accessible mobile navigation menu and allows selecting Flow story beats', async () => {
     render(<App />);
     const menuBtn = await screen.findByRole('button', { name: 'Open navigation menu' });
     expect(menuBtn).toHaveAttribute('aria-expanded', 'false');
@@ -136,15 +151,27 @@ describe('CityScope Public Landing Page & Routing Guard', () => {
     expect(menuBtn).toHaveAttribute('aria-expanded', 'true');
     expect(document.getElementById('mobile-landing-menu')).toBeInTheDocument();
 
-    // Switch City Impact pillar tab
-    const priorityTab = screen.getByRole('tab', { name: /Priority-Based Issue Management/i });
-    fireEvent.click(priorityTab);
-    expect(priorityTab).toHaveAttribute('aria-selected', 'true');
-    expect(
-      screen.getByText(
-        'Weighted across report count, people affected, severity, pending days, and urgency'
-      )
-    ).toBeInTheDocument();
+    const cityscapeBeatBtn = screen.getByRole('button', { name: /The Illustrated City/i });
+    const photoBeatBtn = screen.getByRole('button', { name: /Capturing Visual Proof/i });
+    expect(photoBeatBtn.className).toContain('blur-[3px]');
+
+    fireEvent.click(photoBeatBtn);
+    expect(photoBeatBtn.className).toContain('border-[#286D67]');
+    expect(photoBeatBtn.className).toContain('blur-0');
+    expect(cityscapeBeatBtn.className).toContain('blur-[3px]');
+    expect(screen.queryByRole('button', { name: /Pause story video|Play story video/i })).not.toBeInTheDocument();
+
+    const step1Btn = screen.getByRole('button', { name: /1\. Report\./i });
+    const step2Btn = screen.getByRole('button', { name: /2\. Community supports\./i });
+    const step3Btn = screen.getByRole('button', { name: /3\. Authorities resolve\./i });
+    fireEvent.click(step1Btn);
+    expect(step1Btn.className).toContain('blur-0');
+    expect(step2Btn.className).toContain('blur-[2px]');
+    expect(step3Btn.className).toContain('blur-[2px]');
+    fireEvent.click(step2Btn);
+    expect(step2Btn.className).toContain('blur-0');
+    expect(step1Btn.className).toContain('blur-[2px]');
+    expect(step3Btn.className).toContain('blur-[2px]');
   });
 
   it('toggles between light mode and dark mode and persists preference', async () => {
@@ -165,5 +192,54 @@ describe('CityScope Public Landing Page & Routing Guard', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(document.documentElement.style.colorScheme).toBe('light');
     expect(window.localStorage.getItem('cityscope_theme')).toBe('light');
+  });
+
+  it('autoplays the Flow video when scrolled into view and pauses when scrolled away', async () => {
+    const originalIO = globalThis.IntersectionObserver;
+    const observers = new Map<Element, IntersectionObserverCallback>();
+
+    class MockIntersectionObserver {
+      private cb: IntersectionObserverCallback;
+      constructor(cb: IntersectionObserverCallback) {
+        this.cb = cb;
+      }
+      observe(el: Element) {
+        observers.set(el, this.cb);
+      }
+      unobserve(el: Element) {
+        observers.delete(el);
+      }
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly thresholds = [0.35];
+    }
+
+    globalThis.IntersectionObserver =
+      MockIntersectionObserver as unknown as typeof IntersectionObserver;
+
+    try {
+      render(<App />);
+      await screen.findByRole('heading', { name: 'From One Citizen Photo to Community Action.' });
+
+      const flowSection = document.getElementById('flow-story')!;
+      const flowCallback = observers.get(flowSection);
+      const video = document.querySelector('video') as HTMLVideoElement;
+      const playSpy = vi.spyOn(video, 'play').mockResolvedValue(undefined);
+      const pauseSpy = vi.spyOn(video, 'pause').mockImplementation(() => {});
+
+      expect(flowCallback).toBeDefined();
+      flowCallback!([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      expect(playSpy).toHaveBeenCalledTimes(1);
+      expect(video.muted).toBe(true);
+
+      flowCallback!([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver);
+      expect(pauseSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.IntersectionObserver = originalIO;
+    }
   });
 });

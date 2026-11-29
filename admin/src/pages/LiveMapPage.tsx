@@ -17,12 +17,12 @@ import type {
 } from '../types/database';
 
 const LEGEND_STATUSES: Array<{ status: IssueStatus; dotClass: string }> = [
-  { status: 'reported', dotClass: 'bg-slate-500' },
-  { status: 'verified', dotClass: 'bg-sky-600' },
-  { status: 'assigned', dotClass: 'bg-indigo-600' },
-  { status: 'in_progress', dotClass: 'bg-amber-600' },
-  { status: 'resolved', dotClass: 'bg-emerald-600' },
-  { status: 'rejected', dotClass: 'bg-rose-600' },
+  { status: 'reported', dotClass: 'bg-[#6E7D78]' },
+  { status: 'verified', dotClass: 'bg-[#6478BD]' },
+  { status: 'assigned', dotClass: 'bg-[#7952A6]' },
+  { status: 'in_progress', dotClass: 'bg-[#D4A73C]' },
+  { status: 'resolved', dotClass: 'bg-[#286D67]' },
+  { status: 'rejected', dotClass: 'bg-[#E88D75]' },
 ];
 
 export function LiveMapPage() {
@@ -108,7 +108,7 @@ export function LiveMapPage() {
             value={activeCityId}
             onChange={(e) => setActiveCityId(e.target.value)}
             aria-label={t('topbar.cityLabel')}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 focus:border-teal-700 focus:outline-none"
+            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 focus:border-[#286D67] focus:outline-none"
           >
             <option value="all">{t('common.allCities')}</option>
             {cities
@@ -124,7 +124,7 @@ export function LiveMapPage() {
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label={t('common.allCategories')}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-teal-700 focus:outline-none"
+            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
           >
             <option value="all">{t('common.allCategories')}</option>
             {categories.map((c) => (
@@ -138,7 +138,7 @@ export function LiveMapPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label={t('common.allStatuses')}
-            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-teal-700 focus:outline-none"
+            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
           >
             <option value="open">
               {t('common.allStatuses')} ({t('analytics.openBacklog')})
@@ -242,7 +242,7 @@ export function LiveMapPage() {
 
               <div className="space-y-2.5 rounded-lg border border-slate-100 bg-slate-50/70 p-3 text-xs">
                 <div className="flex items-start gap-2">
-                  <MapPin className="h-3.5 w-3.5 text-teal-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  <MapPin className="h-3.5 w-3.5 text-[#286D67] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <div className="font-medium text-slate-800">
                       {selectedIssue.location_name ||
@@ -299,7 +299,7 @@ export function LiveMapPage() {
               <button
                 type="button"
                 onClick={() => setInspectIssue(selectedIssue)}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-2 text-xs font-medium text-white hover:bg-[#0D625B] transition cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition cursor-pointer"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('common.viewDetails')}</span>
@@ -314,7 +314,7 @@ export function LiveMapPage() {
                 {t('map.selectPrompt')}
               </p>
               {activeCity && (
-                <p className="mt-2 text-[11px] font-medium text-teal-700">
+                <p className="mt-2 text-[11px] font-medium text-[#286D67]">
                   {t('map.cityCenter', { city: getLocalizedName(activeCity, lang) })}
                 </p>
               )}

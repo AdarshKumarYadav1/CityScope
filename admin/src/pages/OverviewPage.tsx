@@ -208,35 +208,35 @@ export function OverviewPage() {
       value: String(kpis.total),
       sub: t('dashboard.kpi.totalSub'),
       icon: Layers,
-      accent: 'text-slate-700 bg-slate-100',
+      accent: 'text-[#303D3A] bg-[#EFE7D6] dark:text-[#F4EFE3] dark:bg-[#242E2B]',
     },
     {
       label: t('dashboard.kpi.pending'),
       value: String(kpis.pending),
       sub: t('dashboard.kpi.pendingSub'),
       icon: Clock,
-      accent: 'text-amber-700 bg-amber-50',
+      accent: 'text-[#7A5714] bg-[#FAF0CE] dark:text-[#F1D995] dark:bg-[#3A2F16]',
     },
     {
       label: t('dashboard.kpi.verified'),
       value: String(kpis.verified),
       sub: t('dashboard.kpi.verifiedSub'),
       icon: ShieldCheck,
-      accent: 'text-sky-700 bg-sky-50',
+      accent: 'text-[#3B4B85] bg-[#E6ECFA] dark:text-[#A9B6E8] dark:bg-[#232B47]',
     },
     {
       label: t('dashboard.kpi.inProgress'),
       value: String(kpis.inProgress),
       sub: t('dashboard.kpi.inProgressSub'),
       icon: Wrench,
-      accent: 'text-indigo-700 bg-indigo-50',
+      accent: 'text-[#59367B] bg-[#EDE4F6] dark:text-[#C9B3E3] dark:bg-[#312145]',
     },
     {
       label: t('dashboard.kpi.resolved'),
       value: String(kpis.resolved),
       sub: t('dashboard.kpi.resolvedSub'),
       icon: CheckCircle2,
-      accent: 'text-emerald-700 bg-emerald-50',
+      accent: 'text-[#1D5C48] bg-[#DCEFE4] dark:text-[#65CFC6] dark:bg-[#19382E]',
     },
     {
       label: t('dashboard.kpi.critical'),
@@ -246,7 +246,7 @@ export function OverviewPage() {
           ? t('dashboard.kpi.severityHighSub')
           : `${t('dashboard.kpi.criticalSub')} (${kpis.highSeverityOpen} ≥4/5)`,
       icon: AlertOctagon,
-      accent: 'text-red-700 bg-red-50',
+      accent: 'text-[#963626] bg-[#FBE4DF] dark:text-[#E88D75] dark:bg-[#40211D]',
     },
   ];
 
@@ -340,7 +340,7 @@ export function OverviewPage() {
                 }}
                 placeholder={t('common.search')}
                 aria-label={t('common.search')}
-                className="h-8 w-44 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-8 pr-2.5 text-xs text-slate-900 dark:text-slate-100 focus:border-teal-700 focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
+                className="h-8 w-44 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-8 pr-2.5 text-xs text-slate-900 dark:text-slate-100 focus:border-[#286D67] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
               />
             </div>
 
@@ -351,7 +351,7 @@ export function OverviewPage() {
                 setPage(1);
               }}
               aria-label={t('common.allCategories')}
-              className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-teal-700 focus:outline-none"
+              className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-[#286D67] focus:outline-none"
             >
               <option value="all">{t('common.allCategories')}</option>
               {categories.map((cat) => (
@@ -368,7 +368,7 @@ export function OverviewPage() {
                 setPage(1);
               }}
               aria-label={t('common.allStatuses')}
-              className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-teal-700 focus:outline-none"
+              className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-[#286D67] focus:outline-none"
             >
               <option value="all">{t('common.allStatuses')}</option>
               {(['reported', 'verified', 'assigned', 'in_progress', 'resolved', 'rejected'] as IssueStatus[]).map(
@@ -384,7 +384,7 @@ export function OverviewPage() {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
               aria-label={t('dashboard.priorityQueue.sortBy')}
-              className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-teal-700 focus:outline-none"
+              className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-[#286D67] focus:outline-none"
             >
               <option value="reports_desc">{t('dashboard.priorityQueue.sortOptions.reportsDesc')}</option>
               <option value="affected_desc">{t('dashboard.priorityQueue.sortOptions.affectedDesc')}</option>
@@ -543,7 +543,7 @@ export function OverviewPage() {
                 value={activeCityId}
                 onChange={(e) => setActiveCityId(e.target.value)}
                 aria-label={t('topbar.cityLabel')}
-                className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs text-slate-700 dark:text-slate-200 focus:border-teal-700 focus:outline-none"
+                className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs text-slate-700 dark:text-slate-200 focus:border-[#286D67] focus:outline-none"
               >
                 <option value="all">{t('common.allCities')}</option>
                 {cities
@@ -559,7 +559,7 @@ export function OverviewPage() {
                 value={mapCategoryFilter}
                 onChange={(e) => setMapCategoryFilter(e.target.value)}
                 aria-label={t('common.allCategories')}
-                className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs text-slate-700 dark:text-slate-200 focus:border-teal-700 focus:outline-none"
+                className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-xs text-slate-700 dark:text-slate-200 focus:border-[#286D67] focus:outline-none"
               >
                 <option value="all">{t('common.allCategories')}</option>
                 {categories.map((c) => (
@@ -571,7 +571,7 @@ export function OverviewPage() {
 
               <Link
                 to="/admin/map"
-                className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#0F766E] px-3 text-xs font-medium text-white hover:bg-[#0D625B] transition"
+                className="inline-flex h-8 items-center gap-1 rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition"
               >
                 <span>{t('dashboard.mapPreview.openFullMap')}</span>
               </Link>
@@ -590,7 +590,7 @@ export function OverviewPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-[#286D67] dark:text-teal-400" aria-hidden="true" />
               {t('map.visibleMarkers', {
                 count: mapIssues.filter((i) => i.latitude !== null && i.longitude !== null).length,
               })}
@@ -628,7 +628,7 @@ export function OverviewPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedIssue(item.issue)}
-                      className="text-left text-xs font-semibold text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 truncate block max-w-full cursor-pointer"
+                      className="text-left text-xs font-semibold text-slate-900 dark:text-slate-100 hover:text-[#286D67] dark:hover:text-teal-400 truncate block max-w-full cursor-pointer"
                     >
                       {item.issue.title}
                     </button>
