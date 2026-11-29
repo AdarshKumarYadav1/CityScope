@@ -294,6 +294,9 @@ describe('CityScope Admin Dashboard Suite', () => {
     render(<App />);
 
     expect(await screen.findByText('Welcome, Municipal Admin')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Issue Distribution' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Status Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Priority & Operational Insights' })).toBeInTheDocument();
     const matches = await screen.findAllByText('Large pothole at MP Nagar Zone 1');
     expect(matches.length).toBeGreaterThanOrEqual(1);
 
