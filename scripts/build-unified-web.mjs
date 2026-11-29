@@ -51,6 +51,20 @@ const supabaseAnonKey =
   adminEnv.VITE_SUPABASE_ANON_KEY ||
   'unconfigured';
 
+const demoCitizenEmail =
+  process.env.EXPO_PUBLIC_DEMO_CITIZEN_EMAIL ||
+  process.env.VITE_DEMO_CITIZEN_EMAIL ||
+  mobileEnv.EXPO_PUBLIC_DEMO_CITIZEN_EMAIL ||
+  adminEnv.VITE_DEMO_CITIZEN_EMAIL ||
+  '';
+
+const demoCitizenPassword =
+  process.env.EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD ||
+  process.env.VITE_DEMO_CITIZEN_PASSWORD ||
+  mobileEnv.EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD ||
+  adminEnv.VITE_DEMO_CITIZEN_PASSWORD ||
+  '';
+
 if (!fs.existsSync(adminDistDir)) {
   console.error(`Expected admin build output at ${adminDistDir}. Run vite build first.`);
   process.exit(1);
@@ -69,6 +83,8 @@ execSync('npx expo export --platform web', {
     ...process.env,
     EXPO_PUBLIC_SUPABASE_URL: supabaseUrl,
     EXPO_PUBLIC_SUPABASE_ANON_KEY: supabaseAnonKey,
+    EXPO_PUBLIC_DEMO_CITIZEN_EMAIL: demoCitizenEmail,
+    EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD: demoCitizenPassword,
   },
 });
 
