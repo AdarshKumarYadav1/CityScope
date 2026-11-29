@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Shield, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Shield, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { validateEmail } from '../../lib/authErrors';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
@@ -21,6 +21,7 @@ export function AuthorityLoginPage() {
   } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [validationErrorKey, setValidationErrorKey] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -54,11 +55,52 @@ export function AuthorityLoginPage() {
     }
   }
 
+  async function handleDemoLogin() {
+    clearAuthError();
+    setValidationErrorKey(null);
+    const demoEmail = import.meta.env.VITE_DEMO_AUTHORITY_EMAIL?.trim() || '';
+    const demoPassword = import.meta.env.VITE_DEMO_AUTHORITY_PASSWORD || '';
+    if (!demoEmail || !demoPassword) {
+      setValidationErrorKey('auth.demoNotConfigured');
+      return;
+    }
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    setSubmitting(true);
+    try {
+      await signIn(demoEmail, demoPassword, 'authority');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   const displayedErrorKey = validationErrorKey ?? authErrorKey;
 
   return (
-    <main className="min-h-screen bg-[#F7F2E6] dark:bg-[#141A18] flex flex-col justify-center p-6 transition-colors">
-      <div className="mx-auto w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl border-2 border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] shadow-[0_24px_60px_-20px_rgba(48,61,58,0.16)] overflow-hidden">
+    <main className="relative overflow-hidden min-h-screen bg-[#F7F2E6] dark:bg-[#141A18] flex flex-col justify-center p-6 transition-colors">
+      {/* Large Aesthetic Geometric Background Circles */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#65CFC6]/35 dark:bg-[#286D67]/25"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 right-[8%] h-64 w-64 rounded-full bg-[#F1D995]/55 dark:bg-[#6E5824]/25"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 -left-16 h-56 w-56 rounded-full bg-[#E9BDB4]/45 dark:bg-[#6B423D]/25"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-[#A9B6E8]/40 dark:bg-[#495587]/25"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 left-[18%] h-52 w-52 rounded-full bg-[#C9DECE]/70 dark:bg-[#294035]/35"
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl border-2 border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] shadow-[0_24px_60px_-20px_rgba(48,61,58,0.16)] overflow-hidden">
         {/* Left Illustrated Brand Panel — matches Admin LoginPage */}
         <div className="lg:col-span-5 bg-[#286D67] dark:bg-[#163B38] text-[#FFFDF8] p-8 flex flex-col justify-between relative overflow-hidden">
           <div
@@ -156,7 +198,7 @@ export function AuthorityLoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="officer@cityscope.gov"
+                placeholder="officer@chaukascitizen.gov"
                 className="mt-1.5 block w-full rounded-xl border border-[#CFC2A8] dark:border-[#364440] bg-[#F7F2E6]/50 dark:bg-[#242E2B] px-3.5 py-2.5 text-sm text-[#303D3A] dark:text-[#F4EFE3] placeholder:text-[#6E7D78] focus:border-[#286D67] dark:focus:border-[#65CFC6] focus:bg-[#FFFDF8] dark:focus:bg-[#1B2321] focus:outline-none focus:ring-2 focus:ring-[#286D67]/15 transition"
               />
             </div>
@@ -168,15 +210,30 @@ export function AuthorityLoginPage() {
               >
                 {t('auth.password')}
               </label>
-              <input
-                id="auth-password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t('auth.passwordPlaceholder')}
-                className="mt-1.5 block w-full rounded-xl border border-[#CFC2A8] dark:border-[#364440] bg-[#F7F2E6]/50 dark:bg-[#242E2B] px-3.5 py-2.5 text-sm text-[#303D3A] dark:text-[#F4EFE3] placeholder:text-[#6E7D78] focus:border-[#286D67] dark:focus:border-[#65CFC6] focus:bg-[#FFFDF8] dark:focus:bg-[#1B2321] focus:outline-none focus:ring-2 focus:ring-[#286D67]/15 transition"
-              />
+              <div className="relative mt-1.5">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t('auth.passwordPlaceholder')}
+                  className="block w-full rounded-xl border border-[#CFC2A8] dark:border-[#364440] bg-[#F7F2E6]/50 dark:bg-[#242E2B] pl-3.5 pr-11 py-2.5 text-sm text-[#303D3A] dark:text-[#F4EFE3] placeholder:text-[#6E7D78] focus:border-[#286D67] dark:focus:border-[#65CFC6] focus:bg-[#FFFDF8] dark:focus:bg-[#1B2321] focus:outline-none focus:ring-2 focus:ring-[#286D67]/15 transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-[#6E7D78] dark:text-[#97A6A0] hover:text-[#286D67] dark:hover:text-[#65CFC6] transition-colors cursor-pointer"
+                >
+                  {showPassword ? (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <button
@@ -185,6 +242,27 @@ export function AuthorityLoginPage() {
               className="mt-2 w-full rounded-xl bg-[#286D67] px-4 py-2.5 text-sm font-bold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-60 transition cursor-pointer shadow-sm"
             >
               {submitting ? t('auth.signingIn') : t('auth.signIn')}
+            </button>
+
+            <div className="relative py-2">
+              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <div className="w-full border-t border-[#E2D9C5] dark:border-[#2C3834]" />
+              </div>
+              <div className="relative flex justify-center">
+                <span className="bg-[#FFFDF8] dark:bg-[#1B2321] px-2.5 text-[11px] font-semibold text-[#6E7D78] dark:text-[#97A6A0]">
+                  {t('auth.demoDivider')}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleDemoLogin()}
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#7952A6]/45 dark:border-[#9B75C7]/50 bg-[#7952A6]/10 dark:bg-[#7952A6]/20 px-4 py-2.5 text-sm font-bold text-[#59367B] dark:text-[#E5D7FA] hover:bg-[#7952A6]/18 dark:hover:bg-[#7952A6]/30 disabled:opacity-60 transition cursor-pointer"
+            >
+              <Sparkles className="h-4 w-4 text-[#7952A6] dark:text-[#F1D995]" aria-hidden="true" />
+              <span>{t('auth.demoLogin')}</span>
             </button>
           </form>
 

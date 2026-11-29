@@ -147,4 +147,52 @@ describe('Mobile Phase 2 Auth & Language', () => {
 
     expect(await findByText('Welcome, Vikram')).toBeTruthy();
   });
+
+  it('toggles password visibility and supports hackathon demo login on Citizen LoginScreen', async () => {
+    const prevEmail = process.env.EXPO_PUBLIC_DEMO_CITIZEN_EMAIL;
+    const prevPassword = process.env.EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD;
+    delete process.env.EXPO_PUBLIC_DEMO_CITIZEN_EMAIL;
+    delete process.env.EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD;
+
+    try {
+      const { getByText, findByText } = await render(<App />);
+      const demoBtn = await findByText('Demo Login (Hackathon)');
+
+      await fireEvent.press(getByText('Show'));
+      expect(await findByText('Hide')).toBeTruthy();
+
+      await fireEvent.press(demoBtn);
+      expect(
+        await findByText(
+          'Demo credentials are not configured. Set EXPO_PUBLIC_DEMO_CITIZEN_EMAIL and EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD in mobile/.env to enable one-click demo login.'
+        )
+      ).toBeTruthy();
+
+      process.env.EXPO_PUBLIC_DEMO_CITIZEN_EMAIL = 'demo-citizen@chaukascitizen.gov';
+      process.env.EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD = 'citizen-demo-pass';
+      mockSignInWithPassword.mockResolvedValue({
+        data: {
+          user: { id: 'cit-demo', email: 'demo-citizen@chaukascitizen.gov' },
+          session: { user: { id: 'cit-demo', email: 'demo-citizen@chaukascitizen.gov' } },
+        },
+        error: null,
+      });
+      mockProfileSelectSingle.mockResolvedValue({
+        data: { id: 'cit-demo', full_name: 'Demo Citizen', role: 'citizen', language: 'en' },
+        error: null,
+      });
+
+      await fireEvent.press(demoBtn);
+      expect(await findByText('Welcome, Demo Citizen')).toBeTruthy();
+      expect(mockSignInWithPassword).toHaveBeenCalledWith({
+        email: 'demo-citizen@chaukascitizen.gov',
+        password: 'citizen-demo-pass',
+      });
+    } finally {
+      if (prevEmail === undefined) delete process.env.EXPO_PUBLIC_DEMO_CITIZEN_EMAIL;
+      else process.env.EXPO_PUBLIC_DEMO_CITIZEN_EMAIL = prevEmail;
+      if (prevPassword === undefined) delete process.env.EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD;
+      else process.env.EXPO_PUBLIC_DEMO_CITIZEN_PASSWORD = prevPassword;
+    }
+  });
 });

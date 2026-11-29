@@ -171,4 +171,48 @@ describe('Admin Phase 2 Auth, Guard & Language', () => {
     );
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
+
+  it('toggles password visibility via the eye button and triggers hackathon demo login when configured', async () => {
+    render(<App />);
+    const passwordInput = await screen.findByLabelText('Password');
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    const toggleBtn = screen.getByRole('button', { name: 'Show password' });
+    fireEvent.click(toggleBtn);
+    expect(passwordInput).toHaveAttribute('type', 'text');
+
+    const hideBtn = screen.getByRole('button', { name: 'Hide password' });
+    fireEvent.click(hideBtn);
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    // Without env vars configured, informs user clearly without bypassing auth
+    fireEvent.click(screen.getByRole('button', { name: 'Demo Login (Hackathon)' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Demo credentials are not configured.');
+
+    // With demo env configured, calls real signInWithPassword flow
+    vi.stubEnv('VITE_DEMO_ADMIN_EMAIL', 'demo@chaukas.gov');
+    vi.stubEnv('VITE_DEMO_ADMIN_PASSWORD', 'demo-pass');
+    mockSignInWithPassword.mockResolvedValue({
+      data: {
+        user: { id: 'demo-1', email: 'demo@chaukas.gov' },
+        session: { user: { id: 'demo-1', email: 'demo@chaukas.gov' } },
+      },
+      error: null,
+    });
+    mockProfileSelectSingle.mockResolvedValue({
+      data: { id: 'demo-1', full_name: 'Demo Admin', role: 'admin', language: 'en' },
+      error: null,
+    });
+
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Demo Login (Hackathon)' }));
+      expect(await screen.findByText('Welcome, Demo Admin')).toBeInTheDocument();
+      expect(mockSignInWithPassword).toHaveBeenCalledWith({
+        email: 'demo@chaukas.gov',
+        password: 'demo-pass',
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

@@ -66,6 +66,12 @@ export const hi = {
     passwordPlaceholder: 'अपना पासवर्ड दर्ज करें',
     signIn: 'साइन इन करें',
     signingIn: 'साइन इन हो रहा है...',
+    showPassword: 'पासवर्ड दिखाएं',
+    hidePassword: 'पासवर्ड छिपाएं',
+    demoDivider: 'हैकथॉन त्वरित पहुंच',
+    demoLogin: 'डेमो लॉगिन (हैकथॉन)',
+    demoNotConfigured:
+      'डेमो क्रेडेंशियल कॉन्फ़िगर नहीं हैं। एक-क्लिक डेमो लॉगिन के लिए admin/.env में VITE_DEMO_ADMIN_EMAIL और VITE_DEMO_ADMIN_PASSWORD सेट करें।',
     emailRequired: 'ईमेल आवश्यक है।',
     emailInvalid: 'कृपया एक मान्य ईमेल पता दर्ज करें।',
     passwordRequired: 'पासवर्ड आवश्यक है।',
