@@ -75,7 +75,7 @@ export function OperationalInsights({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Highest Priority Ranked Issues */}
-        <div className="lg:col-span-5 rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)] flex flex-col justify-between gap-3">
+        <div className="lg:col-span-5 rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)] flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615D] dark:text-[#CBD4CE] inline-flex items-center gap-1.5">
               <Flame className="h-3.5 w-3.5 text-[#D95D48]" aria-hidden="true" />
@@ -118,7 +118,7 @@ export function OperationalInsights({
         </div>
 
         {/* Pending Verification & Overdue Watch */}
-        <div className="lg:col-span-3 rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)] flex flex-col justify-between gap-3">
+        <div className="lg:col-span-3 rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)] flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615D] dark:text-[#CBD4CE] inline-flex items-center gap-1.5">
               <ClockAlert className="h-3.5 w-3.5 text-[#D97724]" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function OperationalInsights({
         </div>
 
         {/* High-Density Localities / Clusters */}
-        <div className="lg:col-span-4 rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)] flex flex-col justify-between gap-3">
+        <div className="lg:col-span-4 rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)] flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#52615D] dark:text-[#CBD4CE] inline-flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-[#286D67] dark:text-[#65CFC6]" aria-hidden="true" />

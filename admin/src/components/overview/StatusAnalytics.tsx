@@ -98,7 +98,7 @@ export function StatusAnalytics({ issues, onSelectStatus }: StatusAnalyticsProps
   return (
     <section
       aria-label={t('dashboard.statusAnalytics.title')}
-      className="cs-overview-enter rounded-3xl border border-[#2C3A37] bg-[#1B2624] dark:bg-[#0F1716] text-[#FFFDF8] p-5 sm:p-6 shadow-[0_8px_24px_-10px_rgba(16,28,25,0.45)] flex flex-col justify-between gap-5"
+      className="cs-overview-enter rounded-3xl border border-[#2C3A37] bg-[#1B2624]/88 dark:bg-[#0F1716]/88 backdrop-blur-xl text-[#FFFDF8] p-5 sm:p-6 shadow-[0_8px_24px_-10px_rgba(16,28,25,0.45)] flex flex-col justify-between gap-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div>

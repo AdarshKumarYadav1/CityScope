@@ -58,7 +58,7 @@ export function PrimaryMetrics({
       {/* Row 1: Prominent Total Issues Hero Card + 2x2 Lifecycle Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
         {/* Hero Total Issues Card */}
-        <div className="lg:col-span-5 rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-6 shadow-[0_2px_8px_rgba(48,61,58,0.04)] flex flex-col justify-between relative overflow-hidden">
+        <div className="lg:col-span-5 rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-6 shadow-[0_2px_8px_rgba(48,61,58,0.04)] flex flex-col justify-between relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#C9DECE]/45 dark:bg-[#286D67]/20"

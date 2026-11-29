@@ -365,7 +365,7 @@ export function LeafletIssueMap({
   return (
     <div
       ref={containerRef}
-      className={`w-full rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] overflow-hidden z-0 ${heightClassName}`}
+      className={`w-full rounded-2xl overflow-hidden z-0 shadow-[0_8px_28px_-14px_rgba(48,61,58,0.18)] ${heightClassName}`}
       aria-label={t('map.title')}
     />
   );

@@ -80,7 +80,7 @@ export function PriorityDistribution({
   return (
     <section
       aria-label={t('dashboard.priorityDist.title')}
-      className="cs-overview-enter rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 space-y-4 shadow-[0_1px_3px_rgba(48,61,58,0.04)]"
+      className="cs-overview-enter rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-5 space-y-4 shadow-[0_1px_3px_rgba(48,61,58,0.04)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>

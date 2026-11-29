@@ -80,7 +80,7 @@ export function OperationalTriageQueue({
   const { t } = useTranslation();
 
   return (
-    <section className="cs-overview-enter rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] shadow-[0_1px_3px_rgba(48,61,58,0.04)] overflow-hidden">
+    <section className="cs-overview-enter rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl shadow-[0_1px_3px_rgba(48,61,58,0.04)] overflow-hidden">
       <div className="p-5 border-b border-[#EFE7D6] dark:border-[#2C3834] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
         <div>
           <h3 className="font-display text-base font-bold text-[#303D3A] dark:text-[#F4EFE3]">

@@ -33,7 +33,7 @@ export function MetricCard({
 
   return (
     <div
-      className={`group rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] ${
+      className={`group rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl ${
         compact ? 'px-4 py-3.5' : 'p-4 sm:p-5'
       } shadow-[0_1px_3px_rgba(48,61,58,0.04)] hover:border-[#CFC2A8] dark:hover:border-[#3E4D48] transition-colors flex flex-col justify-between`}
     >

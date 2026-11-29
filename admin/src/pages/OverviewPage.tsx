@@ -396,8 +396,8 @@ export function OverviewPage() {
 
       {/* Geographic Intelligence Preview + Recent Activity */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <section className="xl:col-span-7 rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 space-y-3.5 shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="xl:col-span-7 space-y-3 flex flex-col">
+          <div className="rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
             <div>
               <h3 className="font-display text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3]">
                 {t('dashboard.mapPreview.title')}
@@ -411,7 +411,7 @@ export function OverviewPage() {
                 value={activeCityId}
                 onChange={(e) => setActiveCityId(e.target.value)}
                 aria-label={t('topbar.cityLabel')}
-                className="h-8 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs text-[#303D3A] dark:text-[#F4EFE3] focus:border-[#286D67] focus:outline-none"
+                className="h-8 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8]/90 dark:bg-[#242E2B] px-2.5 text-xs text-[#303D3A] dark:text-[#F4EFE3] focus:border-[#286D67] focus:outline-none"
               >
                 <option value="all">{t('common.allCities')}</option>
                 {cities
@@ -427,7 +427,7 @@ export function OverviewPage() {
                 value={mapCategoryFilter}
                 onChange={(e) => setMapCategoryFilter(e.target.value)}
                 aria-label={t('common.allCategories')}
-                className="h-8 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs text-[#303D3A] dark:text-[#F4EFE3] focus:border-[#286D67] focus:outline-none"
+                className="h-8 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8]/90 dark:bg-[#242E2B] px-2.5 text-xs text-[#303D3A] dark:text-[#F4EFE3] focus:border-[#286D67] focus:outline-none"
               >
                 <option value="all">{t('common.allCategories')}</option>
                 {categories.map((c) => (
@@ -453,10 +453,10 @@ export function OverviewPage() {
             tileUrl={tileUrl}
             tileAttribution={tileAttribution}
             onSelectIssue={(issue) => setSelectedIssue(issue)}
-            heightClassName="h-[320px]"
+            heightClassName="h-[340px]"
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#52615D] dark:text-[#97A6A0]">
+          <div className="rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#52615D] dark:text-[#97A6A0]">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 text-[#286D67] dark:text-[#65CFC6]" aria-hidden="true" />
               {t('map.visibleMarkers', {
@@ -469,7 +469,7 @@ export function OverviewPage() {
           </div>
         </section>
 
-        <section className="xl:col-span-5 rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 flex flex-col shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
+        <section className="xl:col-span-5 rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-5 flex flex-col shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
               <h3 className="font-display text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3]">
@@ -516,7 +516,7 @@ export function OverviewPage() {
 
       {/* Department & City Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section className="rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
+        <section className="rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-display text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3]">
               {t('dashboard.departmentBreakdown')}
@@ -545,7 +545,7 @@ export function OverviewPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
+        <section className="rounded-3xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-5 shadow-[0_1px_3px_rgba(48,61,58,0.04)]">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-display text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3]">
               {t('dashboard.cityBreakdown')}
@@ -563,11 +563,10 @@ export function OverviewPage() {
                 key={city.id}
                 type="button"
                 onClick={() => setActiveCityId(city.id)}
-                className={`text-left rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer ${
-                  activeCityId === city.id
-                    ? 'border-[#286D67] bg-[#DCEFE4]/60 dark:border-[#65CFC6] dark:bg-[#19382E]'
-                    : 'border-[#EFE7D6] dark:border-[#2C3834] bg-[#F7F2E6]/70 dark:bg-[#242E2B] hover:border-[#CFC2A8]'
-                }`}
+                className={`text-left rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer ${activeCityId === city.id
+                  ? 'border-[#286D67] bg-[#DCEFE4]/60 dark:border-[#65CFC6] dark:bg-[#19382E]'
+                  : 'border-[#EFE7D6] dark:border-[#2C3834] bg-[#F7F2E6]/70 dark:bg-[#242E2B] hover:border-[#CFC2A8]'
+                  }`}
               >
                 <span className="text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] truncate">
                   {getLocalizedName(city, lang)}

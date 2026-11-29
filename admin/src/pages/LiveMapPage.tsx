@@ -468,7 +468,7 @@ export function LiveMapPage() {
 
       {/* Map + Selected Hotspot / Issue Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 xl:col-span-9 rounded-xl border border-slate-200 dark:border-[#2C3834] bg-white dark:bg-[#1B2321] p-3 space-y-3">
+        <div className="lg:col-span-8 xl:col-span-9 space-y-3">
           <div className="relative">
             {spatialLoading && (
               <div
@@ -528,7 +528,7 @@ export function LiveMapPage() {
           )}
 
           {/* Legend & Spatial Counts */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-600 dark:text-[#97A6A0]">
+          <div className="rounded-2xl border border-[#E2D9C5]/85 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-[#97A6A0]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="font-semibold text-slate-700 dark:text-[#E2DCD0]">
                 {t('map.legendTitle')}:
@@ -591,7 +591,7 @@ export function LiveMapPage() {
 
           {/* Detected Hotspots Interactive Strip */}
           {showHotspots && !rpcMissing && (
-            <div className="border-t border-slate-100 dark:border-[#2C3834] pt-3 space-y-2">
+            <div className="rounded-2xl border border-[#E2D9C5]/85 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-semibold text-slate-800 dark:text-[#F4EFE4]">
                   {t('map.topHotspotsTitle', { count: hotspots.length })}
@@ -659,7 +659,7 @@ export function LiveMapPage() {
         </div>
 
         {/* Selected Hotspot or Issue Inspector Side Panel */}
-        <aside className="lg:col-span-4 xl:col-span-3 rounded-xl border border-slate-200 dark:border-[#2C3834] bg-white dark:bg-[#1B2321] p-4 flex flex-col justify-between">
+        <aside className="lg:col-span-4 xl:col-span-3 rounded-2xl border border-[#E2D9C5]/85 dark:border-[#2C3834] bg-[#FFFDF8]/72 dark:bg-[#1B2321]/75 backdrop-blur-xl p-4 flex flex-col justify-between">
           {selectedHotspot ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
