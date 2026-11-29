@@ -461,7 +461,7 @@ export function AuthorityIssueDetailPage() {
                       type="button"
                       disabled={submitting}
                       onClick={() => void handleAction('verify', 'verified')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#7952A6] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#59367B] disabled:opacity-50 cursor-pointer transition"
+                      className="cs-comic-btn inline-flex items-center gap-1.5 rounded-xl bg-[#7952A6] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#59367B] disabled:opacity-50 cursor-pointer"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{t('issues.actions.verifyIssue')}</span>
@@ -473,7 +473,7 @@ export function AuthorityIssueDetailPage() {
                       type="button"
                       disabled={submitting}
                       onClick={() => void handleAction('assign', 'assigned')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer transition"
+                      className="cs-comic-btn inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer"
                     >
                       <span>{t('issues.actions.advanceStatus', { status: t('status.assigned') })}</span>
                     </button>
@@ -484,7 +484,7 @@ export function AuthorityIssueDetailPage() {
                       type="button"
                       disabled={submitting}
                       onClick={() => void handleAction('start_progress', 'in_progress')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer transition"
+                      className="cs-comic-btn inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer"
                     >
                       <span>{t('issues.actions.advanceStatus', { status: t('status.in_progress') })}</span>
                     </button>
@@ -513,7 +513,7 @@ export function AuthorityIssueDetailPage() {
                           type="button"
                           disabled={submitting}
                           onClick={() => void handleAction('progress_note', issue.status)}
-                          className="rounded-xl border border-[#286D67] bg-[#FFFDF8] dark:bg-[#1B2321] px-3 py-1.5 text-xs font-semibold text-[#286D67] dark:text-[#65CFC6] hover:bg-[#DCEFE4]/50 disabled:opacity-50 cursor-pointer transition shrink-0"
+                          className="cs-comic-btn-sm rounded-xl border border-[#286D67] bg-[#FFFDF8] dark:bg-[#1B2321] px-3 py-1.5 text-xs font-semibold text-[#286D67] dark:text-[#65CFC6] hover:bg-[#DCEFE4]/50 disabled:opacity-50 cursor-pointer shrink-0"
                         >
                           {t('authority.addProgressNote')}
                         </button>
@@ -546,7 +546,7 @@ export function AuthorityIssueDetailPage() {
                       type="button"
                       disabled={submitting}
                       onClick={() => void handleAction('resolve', 'resolved')}
-                      className="rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer transition"
+                      className="cs-comic-btn rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer"
                     >
                       {t('issues.actions.resolveIssue')}
                     </button>
@@ -569,7 +569,7 @@ export function AuthorityIssueDetailPage() {
                       type="button"
                       disabled={submitting}
                       onClick={() => void handleAction('reject', 'rejected')}
-                      className="rounded-xl border border-[#E88D75] bg-[#FBE4DF] px-3 py-1.5 text-xs font-semibold text-[#963626] hover:bg-[#F6D3CB] disabled:opacity-50 cursor-pointer transition"
+                      className="cs-comic-btn-sm rounded-xl border border-[#E88D75] bg-[#FBE4DF] px-3 py-1.5 text-xs font-semibold text-[#963626] hover:bg-[#F6D3CB] disabled:opacity-50 cursor-pointer"
                     >
                       {t('issues.actions.rejectIssue')}
                     </button>

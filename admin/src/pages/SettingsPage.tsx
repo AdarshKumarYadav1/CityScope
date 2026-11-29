@@ -787,7 +787,7 @@ export function SettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer"
+                  className="cs-comic-btn rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer"
                 >
                   {saving ? t('common.saving') : t('settings.saveScoringModel')}
                 </button>
@@ -974,7 +974,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer"
+              className="cs-comic-btn rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer"
             >
               {saving ? t('common.saving') : t('common.save')}
             </button>
@@ -1243,7 +1243,7 @@ export function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer"
+              className="cs-comic-btn rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer"
             >
               {saving ? t('common.saving') : t('common.save')}
             </button>
@@ -1258,7 +1258,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={openNewCategory}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] transition cursor-pointer"
+              className="cs-comic-btn inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('settings.categoryForm.add')}</span>
@@ -1430,7 +1430,7 @@ export function SettingsPage() {
                         <button
                           type="button"
                           onClick={() => openEditCategory(cat)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                          className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
                         >
                           <Pencil className="h-3 w-3" aria-hidden="true" />
                           <span>{t('common.edit')}</span>
@@ -1452,7 +1452,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={openNewDepartment}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] transition cursor-pointer"
+              className="cs-comic-btn inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('settings.departmentForm.add')}</span>
@@ -1570,7 +1570,7 @@ export function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => openEditDepartment(dept)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                        className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
                       >
                         <Pencil className="h-3 w-3" aria-hidden="true" />
                         <span>{t('common.edit')}</span>
@@ -1578,7 +1578,7 @@ export function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => void handleDeleteDepartment(dept.id)}
-                        className="inline-flex items-center gap-1 rounded-md border border-rose-200 px-2 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50"
+                        className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-md border border-rose-200 px-2 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50 cursor-pointer"
                       >
                         <Trash2 className="h-3 w-3" aria-hidden="true" />
                         <span>{t('common.delete')}</span>
@@ -1600,7 +1600,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={openNewCity}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] transition cursor-pointer"
+              className="cs-comic-btn inline-flex items-center gap-1.5 rounded-lg bg-[#286D67] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5752] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('settings.cityForm.add')}</span>
@@ -1723,14 +1723,14 @@ export function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setCityFormOpen(false)}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700"
+                  className="cs-comic-btn-sm rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#286D67] px-3 py-1.5 text-xs font-medium text-white"
+                  className="cs-comic-btn-sm rounded-lg bg-[#286D67] px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
                 >
                   {saving ? t('common.saving') : t('common.save')}
                 </button>
@@ -1764,7 +1764,7 @@ export function SettingsPage() {
                         <button
                           type="button"
                           onClick={() => openEditCity(city)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                          className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
                         >
                           <Pencil className="h-3 w-3" aria-hidden="true" />
                           <span>{t('common.edit')}</span>

@@ -93,7 +93,7 @@ export function ErrorBanner({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E88D75] dark:border-[#8C4537] bg-[#FFFDF8] dark:bg-[#1B2321] px-3 py-1 text-xs font-semibold text-[#963626] dark:text-[#F2A694] hover:bg-[#F7F2E6] dark:hover:bg-[#242E2B] transition"
+          className="cs-comic-btn-sm inline-flex items-center gap-1.5 rounded-xl border border-[#E88D75] dark:border-[#8C4537] bg-[#FFFDF8] dark:bg-[#1B2321] px-3 py-1 text-xs font-semibold text-[#963626] dark:text-[#F2A694] hover:bg-[#F7F2E6] dark:hover:bg-[#242E2B] cursor-pointer"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           {t('common.retry')}

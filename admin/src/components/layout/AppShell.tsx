@@ -113,10 +113,10 @@ export function AppShell() {
   function renderSidebarContent(isMobile = false) {
     const isCompact = collapsed && !isMobile;
     return (
-      <div className="flex h-full flex-col bg-[#FFFDF8] dark:bg-[#1B2321]">
+      <div className="flex h-full flex-col bg-[#1B2624] dark:bg-[#0F1716] text-[#F4EFE3]">
         {/* Brand */}
         <div
-          className={`flex h-16 items-center border-b border-[#E2D9C5] dark:border-[#2C3834] px-3.5 ${
+          className={`flex h-16 items-center border-b border-[#2C3E3A] dark:border-[#22302D] px-3.5 ${
             isCompact ? 'justify-center' : 'justify-between'
           }`}
         >
@@ -124,10 +124,10 @@ export function AppShell() {
             <CityScopeLogo className="h-8 w-8 shrink-0" />
             {!isCompact && (
               <div className="min-w-0">
-                <div className="font-display text-sm font-bold tracking-tight text-[#303D3A] dark:text-[#F4EFE3] truncate">
+                <div className="font-display text-sm font-bold tracking-tight text-[#FFFDF8] truncate">
                   {t('common.appName')}
                 </div>
-                <div className="text-[11px] font-medium text-[#6E7D78] dark:text-[#97A6A0] truncate">
+                <div className="text-[11px] font-medium text-[#98ABA5] truncate">
                   {t('common.platformSubtitle')}
                 </div>
               </div>
@@ -137,7 +137,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setMobileNavOpen(false)}
-              className="rounded-xl p-1.5 text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B]"
+              className="rounded-xl p-1.5 text-[#C9D8D3] hover:bg-[#263835] hover:text-[#FFFDF8] cursor-pointer"
               aria-label={t('common.close')}
             >
               <X className="h-5 w-5" />
@@ -150,11 +150,11 @@ export function AppShell() {
           {navGroups.map((group) => (
             <div key={group.titleKey}>
               {!isCompact && (
-                <div className="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6E7D78] dark:text-[#97A6A0]">
+                <div className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#7F948E]">
                   {t(group.titleKey)}
                 </div>
               )}
-              <ul className="space-y-0.5">
+              <ul className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -165,12 +165,12 @@ export function AppShell() {
                         onClick={() => setMobileNavOpen(false)}
                         title={isCompact ? t(item.labelKey) : undefined}
                         className={({ isActive }) =>
-                          `group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-colors ${
+                          `group relative flex items-center gap-2.5 rounded-2xl px-2.5 py-2.5 text-[13px] font-semibold transition-all duration-150 ${
                             isCompact ? 'justify-center' : ''
                           } ${
                             isActive
-                              ? 'bg-[#C9DECE]/75 dark:bg-[#286D67]/35 text-[#286D67] dark:text-[#65CFC6] border border-[#9CD0B4] dark:border-[#286D67]'
-                              : 'text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#242E2B] hover:text-[#303D3A] dark:hover:text-[#F4EFE3] border border-transparent'
+                              ? 'bg-[#FFFDF8] text-[#1B2624] shadow-[0_4px_12px_rgba(0,0,0,0.22)] border border-transparent'
+                              : 'text-[#C9D8D3] hover:bg-[#263835] hover:text-[#FFFDF8] border border-transparent'
                           }`
                         }
                       >
@@ -198,12 +198,12 @@ export function AppShell() {
 
         {/* Collapse toggle (desktop) */}
         {!isMobile && (
-          <div className="border-t border-[#E2D9C5] dark:border-[#2C3834] p-2.5">
+          <div className="border-t border-[#2C3E3A] dark:border-[#22302D] p-2.5">
             <button
               type="button"
               onClick={() => setCollapsed((prev) => !prev)}
               aria-label={collapsed ? t('common.expandSidebar') : t('common.collapseSidebar')}
-              className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#242E2B] hover:text-[#303D3A] dark:hover:text-[#F4EFE3] transition ${
+              className={`flex w-full items-center gap-2 rounded-2xl px-2.5 py-2 text-xs font-semibold text-[#A7B8B2] hover:bg-[#263835] hover:text-[#FFFDF8] transition cursor-pointer ${
                 isCompact ? 'justify-center' : ''
               }`}
             >
@@ -226,24 +226,24 @@ export function AppShell() {
     <div className="relative min-h-screen flex bg-[#F7F2E6] dark:bg-[#141A18] text-[#303D3A] dark:text-[#F4EFE3] transition-colors">
       <DashboardAmbientBackdrop />
 
-      {/* Desktop Sidebar */}
+      {/* Desktop Disconnected Floating Sidebar Pill */}
       <aside
-        className={`relative z-20 hidden lg:block shrink-0 border-r border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/78 dark:bg-[#1B2321]/78 backdrop-blur-xl transition-[width] duration-200 ease-out sticky top-0 h-screen ${
-          collapsed ? 'w-[68px]' : 'w-64'
+        className={`relative z-20 hidden lg:block shrink-0 sticky top-3 my-3 ml-3.5 h-[calc(100vh-1.5rem)] rounded-3xl border border-[#2C3E3A] dark:border-[#22302D] bg-[#1B2624] dark:bg-[#0F1716] overflow-hidden shadow-[0_14px_34px_-12px_rgba(20,38,34,0.38)] transition-[width] duration-200 ease-out ${
+          collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
         {renderSidebarContent(false)}
       </aside>
 
-      {/* Tablet / Narrow Screen Drawer */}
+      {/* Tablet / Narrow Screen Disconnected Drawer */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex lg:hidden p-3">
           <div
             className="fixed inset-0 bg-[#303D3A]/35 dark:bg-black/55 backdrop-blur-[1px]"
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] border-r border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] shadow-xl">
+          <aside className="relative z-10 w-64 max-w-[80vw] rounded-3xl border border-[#2C3E3A] dark:border-[#22302D] bg-[#1B2624] dark:bg-[#0F1716] overflow-hidden shadow-2xl">
             {renderSidebarContent(true)}
           </aside>
         </div>
@@ -252,7 +252,7 @@ export function AppShell() {
       {/* Main Content Column */}
       <div className="relative z-10 flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/80 dark:bg-[#1B2321]/80 backdrop-blur-xl px-4 lg:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-3 z-30 mx-4 lg:mx-6 mt-3 h-14 rounded-2xl border border-[#E2D9C5]/90 dark:border-[#2C3834] bg-[#FFFDF8]/78 dark:bg-[#1B2321]/78 backdrop-blur-xl px-4 flex items-center justify-between gap-3 shadow-[0_4px_20px_-10px_rgba(48,61,58,0.1)]">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -335,7 +335,7 @@ export function AppShell() {
               disabled={loading}
               title={t('common.refresh')}
               aria-label={t('common.refresh')}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] disabled:opacity-50 transition"
+              className="cs-comic-btn-sm inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -353,7 +353,7 @@ export function AppShell() {
                   : t('topbar.noUnread')
               }
               aria-label={t('nav.notifications')}
-              className="relative inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
+              className="cs-comic-btn-sm relative inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
@@ -369,7 +369,7 @@ export function AppShell() {
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
                 aria-expanded={profileMenuOpen}
-                className="inline-flex h-8 items-center gap-2 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
+                className="cs-comic-btn inline-flex h-8 items-center gap-2 rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-[#7952A6] text-[11px] font-bold text-[#FFFDF8]">
                   {displayName.slice(0, 1).toUpperCase()}

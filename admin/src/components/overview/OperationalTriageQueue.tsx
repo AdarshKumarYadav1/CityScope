@@ -249,7 +249,7 @@ export function OperationalTriageQueue({
                             e.stopPropagation();
                             onSelectIssue(issue);
                           }}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 py-1 text-[11px] font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition cursor-pointer"
+                          className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 py-1 text-[11px] font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
                         >
                           <Eye className="h-3 w-3" aria-hidden="true" />
                           <span>{t('common.viewDetails')}</span>
@@ -276,7 +276,7 @@ export function OperationalTriageQueue({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => onPageChange(Math.max(1, safePage - 1))}
-                className="rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 py-1 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#2E3A36] disabled:opacity-45 cursor-pointer disabled:cursor-default"
+                className="cs-comic-btn-sm rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 py-1 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#2E3A36] disabled:opacity-45 cursor-pointer disabled:cursor-default"
               >
                 {t('common.previous')}
               </button>
@@ -287,7 +287,7 @@ export function OperationalTriageQueue({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => onPageChange(Math.min(totalPages, safePage + 1))}
-                className="rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 py-1 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#2E3A36] disabled:opacity-45 cursor-pointer disabled:cursor-default"
+                className="cs-comic-btn-sm rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 py-1 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6]/70 dark:hover:bg-[#2E3A36] disabled:opacity-45 cursor-pointer disabled:cursor-default"
               >
                 {t('common.next')}
               </button>

@@ -224,7 +224,7 @@ export function AccountsPage() {
             setShowProvisionForm((prev) => !prev);
             setFeedback(null);
           }}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition cursor-pointer shrink-0 shadow-xs"
+          className="cs-comic-btn inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] cursor-pointer shrink-0 shadow-xs"
         >
           <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{t('accounts.createTitle')}</span>
@@ -409,14 +409,14 @@ export function AccountsPage() {
             <button
               type="button"
               onClick={() => setShowProvisionForm(false)}
-              className="rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] px-3 py-1.5 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B]"
+              className="cs-comic-btn-sm rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] px-3 py-1.5 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B] cursor-pointer"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-[#286D67] px-4 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-60 cursor-pointer"
+              className="cs-comic-btn rounded-xl bg-[#286D67] px-4 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-60 cursor-pointer"
             >
               {submitting ? t('accounts.creatingButton') : t('accounts.createButton')}
             </button>
@@ -566,14 +566,14 @@ export function AccountsPage() {
             <button
               type="button"
               onClick={() => setAssigningUser(null)}
-              className="rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] px-3 py-1.5 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE]"
+              className="cs-comic-btn-sm rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] px-3 py-1.5 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] cursor-pointer"
             >
               {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
+              className="cs-comic-btn-sm rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] cursor-pointer"
             >
               {t('common.save')}
             </button>
@@ -631,7 +631,7 @@ export function AccountsPage() {
                             setAssignDeptId(departments[0]?.id ?? '');
                             setAssignCityId('');
                           }}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#F7F2E6] dark:bg-[#242E2B] px-2.5 py-1.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
+                          className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#F7F2E6] dark:bg-[#242E2B] px-2.5 py-1.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
                         >
                           <Building2 className="h-3.5 w-3.5 text-[#286D67] dark:text-[#65CFC6]" aria-hidden="true" />
                           <span>{t('accounts.addAssignment')}</span>
@@ -640,7 +640,7 @@ export function AccountsPage() {
                       <button
                         type="button"
                         onClick={() => void handleToggleUserRole(acc)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#F7F2E6] dark:bg-[#242E2B] px-2.5 py-1.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
+                        className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#F7F2E6] dark:bg-[#242E2B] px-2.5 py-1.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
                       >
                         <ShieldCheck className="h-3.5 w-3.5 text-[#7952A6]" aria-hidden="true" />
                         <span>
@@ -652,7 +652,7 @@ export function AccountsPage() {
                       <button
                         type="button"
                         onClick={() => void handleToggleUserActive(acc)}
-                        className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                        className={`cs-comic-btn-sm inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
                           acc.is_active
                             ? 'border-[#E88D75] bg-[#FBE4DF]/70 text-[#963626] hover:bg-[#FBE4DF] dark:border-[#8C4537] dark:bg-[#40211D] dark:text-[#F2A694]'
                             : 'border-[#9CD0B4] bg-[#DCEFE4]/70 text-[#1D5C48] hover:bg-[#DCEFE4] dark:border-[#286D67] dark:bg-[#19382E] dark:text-[#65CFC6]'

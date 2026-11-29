@@ -365,7 +365,7 @@ export function AuthorityIssuesPage() {
                     <td className="py-3 px-4 text-right">
                       <Link
                         to={`/authority/issues/${issue.id}`}
-                        className="inline-flex items-center rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition"
+                        className="cs-comic-btn-sm inline-flex items-center rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
                       >
                         {t('common.viewDetails')}
                       </Link>

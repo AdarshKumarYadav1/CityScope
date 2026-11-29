@@ -658,7 +658,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     type="button"
                     onClick={() => void handleSaveDepartment()}
                     disabled={isClosed || savingDept}
-                    className="rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer shrink-0"
+                    className="cs-comic-btn-sm rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-50 cursor-pointer shrink-0"
                   >
                     {savingDept ? t('common.saving') : t('issues.actions.saveDepartment')}
                   </button>
@@ -692,7 +692,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     type="button"
                     onClick={() => void handleSaveSeverity()}
                     disabled={isClosed || savingSeverity}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition cursor-pointer shrink-0"
+                    className="cs-comic-btn-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer shrink-0"
                   >
                     {savingSeverity ? t('common.saving') : t('issues.actions.saveSeverity')}
                   </button>
@@ -728,7 +728,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     type="button"
                     onClick={() => void handleSaveOfficer()}
                     disabled={isClosed || savingOfficer}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition cursor-pointer shrink-0"
+                    className="cs-comic-btn-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer shrink-0"
                   >
                     {savingOfficer ? t('common.saving') : t('issues.actions.saveOfficer')}
                   </button>
@@ -772,7 +772,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     type="button"
                     onClick={() => void handleRunWorkflowAction('verify', 'verified')}
                     disabled={!workflowRpcAvailable || runningWorkflow}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7952A6] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#59367B] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
+                    className="cs-comic-btn-sm inline-flex items-center gap-1.5 rounded-xl bg-[#7952A6] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#59367B] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('issues.actions.verifyIssue')}
@@ -789,7 +789,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                       )
                     }
                     disabled={!workflowRpcAvailable || runningWorkflow}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
+                    className="cs-comic-btn-sm inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {t('issues.actions.advanceStatus', { status: t(`status.${nextStep}`) })}
                   </button>
@@ -800,7 +800,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     type="button"
                     onClick={() => void handleRunWorkflowAction('reopen', 'verified')}
                     disabled={runningWorkflow}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F1D995] bg-[#FAF0CE] px-3 py-1.5 text-xs font-semibold text-[#7A5714] hover:bg-[#F5E4AE] disabled:opacity-45 cursor-pointer transition"
+                    className="cs-comic-btn-sm inline-flex items-center gap-1.5 rounded-xl border border-[#F1D995] bg-[#FAF0CE] px-3 py-1.5 text-xs font-semibold text-[#7A5714] hover:bg-[#F5E4AE] disabled:opacity-45 cursor-pointer"
                   >
                     {t('issues.actions.reopenIssue')}
                   </button>
@@ -829,7 +829,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                       type="button"
                       onClick={() => void handleRunWorkflowAction('reject', 'rejected')}
                       disabled={!workflowRpcAvailable || runningWorkflow}
-                      className="rounded-xl border border-[#E88D75] bg-[#FBE4DF] px-3 py-1.5 text-xs font-semibold text-[#963626] hover:bg-[#F6D3CB] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
+                      className="cs-comic-btn-sm rounded-xl border border-[#E88D75] bg-[#FBE4DF] px-3 py-1.5 text-xs font-semibold text-[#963626] hover:bg-[#F6D3CB] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {t('issues.actions.rejectIssue')}
                     </button>
@@ -869,7 +869,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                       type="button"
                       onClick={() => void handleRunWorkflowAction('resolve', 'resolved')}
                       disabled={!workflowRpcAvailable || runningWorkflow}
-                      className="rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
+                      className="cs-comic-btn-sm rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {t('issues.actions.resolveIssue')}
                     </button>

@@ -151,7 +151,7 @@ export function ResolvedPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedIssue(issue)}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 transition shrink-0 cursor-pointer"
+                    className="cs-comic-btn-sm rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer"
                   >
                     {t('common.viewDetails')}
                   </button>

@@ -138,7 +138,7 @@ export function AuthorityDashboardPage() {
 
         <Link
           to="/authority/issues"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition w-fit shadow-xs"
+          className="cs-comic-btn inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] w-fit shadow-xs"
         >
           <span>{t('authority.viewAllIssues')}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

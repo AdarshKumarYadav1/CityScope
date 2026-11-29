@@ -439,7 +439,7 @@ export function OverviewPage() {
 
               <Link
                 to="/admin/map"
-                className="inline-flex h-8 items-center gap-1 rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition"
+                className="cs-comic-btn inline-flex h-8 items-center gap-1 rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
               >
                 <span>{t('dashboard.mapPreview.openFullMap')}</span>
               </Link>

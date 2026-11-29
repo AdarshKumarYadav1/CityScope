@@ -73,7 +73,7 @@ export function AuthorityShell() {
           <div className="flex items-center gap-2">
             <Link
               to="/"
-              className="hidden sm:inline-flex h-8 items-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
+              className="cs-comic-btn hidden sm:inline-flex h-8 items-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] px-2.5 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36]"
             >
               {t('common.publicSite')}
             </Link>
@@ -83,7 +83,7 @@ export function AuthorityShell() {
               onClick={() => void refreshAll()}
               disabled={loading}
               aria-label={t('common.refresh')}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] disabled:opacity-50 transition"
+              className="cs-comic-btn-sm inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#242E2B] text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             </button>
@@ -102,7 +102,7 @@ export function AuthorityShell() {
               type="button"
               onClick={() => void signOut()}
               aria-label={t('common.logout')}
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E88D75] dark:border-[#8C4537] bg-[#FBE4DF] dark:bg-[#40211D] px-2.5 text-xs font-semibold text-[#963626] dark:text-[#F2A694] hover:bg-[#F6D3CB] dark:hover:bg-[#532B26] cursor-pointer transition"
+              className="cs-comic-btn inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E88D75] dark:border-[#8C4537] bg-[#FBE4DF] dark:bg-[#40211D] px-2.5 text-xs font-semibold text-[#963626] dark:text-[#F2A694] hover:bg-[#F6D3CB] dark:hover:bg-[#532B26] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{t('common.logout')}</span>

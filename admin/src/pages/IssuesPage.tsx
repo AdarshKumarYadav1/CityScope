@@ -310,7 +310,7 @@ export function IssuesPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+            className="cs-comic-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <FilterX className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('common.clearFilters')}</span>
@@ -332,7 +332,7 @@ export function IssuesPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="cs-comic-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   {t('common.clearFilters')}
                 </button>
@@ -412,7 +412,7 @@ export function IssuesPage() {
                               e.stopPropagation();
                               setSelectedIssue(issue);
                             }}
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition"
+                            className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
                           >
                             <Eye className="h-3 w-3" aria-hidden="true" />
                             <span>{t('common.viewDetails')}</span>
@@ -438,7 +438,7 @@ export function IssuesPage() {
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-45"
+                  className="cs-comic-btn-sm rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-45 cursor-pointer disabled:cursor-default"
                 >
                   {t('common.previous')}
                 </button>
@@ -449,7 +449,7 @@ export function IssuesPage() {
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-45"
+                  className="cs-comic-btn-sm rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-45 cursor-pointer disabled:cursor-default"
                 >
                   {t('common.next')}
                 </button>

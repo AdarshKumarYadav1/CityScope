@@ -239,7 +239,7 @@ export function AuthorityLoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 w-full rounded-xl bg-[#286D67] px-4 py-2.5 text-sm font-bold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-60 transition cursor-pointer shadow-sm"
+              className="cs-comic-btn mt-2 w-full rounded-xl bg-[#286D67] px-4 py-2.5 text-sm font-bold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-60 cursor-pointer shadow-sm"
             >
               {submitting ? t('auth.signingIn') : t('auth.signIn')}
             </button>
@@ -259,7 +259,7 @@ export function AuthorityLoginPage() {
               type="button"
               onClick={() => void handleDemoLogin()}
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#7952A6]/45 dark:border-[#9B75C7]/50 bg-[#7952A6]/10 dark:bg-[#7952A6]/20 px-4 py-2.5 text-sm font-bold text-[#59367B] dark:text-[#E5D7FA] hover:bg-[#7952A6]/18 dark:hover:bg-[#7952A6]/30 disabled:opacity-60 transition cursor-pointer"
+              className="cs-comic-btn w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#7952A6]/45 dark:border-[#9B75C7]/50 bg-[#7952A6]/10 dark:bg-[#7952A6]/20 px-4 py-2.5 text-sm font-bold text-[#59367B] dark:text-[#E5D7FA] hover:bg-[#7952A6]/18 dark:hover:bg-[#7952A6]/30 disabled:opacity-60 cursor-pointer"
             >
               <Sparkles className="h-4 w-4 text-[#7952A6] dark:text-[#F1D995]" aria-hidden="true" />
               <span>{t('auth.demoLogin')}</span>

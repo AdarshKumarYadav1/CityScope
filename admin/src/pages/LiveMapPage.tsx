@@ -402,7 +402,7 @@ export function LiveMapPage() {
                   disabled={rpcMissing && opt.id !== 'markers'}
                   aria-pressed={active}
                   onClick={() => handleModeChange(opt.id)}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`cs-comic-btn-sm inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                     active
                       ? 'bg-[#286D67] text-[#FFFDF8] shadow-xs'
                       : 'text-slate-600 dark:text-[#97A6A0] hover:text-slate-900 dark:hover:text-[#F4EFE4]'
@@ -421,7 +421,7 @@ export function LiveMapPage() {
               type="button"
               aria-pressed={overlayMarkers}
               onClick={() => setOverlayMarkers((prev) => !prev)}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition cursor-pointer ${
+              className={`cs-comic-btn inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium cursor-pointer ${
                 overlayMarkers
                   ? 'border-[#286D67] bg-[#DCEFE4]/70 text-[#1D5C48] dark:bg-[#19382E] dark:text-[#65CFC6]'
                   : 'border-slate-200 dark:border-[#2C3834] bg-white dark:bg-[#1B2321] text-slate-600 dark:text-[#97A6A0] hover:bg-slate-50 dark:hover:bg-[#242E2B]'
@@ -436,7 +436,7 @@ export function LiveMapPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2C3834] bg-white dark:bg-[#1B2321] px-2.5 text-xs font-medium text-slate-700 dark:text-[#E2DCD0] hover:bg-slate-50 dark:hover:bg-[#242E2B] transition cursor-pointer"
+              className="cs-comic-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 dark:border-[#2C3834] bg-white dark:bg-[#1B2321] px-2.5 text-xs font-medium text-slate-700 dark:text-[#E2DCD0] hover:bg-slate-50 dark:hover:bg-[#242E2B] cursor-pointer"
             >
               <FilterX className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('common.clearFilters')}</span>
@@ -805,7 +805,7 @@ export function LiveMapPage() {
 
               <Link
                 to={hotspotIssueManagementUrl}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition"
+                className="cs-comic-btn w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
               >
                 <span>{t('map.openInIssueManagement')}</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -896,7 +896,7 @@ export function LiveMapPage() {
               <button
                 type="button"
                 onClick={() => setInspectIssue(selectedIssue)}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] transition cursor-pointer"
+                className="cs-comic-btn w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] cursor-pointer"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('common.viewDetails')}</span>

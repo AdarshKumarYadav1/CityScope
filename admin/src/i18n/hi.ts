@@ -761,14 +761,6 @@ export const hi = {
       description:
         'नागरिकों और नगर अधिकारियों को जोड़ने वाला नागरिक समस्या बुद्धिमत्ता एवं समाधान मंच।',
       copyright: '© 2026 चौकसCitizen. सर्वाधिकार सुरक्षित।',
-      downloadTitle: 'चौकसCitizen मोबाइल ऐप डाउनलोड करें',
-      downloadSubtitle:
-        'Android या iOS पर नेटिव नागरिक ऐप इंस्टॉल करें, या सीधे ब्राउज़र में नागरिक वेब ऐप का उपयोग करें।',
-      downloadAndroid: 'Android डाउनलोड करें (.apk)',
-      downloadIos: 'iOS डाउनलोड करें (.ipa / TestFlight)',
-      openWebApp: 'नागरिक वेब ऐप खोलें',
-      downloadUnavailable:
-        'नेटिव ऐप बिल्ड लिंक अभी कॉन्फ़िगर नहीं है। VITE_ANDROID_APK_URL / VITE_IOS_APP_URL सेट करें (या नागरिक वेब ऐप का उपयोग करें)।',
     },
   },
   accounts: {

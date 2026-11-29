@@ -53,7 +53,7 @@ export function OverviewHeader({ displayName, activeCityLabel, lang }: OverviewH
       <div className="flex items-center gap-2.5 shrink-0">
         <Link
           to="/admin/issues"
-          className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#286D67] px-4 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] shadow-[0_1px_2px_rgba(40,109,103,0.18)] transition-colors"
+          className="cs-comic-btn inline-flex h-9 items-center gap-2 rounded-xl bg-[#286D67] px-4 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] shadow-[0_1px_2px_rgba(40,109,103,0.18)]"
         >
           <span>{t('nav.issues')}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

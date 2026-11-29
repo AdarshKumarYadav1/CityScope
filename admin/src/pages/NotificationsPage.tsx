@@ -101,7 +101,7 @@ export function NotificationsPage() {
             type="button"
             disabled={unreadCount === 0}
             onClick={() => void markAllNotificationsRead()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-45 transition"
+            className="cs-comic-btn inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-45 cursor-pointer disabled:cursor-default"
           >
             <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('notifications.markAllRead')}</span>
@@ -169,7 +169,7 @@ export function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => void markNotificationRead(notif.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
+                      className="cs-comic-btn-sm inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer"
                     >
                       <Check className="h-3.5 w-3.5 text-[#286D67]" aria-hidden="true" />
                       <span>{t('notifications.markRead')}</span>
