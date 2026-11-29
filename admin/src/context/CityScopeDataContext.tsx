@@ -10,7 +10,15 @@ import {
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { parsePostgisPoint } from '../lib/geo';
+import {
+  isMissingColumnOrTableError,
+  isRpcMissingError,
+  uploadResolutionPhoto,
+} from '../lib/rpcHelpers';
 import type {
+  AdminAccountRow,
+  AuditLogRow,
+  AuthorityAssignmentRow,
   CategoryRow,
   CityRow,
   DepartmentRow,
@@ -22,7 +30,20 @@ import type {
   ReportRow,
   SettingRow,
   StatusHistoryRow,
+  UserRole,
 } from '../types/database';
+
+export type WorkflowAction = 'verify' | 'assign' | 'start_progress' | 'resolve' | 'reject' | 'reopen';
+
+interface TransitionIssueParams {
+  issueId: string;
+  action: WorkflowAction;
+  departmentId?: string | null;
+  assignedTo?: string | null;
+  note?: string | null;
+  dueAt?: string | null;
+  resolutionFile?: File | null;
+}
 
 interface CityScopeDataValue {
   cities: CityRow[];
@@ -34,9 +55,14 @@ interface CityScopeDataValue {
   media: MediaRow[];
   statusHistory: StatusHistoryRow[];
   profilesById: Record<string, ProfileRow>;
+  accounts: AdminAccountRow[];
+  authorityAssignments: AuthorityAssignmentRow[];
+  auditLogs: AuditLogRow[];
   notifications: NotificationRow[];
   unreadCount: number;
   realtimeConnected: boolean;
+  workflowRpcAvailable: boolean;
+  adminBackendReady: boolean;
   activeCityId: string;
   setActiveCityId: (cityId: string) => void;
   globalSearch: string;
@@ -48,6 +74,44 @@ interface CityScopeDataValue {
     issueId: string,
     patch: { department_id?: string | null; severity_override?: number | null }
   ) => Promise<{ ok: boolean; error?: string }>;
+  transitionIssueStatus: (params: TransitionIssueParams) => Promise<{ ok: boolean; error?: string }>;
+  assignIssueOfficer: (params: {
+    issueId: string;
+    departmentId: string | null;
+    assignedTo: string | null;
+    dueAt?: string | null;
+    note?: string | null;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  updateAccount: (params: {
+    userId: string;
+    role?: UserRole;
+    isActive?: boolean;
+    fullName?: string;
+    phone?: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  upsertAuthorityAssignment: (params: {
+    userId: string;
+    departmentId: string;
+    cityId: string | null;
+    canVerify: boolean;
+    canAssign: boolean;
+    canResolve: boolean;
+    canReject: boolean;
+    isActive: boolean;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  provisionAuthority: (params: {
+    mode: 'create' | 'promote';
+    email: string;
+    password?: string;
+    fullName: string;
+    phone?: string;
+    departmentId: string;
+    cityId: string | null;
+    canVerify: boolean;
+    canAssign: boolean;
+    canResolve: boolean;
+    canReject: boolean;
+  }) => Promise<{ ok: boolean; error?: string }>;
   markNotificationRead: (notificationId: string) => Promise<void>;
   markAllNotificationsRead: () => Promise<void>;
   getSignedMediaUrl: (storagePath: string) => Promise<string | null>;
@@ -67,8 +131,17 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
   const [media, setMedia] = useState<MediaRow[]>([]);
   const [statusHistory, setStatusHistory] = useState<StatusHistoryRow[]>([]);
   const [profilesById, setProfilesById] = useState<Record<string, ProfileRow>>({});
+  const [accounts, setAccounts] = useState<AdminAccountRow[]>([]);
+  const [authorityAssignments, setAuthorityAssignments] = useState<AuthorityAssignmentRow[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogRow[]>([]);
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
   const [realtimeConnected, setRealtimeConnected] = useState(false);
+  const [workflowRpcAvailable, setWorkflowRpcAvailable] = useState<boolean>(
+    () => typeof supabase.rpc === 'function'
+  );
+  const [adminBackendReady, setAdminBackendReady] = useState<boolean>(
+    () => typeof supabase.rpc === 'function'
+  );
 
   const [activeCityId, setActiveCityId] = useState<string>('all');
   const [globalSearch, setGlobalSearch] = useState<string>('');
@@ -85,6 +158,41 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     try {
+      const profilesPromise = supabase
+        .from('profiles')
+        .select('id, full_name, role, language, phone, is_active, created_at')
+        .then(async (res) => {
+          if (res.error && isMissingColumnOrTableError(res.error)) {
+            return supabase
+              .from('profiles')
+              .select('id, full_name, role, language, created_at');
+          }
+          return res;
+        });
+
+      const assignmentsPromise = Promise.resolve(
+        supabase.from('authority_assignments').select('*').order('created_at', { ascending: false })
+      )
+        .then((r) => r as { data: AuthorityAssignmentRow[] | null; error: { message?: string } | null })
+        .catch(() => ({ data: [] as AuthorityAssignmentRow[], error: null }));
+
+      const auditBase = supabase
+        .from('audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false });
+      const auditPromise = Promise.resolve(
+        typeof (auditBase as unknown as { limit?: (n: number) => unknown }).limit === 'function'
+          ? (auditBase as unknown as { limit: (n: number) => unknown }).limit(100)
+          : auditBase
+      )
+        .then((r) => r as { data: AuditLogRow[] | null; error: { message?: string } | null })
+        .catch(() => ({ data: [] as AuditLogRow[], error: null }));
+
+      const accountsPromise =
+        typeof supabase.rpc === 'function'
+          ? supabase.rpc('admin_list_accounts')
+          : Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'No rpc' } });
+
       const [
         citiesRes,
         categoriesRes,
@@ -96,6 +204,9 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         historyRes,
         profilesRes,
         notifRes,
+        assignRes,
+        auditRes,
+        accountsRes,
       ] = await Promise.all([
         supabase.from('cities').select('*').order('name_en', { ascending: true }),
         supabase.from('categories').select('*').order('sort_order', { ascending: true }),
@@ -105,12 +216,15 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         supabase.from('reports').select('*').order('created_at', { ascending: true }),
         supabase.from('media').select('*').order('created_at', { ascending: true }),
         supabase.from('status_history').select('*').order('created_at', { ascending: false }),
-        supabase.from('profiles').select('id, full_name, role, language, created_at'),
+        profilesPromise,
         supabase
           .from('notifications')
           .select('*')
           .eq('user_id', profile.id)
           .order('created_at', { ascending: false }),
+        assignmentsPromise,
+        auditPromise,
+        accountsPromise,
       ]);
 
       const firstErr =
@@ -140,20 +254,67 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
       }
       setSettingsMap(nextSettings);
 
-      setRawIssues((issuesRes.data ?? []) as IssueRow[]);
-      setReports((reportsRes.data ?? []) as ReportRow[]);
+      const loadedIssues = (issuesRes.data ?? []) as IssueRow[];
+      const loadedReports = (reportsRes.data ?? []) as ReportRow[];
+      setRawIssues(loadedIssues);
+      setReports(loadedReports);
       setMedia((mediaRes.data ?? []) as MediaRow[]);
       setStatusHistory((historyRes.data ?? []) as StatusHistoryRow[]);
 
+      const profileRows = Array.isArray(profilesRes.data)
+        ? (profilesRes.data as ProfileRow[])
+        : [];
       const pMap: Record<string, ProfileRow> = {};
-      for (const p of (profilesRes.data ?? []) as ProfileRow[]) {
+      for (const p of profileRows) {
         pMap[p.id] = p;
       }
       setProfilesById(pMap);
 
       setNotifications((notifRes.data ?? []) as NotificationRow[]);
 
-      // Default active city to Bhopal (initial city per specification) if not yet chosen
+      if (!assignRes.error) {
+        setAuthorityAssignments((assignRes.data ?? []) as AuthorityAssignmentRow[]);
+      } else {
+        setAuthorityAssignments([]);
+      }
+
+      if (!auditRes.error) {
+        setAuditLogs((auditRes.data ?? []) as AuditLogRow[]);
+      } else {
+        setAuditLogs([]);
+      }
+
+      if (!accountsRes.error && Array.isArray(accountsRes.data)) {
+        setAccounts(accountsRes.data as AdminAccountRow[]);
+        setAdminBackendReady(true);
+        setWorkflowRpcAvailable(true);
+      } else {
+        if (isRpcMissingError(accountsRes.error)) {
+          setAdminBackendReady(false);
+          if (typeof supabase.rpc !== 'function') {
+            setWorkflowRpcAvailable(false);
+          }
+        }
+        // Fallback summary derived cleanly from readable profiles & reports
+        const reportCounts = new Map<string, number>();
+        for (const r of loadedReports) {
+          reportCounts.set(r.user_id, (reportCounts.get(r.user_id) ?? 0) + 1);
+        }
+        setAccounts(
+          profileRows.map((p) => ({
+            id: p.id,
+            email: null,
+            full_name: p.full_name,
+            role: p.role,
+            phone: p.phone ?? null,
+            language: p.language,
+            is_active: p.is_active ?? true,
+            created_at: p.created_at ?? new Date().toISOString(),
+            report_count: reportCounts.get(p.id) ?? 0,
+          }))
+        );
+      }
+
       setActiveCityId((prev) => {
         if (prev !== 'all' && loadedCities.some((c) => c.id === prev)) return prev;
         const bhopal = loadedCities.find(
@@ -174,7 +335,6 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
     void refreshAll();
   }, [refreshAll]);
 
-  // Supabase Realtime subscription for admin notifications
   useEffect(() => {
     if (!session || profile?.role !== 'admin') return;
     if (typeof supabase.channel !== 'function') return;
@@ -254,6 +414,10 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         severity_override: issue.severity_override,
         effective_severity: issue.severity_override ?? cat?.default_severity ?? 3,
         department_id: issue.department_id,
+        assigned_to: issue.assigned_to ?? null,
+        assigned_at: issue.assigned_at ?? null,
+        in_progress_at: issue.in_progress_at ?? null,
+        due_at: issue.due_at ?? null,
         rejection_reason: issue.rejection_reason,
         resolution_note: issue.resolution_note,
         created_by: issue.created_by,
@@ -266,7 +430,6 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         total_people_affected: totalPeopleAffected,
         avg_urgency: avgUrgency,
         original_description: originalReport?.description ?? null,
-        // Priority score is not computed client-side; awaits Phase 5 backend RPC/view.
         priority_score: null,
         priority_level: null,
       };
@@ -305,6 +468,274 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
       }
     },
     []
+  );
+
+  const transitionIssueStatus = useCallback(
+    async ({
+      issueId,
+      action,
+      departmentId,
+      assignedTo,
+      note,
+      dueAt,
+      resolutionFile,
+    }: TransitionIssueParams): Promise<{ ok: boolean; error?: string }> => {
+      if (!profile || typeof supabase.rpc !== 'function') {
+        setWorkflowRpcAvailable(false);
+        return { ok: false, error: 'Workflow RPC unavailable.' };
+      }
+
+      try {
+        let storagePath: string | null = null;
+        if (action === 'resolve' && resolutionFile) {
+          const uploadRes = await uploadResolutionPhoto(profile.id, resolutionFile);
+          if ('error' in uploadRes) {
+            return { ok: false, error: uploadRes.error };
+          }
+          storagePath = uploadRes.storagePath;
+        }
+
+        const { error: rpcErr } = await supabase.rpc('transition_issue_status', {
+          p_issue_id: issueId,
+          p_action: action,
+          p_note: note?.trim() || null,
+          p_department_id: departmentId || null,
+          p_assigned_to: assignedTo || null,
+          p_due_at: dueAt || null,
+          p_resolution_storage_path: storagePath,
+        });
+
+        if (rpcErr) {
+          if (isRpcMissingError(rpcErr)) {
+            setWorkflowRpcAvailable(false);
+          }
+          return { ok: false, error: rpcErr.message };
+        }
+
+        await refreshAll();
+        return { ok: true };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Failed to transition issue status.',
+        };
+      }
+    },
+    [profile, refreshAll]
+  );
+
+  const assignIssueOfficer = useCallback(
+    async ({
+      issueId,
+      departmentId,
+      assignedTo,
+      dueAt,
+      note,
+    }: {
+      issueId: string;
+      departmentId: string | null;
+      assignedTo: string | null;
+      dueAt?: string | null;
+      note?: string | null;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      if (typeof supabase.rpc !== 'function') {
+        return updateIssueAttributes(issueId, { department_id: departmentId });
+      }
+
+      const { error: rpcErr } = await supabase.rpc('admin_assign_issue', {
+        p_issue_id: issueId,
+        p_department_id: departmentId,
+        p_assigned_to: assignedTo,
+        p_due_at: dueAt || null,
+        p_note: note?.trim() || null,
+      });
+
+      if (rpcErr) {
+        if (isRpcMissingError(rpcErr)) {
+          return updateIssueAttributes(issueId, { department_id: departmentId });
+        }
+        return { ok: false, error: rpcErr.message };
+      }
+
+      await refreshAll();
+      return { ok: true };
+    },
+    [refreshAll, updateIssueAttributes]
+  );
+
+  const updateAccount = useCallback(
+    async ({
+      userId,
+      role,
+      isActive,
+      fullName,
+      phone,
+    }: {
+      userId: string;
+      role?: UserRole;
+      isActive?: boolean;
+      fullName?: string;
+      phone?: string;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      if (typeof supabase.rpc !== 'function') {
+        return { ok: false, error: 'Account RPC unavailable.' };
+      }
+
+      const { error: rpcErr } = await supabase.rpc('admin_update_account', {
+        p_target_user_id: userId,
+        p_role: role ?? null,
+        p_is_active: typeof isActive === 'boolean' ? isActive : null,
+        p_full_name: fullName ?? null,
+        p_phone: phone ?? null,
+      });
+
+      if (rpcErr) {
+        return { ok: false, error: rpcErr.message };
+      }
+
+      await refreshAll();
+      return { ok: true };
+    },
+    [refreshAll]
+  );
+
+  const upsertAuthorityAssignment = useCallback(
+    async ({
+      userId,
+      departmentId,
+      cityId,
+      canVerify,
+      canAssign,
+      canResolve,
+      canReject,
+      isActive,
+    }: {
+      userId: string;
+      departmentId: string;
+      cityId: string | null;
+      canVerify: boolean;
+      canAssign: boolean;
+      canResolve: boolean;
+      canReject: boolean;
+      isActive: boolean;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      if (typeof supabase.rpc !== 'function') {
+        return { ok: false, error: 'Assignment RPC unavailable.' };
+      }
+
+      const { error: rpcErr } = await supabase.rpc('admin_upsert_authority_assignment', {
+        p_user_id: userId,
+        p_department_id: departmentId,
+        p_city_id: cityId,
+        p_can_verify: canVerify,
+        p_can_assign: canAssign,
+        p_can_resolve: canResolve,
+        p_can_reject: canReject,
+        p_is_active: isActive,
+      });
+
+      if (rpcErr) {
+        return { ok: false, error: rpcErr.message };
+      }
+
+      await refreshAll();
+      return { ok: true };
+    },
+    [refreshAll]
+  );
+
+  const provisionAuthority = useCallback(
+    async ({
+      mode,
+      email,
+      password,
+      fullName,
+      phone,
+      departmentId,
+      cityId,
+      canVerify,
+      canAssign,
+      canResolve,
+      canReject,
+    }: {
+      mode: 'create' | 'promote';
+      email: string;
+      password?: string;
+      fullName: string;
+      phone?: string;
+      departmentId: string;
+      cityId: string | null;
+      canVerify: boolean;
+      canAssign: boolean;
+      canResolve: boolean;
+      canReject: boolean;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      if (mode === 'create') {
+        if (typeof supabase.functions?.invoke !== 'function') {
+          return { ok: false, error: 'Edge Functions client unavailable.' };
+        }
+        const { data, error: fnErr } = await supabase.functions.invoke('admin-manage-users', {
+          body: {
+            action: 'create_authority',
+            email: email.trim(),
+            password,
+            full_name: fullName.trim(),
+            phone: phone?.trim() || null,
+            department_id: departmentId,
+            city_id: cityId,
+            can_verify: canVerify,
+            can_assign: canAssign,
+            can_resolve: canResolve,
+            can_reject: canReject,
+          },
+        });
+
+        if (fnErr || !data?.ok) {
+          return {
+            ok: false,
+            error:
+              (data as { error?: string } | null)?.error ??
+              fnErr?.message ??
+              'Unable to create authority account.',
+          };
+        }
+
+        await refreshAll();
+        return { ok: true };
+      }
+
+      if (typeof supabase.rpc !== 'function') {
+        return { ok: false, error: 'RPC client unavailable.' };
+      }
+
+      const { data: userId, error: promoteErr } = await supabase.rpc(
+        'admin_provision_authority_by_email',
+        {
+          p_email: email.trim(),
+          p_full_name: fullName.trim() || null,
+          p_phone: phone?.trim() || null,
+        }
+      );
+
+      if (promoteErr || !userId) {
+        return {
+          ok: false,
+          error: promoteErr?.message ?? 'User with that email was not found.',
+        };
+      }
+
+      return upsertAuthorityAssignment({
+        userId: String(userId),
+        departmentId,
+        cityId,
+        canVerify,
+        canAssign,
+        canResolve,
+        canReject,
+        isActive: true,
+      });
+    },
+    [refreshAll, upsertAuthorityAssignment]
   );
 
   const markNotificationRead = useCallback(async (notificationId: string) => {
@@ -369,9 +800,14 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         media,
         statusHistory,
         profilesById,
+        accounts,
+        authorityAssignments,
+        auditLogs,
         notifications,
         unreadCount,
         realtimeConnected,
+        workflowRpcAvailable,
+        adminBackendReady,
         activeCityId,
         setActiveCityId,
         globalSearch,
@@ -380,6 +816,11 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         error,
         refreshAll,
         updateIssueAttributes,
+        transitionIssueStatus,
+        assignIssueOfficer,
+        updateAccount,
+        upsertAuthorityAssignment,
+        provisionAuthority,
         markNotificationRead,
         markAllNotificationsRead,
         getSignedMediaUrl,

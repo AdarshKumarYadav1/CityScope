@@ -277,8 +277,8 @@ export function SimilarIssuesModal({
                           </Text>
                         </View>
                         {issue.is_title_similar ? (
-                          <View className="rounded-sm bg-sky-50 border border-sky-200 px-2.5 py-1">
-                            <Text className="text-xs font-semibold text-sky-700">
+                          <View className="rounded-sm bg-info-bg border border-info-border px-2.5 py-1">
+                            <Text className="text-xs font-semibold text-info">
                               {t('duplicates.similarTitleBadge')}
                             </Text>
                           </View>

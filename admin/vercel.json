@@ -1,7 +1,19 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/portal",
+      "destination": "/portal/index.html"
+    },
+    {
+      "source": "/portal/",
+      "destination": "/portal/index.html"
+    },
+    {
+      "source": "/portal/((?!_expo/|assets/|.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/portal/index.html"
+    },
+    {
+      "source": "/((?!portal(?:/|$)|assets/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
   ]

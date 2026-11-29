@@ -1,0 +1,23 @@
+{
+  "installCommand": "npm ci --prefix admin && npm ci --prefix mobile",
+  "buildCommand": "npm run build --prefix admin",
+  "outputDirectory": "admin/dist",
+  "rewrites": [
+    {
+      "source": "/portal",
+      "destination": "/portal/index.html"
+    },
+    {
+      "source": "/portal/",
+      "destination": "/portal/index.html"
+    },
+    {
+      "source": "/portal/((?!_expo/|assets/|.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/portal/index.html"
+    },
+    {
+      "source": "/((?!portal(?:/|$)|assets/|.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

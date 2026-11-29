@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { isMissingColumnOrTableError } from '../lib/rpcHelpers';
 import { useCityScopeData } from '../context/CityScopeDataContext';
 import { formatPointToEwkt, parsePostgisPoint } from '../lib/geo';
 import { getLocalizedName } from '../lib/format';
@@ -99,6 +100,8 @@ export function SettingsPage() {
   const [catSlug, setCatSlug] = useState('');
   const [catNameEn, setCatNameEn] = useState('');
   const [catNameHi, setCatNameHi] = useState('');
+  const [catDescEn, setCatDescEn] = useState('');
+  const [catDescHi, setCatDescHi] = useState('');
   const [catSeverity, setCatSeverity] = useState(3);
   const [catDeptId, setCatDeptId] = useState('');
   const [catIndividual, setCatIndividual] = useState(false);
@@ -109,6 +112,8 @@ export function SettingsPage() {
   const [deptFormOpen, setDeptFormOpen] = useState(false);
   const [deptNameEn, setDeptNameEn] = useState('');
   const [deptNameHi, setDeptNameHi] = useState('');
+  const [deptDesc, setDeptDesc] = useState('');
+  const [deptActive, setDeptActive] = useState(true);
 
   // Tab 5: City editor
   const [editingCity, setEditingCity] = useState<CityRow | null>(null);
@@ -240,6 +245,8 @@ export function SettingsPage() {
     setCatSlug('');
     setCatNameEn('');
     setCatNameHi('');
+    setCatDescEn('');
+    setCatDescHi('');
     setCatSeverity(3);
     setCatDeptId('');
     setCatIndividual(false);
@@ -253,6 +260,8 @@ export function SettingsPage() {
     setCatSlug(cat.slug);
     setCatNameEn(cat.name_en);
     setCatNameHi(cat.name_hi);
+    setCatDescEn(cat.description_en ?? '');
+    setCatDescHi(cat.description_hi ?? '');
     setCatSeverity(cat.default_severity);
     setCatDeptId(cat.default_department_id ?? '');
     setCatIndividual(cat.is_individual);
@@ -270,7 +279,7 @@ export function SettingsPage() {
     }
     setSaving(true);
     try {
-      const payload = {
+      const basePayload = {
         slug: catSlug.trim(),
         name_en: catNameEn.trim(),
         name_hi: catNameHi.trim(),
@@ -279,12 +288,25 @@ export function SettingsPage() {
         is_individual: catIndividual,
         is_active: catActive,
       };
-      const res = editingCat
-        ? await supabase.from('categories').update(payload).eq('id', editingCat.id)
+      const extendedPayload = {
+        ...basePayload,
+        description_en: catDescEn.trim() || null,
+        description_hi: catDescHi.trim() || null,
+      };
+      let res = editingCat
+        ? await supabase.from('categories').update(extendedPayload).eq('id', editingCat.id)
         : await supabase.from('categories').insert({
-            ...payload,
+            ...extendedPayload,
             sort_order: categories.length + 1,
           });
+      if (res.error && isMissingColumnOrTableError(res.error)) {
+        res = editingCat
+          ? await supabase.from('categories').update(basePayload).eq('id', editingCat.id)
+          : await supabase.from('categories').insert({
+              ...basePayload,
+              sort_order: categories.length + 1,
+            });
+      }
       if (res.error) throw new Error(res.error.message);
       setCatFormOpen(false);
       await refreshAll();
@@ -303,6 +325,8 @@ export function SettingsPage() {
     setEditingDept(null);
     setDeptNameEn('');
     setDeptNameHi('');
+    setDeptDesc('');
+    setDeptActive(true);
     setDeptFormOpen(true);
     setFeedback(null);
   }
@@ -311,6 +335,8 @@ export function SettingsPage() {
     setEditingDept(dept);
     setDeptNameEn(dept.name_en);
     setDeptNameHi(dept.name_hi);
+    setDeptDesc(dept.description ?? '');
+    setDeptActive(dept.is_active !== false);
     setDeptFormOpen(true);
     setFeedback(null);
   }
@@ -324,10 +350,20 @@ export function SettingsPage() {
     }
     setSaving(true);
     try {
-      const payload = { name_en: deptNameEn.trim(), name_hi: deptNameHi.trim() };
-      const res = editingDept
-        ? await supabase.from('departments').update(payload).eq('id', editingDept.id)
-        : await supabase.from('departments').insert(payload);
+      const basePayload = { name_en: deptNameEn.trim(), name_hi: deptNameHi.trim() };
+      const extendedPayload = {
+        ...basePayload,
+        description: deptDesc.trim() || null,
+        is_active: deptActive,
+      };
+      let res = editingDept
+        ? await supabase.from('departments').update(extendedPayload).eq('id', editingDept.id)
+        : await supabase.from('departments').insert(extendedPayload);
+      if (res.error && isMissingColumnOrTableError(res.error)) {
+        res = editingDept
+          ? await supabase.from('departments').update(basePayload).eq('id', editingDept.id)
+          : await supabase.from('departments').insert(basePayload);
+      }
       if (res.error) throw new Error(res.error.message);
       setDeptFormOpen(false);
       await refreshAll();
@@ -962,6 +998,28 @@ export function SettingsPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
+                    {t('settings.categoryForm.descriptionEn')}
+                  </label>
+                  <input
+                    type="text"
+                    value={catDescEn}
+                    onChange={(e) => setCatDescEn(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    {t('settings.categoryForm.descriptionHi')}
+                  </label>
+                  <input
+                    type="text"
+                    value={catDescHi}
+                    onChange={(e) => setCatDescHi(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     {t('settings.categoryForm.severity')}
                   </label>
                   <select
@@ -1122,6 +1180,27 @@ export function SettingsPage() {
                     onChange={(e) => setDeptNameHi(e.target.value)}
                     className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    {t('settings.departmentForm.description')}
+                  </label>
+                  <input
+                    type="text"
+                    value={deptDesc}
+                    onChange={(e) => setDeptDesc(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
+                <div className="flex items-center pt-4 text-xs">
+                  <label className="inline-flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={deptActive}
+                      onChange={(e) => setDeptActive(e.target.checked)}
+                    />
+                    <span>{t('settings.departmentForm.active')}</span>
+                  </label>
                 </div>
               </div>
               <div className="flex justify-end gap-2">

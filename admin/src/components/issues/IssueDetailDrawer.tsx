@@ -48,23 +48,30 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
     media,
     statusHistory,
     profilesById,
+    accounts,
+    authorityAssignments,
+    workflowRpcAvailable,
     updateIssueAttributes,
+    transitionIssueStatus,
+    assignIssueOfficer,
     getSignedMediaUrl,
   } = useCityScopeData();
 
   const [selectedDeptId, setSelectedDeptId] = useState<string>('');
+  const [selectedOfficerId, setSelectedOfficerId] = useState<string>('');
   const [selectedSeverity, setSelectedSeverity] = useState<string>('');
   const [savingDept, setSavingDept] = useState(false);
+  const [savingOfficer, setSavingOfficer] = useState(false);
   const [savingSeverity, setSavingSeverity] = useState(false);
+  const [runningWorkflow, setRunningWorkflow] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
 
-  // Guarded workflow modal states (for UI validation & demonstration while Phase 7 RPCs are pending)
   const [rejectionReason, setRejectionReason] = useState('');
   const [resolutionNote, setResolutionNote] = useState('');
-  const [resolutionFileName, setResolutionFileName] = useState<string | null>(null);
+  const [resolutionFile, setResolutionFile] = useState<File | null>(null);
   const [workflowValidationError, setWorkflowValidationError] = useState<string | null>(null);
 
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
@@ -90,16 +97,36 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
     [statusHistory, issue]
   );
 
+  const eligibleOfficers = useMemo(() => {
+    const activeAuths = authorityAssignments.filter((a) => {
+      if (!a.is_active) return false;
+      if (selectedDeptId && a.department_id !== selectedDeptId) return false;
+      if (issue && a.city_id && a.city_id !== issue.city_id) return false;
+      return true;
+    });
+    const allowedUserIds = new Set(activeAuths.map((a) => a.user_id));
+    return accounts.filter(
+      (acc) =>
+        acc.role === 'authority' &&
+        acc.is_active !== false &&
+        (activeAuths.length === 0 || allowedUserIds.has(acc.id))
+    );
+  }, [authorityAssignments, accounts, selectedDeptId, issue]);
+
   useEffect(() => {
     if (!issue) return;
     setSelectedDeptId(issue.department_id ?? '');
+    setSelectedOfficerId(issue.assigned_to ?? '');
     setSelectedSeverity(issue.severity_override !== null ? String(issue.severity_override) : '');
+  }, [issue]);
+
+  useEffect(() => {
     setActionFeedback(null);
     setRejectionReason('');
     setResolutionNote('');
-    setResolutionFileName(null);
+    setResolutionFile(null);
     setWorkflowValidationError(null);
-  }, [issue]);
+  }, [issue?.id]);
 
   useEffect(() => {
     if (!issue || issueMedia.length === 0) {
@@ -178,16 +205,59 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
     );
   }
 
-  function handleValidateGuardedAction(kind: 'reject' | 'resolve') {
-    if (kind === 'reject' && !rejectionReason.trim()) {
+  async function handleSaveOfficer() {
+    if (!issue) return;
+    setSavingOfficer(true);
+    setActionFeedback(null);
+    const res = await assignIssueOfficer({
+      issueId: issue.id,
+      departmentId: selectedDeptId || null,
+      assignedTo: selectedOfficerId || null,
+    });
+    setSavingOfficer(false);
+    setActionFeedback(
+      res.ok
+        ? { type: 'success', message: t('issues.actions.updateSuccess') }
+        : { type: 'error', message: res.error || t('issues.actions.updateError') }
+    );
+  }
+
+  async function handleRunWorkflowAction(
+    action: 'verify' | 'assign' | 'start_progress' | 'resolve' | 'reject' | 'reopen',
+    expectedStatus: IssueStatus
+  ) {
+    if (!issue) return;
+    setWorkflowValidationError(null);
+    setActionFeedback(null);
+
+    if (action === 'reject' && !rejectionReason.trim()) {
       setWorkflowValidationError(t('issues.actions.rejectionReasonRequired'));
       return;
     }
-    if (kind === 'resolve' && (!resolutionNote.trim() || !resolutionFileName)) {
+    if (action === 'resolve' && (!resolutionNote.trim() || !resolutionFile)) {
       setWorkflowValidationError(t('issues.actions.resolutionRequirements'));
       return;
     }
-    setWorkflowValidationError(null);
+
+    setRunningWorkflow(true);
+    const res = await transitionIssueStatus({
+      issueId: issue.id,
+      action,
+      departmentId: selectedDeptId || null,
+      assignedTo: selectedOfficerId || null,
+      note: action === 'reject' ? rejectionReason : action === 'resolve' ? resolutionNote : null,
+      resolutionFile: action === 'resolve' ? resolutionFile : null,
+    });
+    setRunningWorkflow(false);
+
+    if (res.ok) {
+      setActionFeedback({
+        type: 'success',
+        message: t('issues.actions.transitionSuccess', { status: t(`status.${expectedStatus}`) }),
+      });
+    } else {
+      setWorkflowValidationError(res.error || t('issues.actions.updateError'));
+    }
   }
 
   return (
@@ -562,21 +632,61 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
               </div>
             </div>
 
-            {/* Guarded Status Workflow & Resolution Proof Section */}
+            {workflowRpcAvailable && (
+              <div className="space-y-2">
+                <label
+                  htmlFor="detail-officer-select"
+                  className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                >
+                  <Users className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <span>{t('issues.actions.assignOfficer')}</span>
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id="detail-officer-select"
+                    value={selectedOfficerId}
+                    onChange={(e) => setSelectedOfficerId(e.target.value)}
+                    disabled={isClosed}
+                    className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+                  >
+                    <option value="">{t('issues.actions.selectOfficer')}</option>
+                    {eligibleOfficers.map((off) => (
+                      <option key={off.id} value={off.id}>
+                        {off.full_name || off.email || off.id.slice(0, 8)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveOfficer()}
+                    disabled={isClosed || savingOfficer}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition cursor-pointer shrink-0"
+                  >
+                    {savingOfficer ? t('common.saving') : t('issues.actions.saveOfficer')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Status Workflow & Resolution Proof Section */}
             <div className="pt-3 border-t border-slate-200 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-800">
                   {t('issues.actions.workflowSectionTitle')}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  <Lock className="h-3 w-3" aria-hidden="true" />
-                  {t('common.pendingPhase')}
-                </span>
+                {!workflowRpcAvailable && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    {t('common.pendingPhase')}
+                  </span>
+                )}
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
-                {t('issues.actions.workflowGuardNotice')}
-              </div>
+              {!workflowRpcAvailable && (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
+                  {t('issues.actions.workflowGuardNotice')}
+                </div>
+              )}
 
               {workflowValidationError && (
                 <div
@@ -587,13 +697,14 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                 </div>
               )}
 
-              {/* Step & Reject Controls */}
+              {/* Step Controls */}
               <div className="flex flex-wrap items-center gap-2">
                 {issue.status === 'reported' && (
                   <button
                     type="button"
-                    disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7952A6] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] disabled:opacity-45 disabled:cursor-not-allowed"
+                    onClick={() => void handleRunWorkflowAction('verify', 'verified')}
+                    disabled={!workflowRpcAvailable || runningWorkflow}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7952A6] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#59367B] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     {t('issues.actions.verifyIssue')}
@@ -603,20 +714,37 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                 {nextStep && nextStep !== 'resolved' && issue.status !== 'reported' && (
                   <button
                     type="button"
-                    disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] disabled:opacity-45 disabled:cursor-not-allowed"
+                    onClick={() =>
+                      void handleRunWorkflowAction(
+                        issue.status === 'verified' ? 'assign' : 'start_progress',
+                        nextStep
+                      )
+                    }
+                    disabled={!workflowRpcAvailable || runningWorkflow}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
                   >
                     {t('issues.actions.advanceStatus', { status: t(`status.${nextStep}`) })}
                   </button>
                 )}
+
+                {isClosed && workflowRpcAvailable && (
+                  <button
+                    type="button"
+                    onClick={() => void handleRunWorkflowAction('reopen', 'verified')}
+                    disabled={runningWorkflow}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F1D995] bg-[#FAF0CE] px-3 py-1.5 text-xs font-semibold text-[#7A5714] hover:bg-[#F5E4AE] disabled:opacity-45 cursor-pointer transition"
+                  >
+                    {t('issues.actions.reopenIssue')}
+                  </button>
+                )}
               </div>
 
-              {/* Reject Form (only from reported or verified per Blueprint) */}
+              {/* Reject Form */}
               {(issue.status === 'reported' || issue.status === 'verified') && (
-                <div className="rounded-xl border border-slate-200 p-3 space-y-2">
+                <div className="rounded-xl border border-[#E2D9C5] p-3 space-y-2">
                   <label
                     htmlFor="rejection-reason-input"
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-[#303D3A]"
                   >
                     {t('issues.actions.rejectIssue')}
                   </label>
@@ -627,13 +755,13 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                       value={rejectionReason}
                       onChange={(e) => setRejectionReason(e.target.value)}
                       placeholder={t('issues.actions.rejectionReasonPlaceholder')}
-                      className="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-[#E88D75] focus:outline-none"
+                      className="flex-1 rounded-xl border border-[#CFC2A8] px-2.5 py-1.5 text-xs focus:border-[#E88D75] focus:outline-none"
                     />
                     <button
                       type="button"
-                      onClick={() => handleValidateGuardedAction('reject')}
-                      disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                      className="rounded-xl border border-[#E88D75] bg-[#FBE4DF] px-3 py-1.5 text-xs font-semibold text-[#963626] disabled:opacity-45 disabled:cursor-not-allowed"
+                      onClick={() => void handleRunWorkflowAction('reject', 'rejected')}
+                      disabled={!workflowRpcAvailable || runningWorkflow}
+                      className="rounded-xl border border-[#E88D75] bg-[#FBE4DF] px-3 py-1.5 text-xs font-semibold text-[#963626] hover:bg-[#F6D3CB] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
                     >
                       {t('issues.actions.rejectIssue')}
                     </button>
@@ -642,7 +770,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
               )}
 
               {/* Resolve with Mandatory After-Photo + Resolution Note */}
-              {issue.status === 'in_progress' && (
+              {(issue.status === 'in_progress' || issue.status === 'assigned') && (
                 <div className="rounded-xl border border-[#9CD0B4] bg-[#DCEFE4]/45 p-3 space-y-2.5">
                   <div className="text-xs font-bold text-[#1D5C48]">
                     {t('issues.actions.resolveIssue')}
@@ -655,27 +783,25 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                     value={resolutionNote}
                     onChange={(e) => setResolutionNote(e.target.value)}
                     placeholder={t('issues.actions.resolutionNotePlaceholder')}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-[#286D67] focus:outline-none"
+                    className="w-full rounded-xl border border-[#CFC2A8] bg-[#FFFDF8] px-2.5 py-1.5 text-xs focus:border-[#286D67] focus:outline-none"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="text-xs text-slate-700">
+                    <label className="text-xs text-[#303D3A]">
                       <span className="block text-[11px] font-medium mb-1">
                         {t('issues.actions.resolutionPhotoLabel')}
                       </span>
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) =>
-                          setResolutionFileName(e.target.files?.[0]?.name ?? null)
-                        }
-                        className="text-xs text-slate-600 file:mr-2 file:rounded-lg file:border file:border-slate-300 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium"
+                        onChange={(e) => setResolutionFile(e.target.files?.[0] ?? null)}
+                        className="text-xs text-[#52615D] file:mr-2 file:rounded-lg file:border file:border-[#CFC2A8] file:bg-[#FFFDF8] file:px-2.5 file:py-1 file:text-xs file:font-medium"
                       />
                     </label>
                     <button
                       type="button"
-                      onClick={() => handleValidateGuardedAction('resolve')}
-                      disabled={!BACKEND_CAPABILITIES.workflowTransitionRpc}
-                      className="rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] disabled:opacity-45 disabled:cursor-not-allowed"
+                      onClick={() => void handleRunWorkflowAction('resolve', 'resolved')}
+                      disabled={!workflowRpcAvailable || runningWorkflow}
+                      className="rounded-xl bg-[#286D67] px-3 py-1.5 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition"
                     >
                       {t('issues.actions.resolveIssue')}
                     </button>

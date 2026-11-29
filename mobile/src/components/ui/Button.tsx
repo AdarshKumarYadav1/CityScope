@@ -17,17 +17,17 @@ const VARIANT_CLASSES: Record<ButtonVariant, { container: string; text: string; 
   primary: {
     container: 'bg-primary border border-primary',
     text: 'text-primary-foreground',
-    spinner: '#ffffff',
+    spinner: '#FFFDF8',
   },
   secondary: {
     container: 'bg-surface border border-border',
     text: 'text-foreground',
-    spinner: '#0f172a',
+    spinner: '#303D3A',
   },
   danger: {
     container: 'bg-danger-bg border border-danger-border',
     text: 'text-danger',
-    spinner: '#b91c1c',
+    spinner: '#963626',
   },
 };
 

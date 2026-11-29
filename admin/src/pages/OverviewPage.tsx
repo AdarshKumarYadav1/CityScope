@@ -13,6 +13,7 @@ import {
   MapPin,
   Search,
   ShieldCheck,
+  Users,
   Wrench,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -53,6 +54,7 @@ export function OverviewPage() {
     issues,
     statusHistory,
     profilesById,
+    accounts,
     activeCityId,
     setActiveCityId,
     globalSearch,
@@ -106,8 +108,21 @@ export function OverviewPage() {
       ? cityScopedIssues.filter((i) => i.priority_level === 'critical').length
       : null;
 
-    return { total, pending, verified, inProgress, resolved, highSeverityOpen, critical };
-  }, [cityScopedIssues]);
+    const citizenCount = accounts.filter((a) => a.role === 'citizen').length;
+    const authorityCount = accounts.filter((a) => a.role === 'authority').length;
+
+    return {
+      total,
+      pending,
+      verified,
+      inProgress,
+      resolved,
+      highSeverityOpen,
+      critical,
+      citizenCount,
+      authorityCount,
+    };
+  }, [cityScopedIssues, accounts]);
 
   const filteredQueue = useMemo(() => {
     const q = (localSearch || globalSearch).trim().toLowerCase();
@@ -248,7 +263,40 @@ export function OverviewPage() {
       icon: AlertOctagon,
       accent: 'text-[#963626] bg-[#FBE4DF] dark:text-[#E88D75] dark:bg-[#40211D]',
     },
+    {
+      label: t('dashboard.kpi.citizens'),
+      value: String(kpis.citizenCount),
+      sub: t('dashboard.kpi.citizensSub'),
+      icon: Users,
+      accent: 'text-[#1D5C48] bg-[#DCEFE4] dark:text-[#65CFC6] dark:bg-[#19382E]',
+    },
+    {
+      label: t('dashboard.kpi.authorities'),
+      value: String(kpis.authorityCount),
+      sub: t('dashboard.kpi.authoritiesSub'),
+      icon: ShieldCheck,
+      accent: 'text-[#59367B] bg-[#EDE4F6] dark:text-[#C9B3E3] dark:bg-[#312145]',
+    },
   ];
+
+  const departmentStats = useMemo(() => {
+    return departments.map((dept) => {
+      const deptIssues = cityScopedIssues.filter((i) => i.department_id === dept.id);
+      const open = deptIssues.filter((i) => i.status !== 'resolved' && i.status !== 'rejected').length;
+      const resolved = deptIssues.filter((i) => i.status === 'resolved').length;
+      return { dept, total: deptIssues.length, open, resolved };
+    });
+  }, [departments, cityScopedIssues]);
+
+  const cityStats = useMemo(() => {
+    return cities
+      .filter((c) => c.is_active)
+      .map((city) => {
+        const cIssues = issues.filter((i) => i.city_id === city.id);
+        const open = cIssues.filter((i) => i.status !== 'resolved' && i.status !== 'rejected').length;
+        return { city, total: cIssues.length, open };
+      });
+  }, [cities, issues]);
 
   // Keep selected issue synced when data refreshes
   const activeDrawerIssue = useMemo(
@@ -283,9 +331,9 @@ export function OverviewPage() {
 
       {/* A. KPI Section */}
       {loading ? (
-        <CardGridSkeleton count={6} />
+        <CardGridSkeleton count={8} />
       ) : (
-        <section aria-label="Key Metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
+        <section aria-label="Key Metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {kpiCards.map((card) => {
             const Icon = card.icon;
             return (
@@ -651,6 +699,73 @@ export function OverviewPage() {
       <section aria-label={t('nav.analytics')}>
         <AnalyticsCharts issues={cityScopedIssues} categories={categories} compact />
       </section>
+
+      {/* D2. Department & City Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-display text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3]">
+              {t('dashboard.departmentBreakdown')}
+            </h3>
+            <Link
+              to="/admin/accounts"
+              className="text-xs font-semibold text-[#286D67] dark:text-[#65CFC6] hover:underline"
+            >
+              {t('nav.accounts')}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {departmentStats.map(({ dept, total, open, resolved }) => (
+              <div
+                key={dept.id}
+                className="rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#F7F2E6]/70 dark:bg-[#242E2B] px-3 py-2.5 flex items-center justify-between gap-2"
+              >
+                <span className="text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] truncate">
+                  {getLocalizedName(dept, lang)}
+                </span>
+                <span className="font-mono-num text-[11px] font-semibold text-[#52615D] dark:text-[#CBD4CE] shrink-0">
+                  {open}/{total} ({resolved}✓)
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-display text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3]">
+              {t('dashboard.cityBreakdown')}
+            </h3>
+            <Link
+              to="/admin/settings"
+              className="text-xs font-semibold text-[#286D67] dark:text-[#65CFC6] hover:underline"
+            >
+              {t('nav.settings')}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {cityStats.map(({ city, total, open }) => (
+              <button
+                key={city.id}
+                type="button"
+                onClick={() => setActiveCityId(city.id)}
+                className={`text-left rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer ${
+                  activeCityId === city.id
+                    ? 'border-[#286D67] bg-[#DCEFE4]/60 dark:border-[#65CFC6] dark:bg-[#19382E]'
+                    : 'border-[#E2D9C5] dark:border-[#2C3834] bg-[#F7F2E6]/70 dark:bg-[#242E2B] hover:border-[#CFC2A8]'
+                }`}
+              >
+                <span className="text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] truncate">
+                  {getLocalizedName(city, lang)}
+                </span>
+                <span className="font-mono-num text-[11px] font-semibold text-[#52615D] dark:text-[#CBD4CE] shrink-0">
+                  {open} open / {total}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
 
       <IssueDetailDrawer issue={activeDrawerIssue} onClose={() => setSelectedIssue(null)} />
     </div>

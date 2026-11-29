@@ -7,34 +7,34 @@ const STATUS_BADGE_STYLES: Record<
   { container: string; dot: string; text: string }
 > = {
   reported: {
-    container: 'bg-slate-100 border-slate-200',
-    dot: 'bg-slate-500',
-    text: 'text-slate-700',
+    container: 'bg-[#EFE7D6] border-[#D9CEB7]',
+    dot: 'bg-[#6E7D78]',
+    text: 'text-[#303D3A]',
   },
   verified: {
-    container: 'bg-sky-50 border-sky-200',
-    dot: 'bg-sky-600',
-    text: 'text-sky-700',
+    container: 'bg-[#E6ECFA] border-[#A9B6E8]',
+    dot: 'bg-[#6478BD]',
+    text: 'text-[#3B4B85]',
   },
   assigned: {
-    container: 'bg-indigo-50 border-indigo-200',
-    dot: 'bg-indigo-600',
-    text: 'text-indigo-700',
+    container: 'bg-[#EDE4F6] border-[#C9B3E3]',
+    dot: 'bg-[#7952A6]',
+    text: 'text-[#59367B]',
   },
   in_progress: {
-    container: 'bg-amber-50 border-amber-200',
-    dot: 'bg-amber-500',
-    text: 'text-amber-800',
+    container: 'bg-[#FAF0CE] border-[#F1D995]',
+    dot: 'bg-[#C9962B]',
+    text: 'text-[#7A5714]',
   },
   resolved: {
-    container: 'bg-emerald-50 border-emerald-200',
-    dot: 'bg-emerald-600',
-    text: 'text-emerald-700',
+    container: 'bg-[#DCEFE4] border-[#9CD0B4]',
+    dot: 'bg-[#286D67]',
+    text: 'text-[#1D5C48]',
   },
   rejected: {
-    container: 'bg-rose-50 border-rose-200',
-    dot: 'bg-rose-600',
-    text: 'text-rose-700',
+    container: 'bg-[#FBE4DF] border-[#E88D75]',
+    dot: 'bg-[#E88D75]',
+    text: 'text-[#963626]',
   },
 };
 

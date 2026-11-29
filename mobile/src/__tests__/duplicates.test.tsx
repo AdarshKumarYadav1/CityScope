@@ -270,19 +270,31 @@ describe('Phase 4 Duplicate Detection & Community Support', () => {
     };
 
     mockRpc.mockResolvedValueOnce({ data: [match], error: null });
-    const matches = await findSimilarIssues({
+    const searchRes = await findSimilarIssues({
       categoryId: CAT_ROADS,
       latitude: 23.2332,
       longitude: 77.4343,
       title: '  Pothole near gate  ',
     });
-    expect(matches).toEqual([match]);
+    expect(searchRes).toEqual({ matches: [match], rpcMissing: false });
     expect(mockRpc).toHaveBeenCalledWith('find_similar_issues', {
       p_category_id: CAT_ROADS,
       p_latitude: 23.2332,
       p_longitude: 77.4343,
       p_title: 'Pothole near gate',
     });
+
+    mockRpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: 'PGRST202', message: 'Could not find the function public.find_similar_issues' },
+    });
+    const fallbackSearchRes = await findSimilarIssues({
+      categoryId: CAT_ROADS,
+      latitude: 23.2332,
+      longitude: 77.4343,
+      title: 'Pothole near gate',
+    });
+    expect(fallbackSearchRes).toEqual({ matches: [], rpcMissing: true });
 
     mockRpc.mockResolvedValueOnce({
       data: [

@@ -3,20 +3,29 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import i18n, { setStoredLanguage } from '../i18n';
 import { mapAuthError } from '../lib/authErrors';
+import { isMissingColumnOrTableError } from '../lib/rpcHelpers';
+import type { AuthorityAssignmentRow, UserRole } from '../types/database';
 
 export interface Profile {
   id: string;
   full_name: string | null;
-  role: 'citizen' | 'admin';
+  role: UserRole;
   language: 'en' | 'hi';
+  phone?: string | null;
+  is_active?: boolean;
 }
 
 interface AuthContextValue {
   session: Session | null;
   profile: Profile | null;
+  authorityAssignments: AuthorityAssignmentRow[];
   loading: boolean;
   authErrorKey: string | null;
-  signIn: (email: string, password: string) => Promise<boolean>;
+  signIn: (
+    email: string,
+    password: string,
+    expectedRole?: 'admin' | 'authority'
+  ) => Promise<boolean>;
   signOut: () => Promise<void>;
   changeLanguage: (lang: 'en' | 'hi') => Promise<void>;
   clearAuthError: () => void;
@@ -27,16 +36,30 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [authorityAssignments, setAuthorityAssignments] = useState<AuthorityAssignmentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [authErrorKey, setAuthErrorKey] = useState<string | null>(null);
   const isSigningInRef = useRef(false);
 
-  async function loadAndVerifyAdminProfile(userId: string): Promise<Profile | null> {
-    const { data, error } = await supabase
+  async function loadAndVerifyPortalProfile(
+    userId: string,
+    expectedRole?: 'admin' | 'authority'
+  ): Promise<{ profile: Profile; assignments: AuthorityAssignmentRow[] } | null> {
+    let { data, error } = await supabase
       .from('profiles')
-      .select('id, full_name, role, language')
+      .select('id, full_name, role, language, phone, is_active')
       .eq('id', userId)
       .single();
+
+    if (error && isMissingColumnOrTableError(error)) {
+      const fallback = await supabase
+        .from('profiles')
+        .select('id, full_name, role, language')
+        .eq('id', userId)
+        .single();
+      data = fallback.data as typeof data;
+      error = fallback.error;
+    }
 
     if (error || !data) {
       await supabase.auth.signOut();
@@ -44,17 +67,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
 
-    // UI guard only: real authorization is enforced by PostgreSQL RLS policies.
-    if (data.role !== 'admin') {
+    const row = data as Profile;
+
+    if (row.is_active === false) {
+      await supabase.auth.signOut();
+      setAuthErrorKey('auth.accountDisabled');
+      return null;
+    }
+
+    // Strict portal role checks; database RLS enforces true server-side authorization.
+    if (expectedRole === 'admin' && row.role !== 'admin') {
       await supabase.auth.signOut();
       setAuthErrorKey('auth.notAuthorized');
       return null;
     }
 
-    const lang = data.language === 'hi' ? 'hi' : 'en';
+    if (expectedRole === 'authority' && row.role !== 'authority') {
+      await supabase.auth.signOut();
+      setAuthErrorKey('auth.notAuthorizedAuthority');
+      return null;
+    }
+
+    if (!expectedRole && row.role !== 'admin' && row.role !== 'authority') {
+      await supabase.auth.signOut();
+      setAuthErrorKey('auth.notAuthorized');
+      return null;
+    }
+
+    let loadedAssignments: AuthorityAssignmentRow[] = [];
+    if (row.role === 'authority') {
+      const { data: assignData, error: assignErr } = await supabase
+        .from('authority_assignments')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('is_active', true);
+
+      if (!assignErr) {
+        loadedAssignments = (assignData ?? []) as AuthorityAssignmentRow[];
+        if (loadedAssignments.length === 0) {
+          await supabase.auth.signOut();
+          setAuthErrorKey('auth.authorityNoAssignments');
+          return null;
+        }
+      } else if (!isMissingColumnOrTableError(assignErr)) {
+        await supabase.auth.signOut();
+        setAuthErrorKey('auth.authorityNoAssignments');
+        return null;
+      }
+    }
+
+    const lang = row.language === 'hi' ? 'hi' : 'en';
     await i18n.changeLanguage(lang);
     setStoredLanguage(lang);
-    return data as Profile;
+    return { profile: row, assignments: loadedAssignments };
   }
 
   useEffect(() => {
@@ -63,18 +128,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(async ({ data: { session: currentSession } }) => {
       if (!mounted) return;
       if (currentSession?.user) {
-        const verified = await loadAndVerifyAdminProfile(currentSession.user.id);
+        const verified = await loadAndVerifyPortalProfile(currentSession.user.id);
         if (!mounted) return;
         if (verified) {
           setSession(currentSession);
-          setProfile(verified);
+          setProfile(verified.profile);
+          setAuthorityAssignments(verified.assignments);
         } else {
           setSession(null);
           setProfile(null);
+          setAuthorityAssignments([]);
         }
       } else {
         setSession(null);
         setProfile(null);
+        setAuthorityAssignments([]);
       }
       setLoading(false);
     });
@@ -84,22 +152,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT' || !nextSession?.user) {
         setSession(null);
         setProfile(null);
+        setAuthorityAssignments([]);
         setLoading(false);
         return;
       }
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-        // Defer Supabase API calls until after the onAuthStateChange callback returns
-        // to avoid GoTrue internal lock deadlocks documented by supabase-js.
         setTimeout(() => {
           if (!mounted) return;
-          void loadAndVerifyAdminProfile(nextSession.user.id).then((verified) => {
+          void loadAndVerifyPortalProfile(nextSession.user.id).then((verified) => {
             if (!mounted) return;
             if (verified) {
               setSession(nextSession);
-              setProfile(verified);
+              setProfile(verified.profile);
+              setAuthorityAssignments(verified.assignments);
             } else {
               setSession(null);
               setProfile(null);
+              setAuthorityAssignments([]);
             }
             setLoading(false);
           });
@@ -115,7 +184,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  async function signIn(email: string, password: string): Promise<boolean> {
+  async function signIn(
+    email: string,
+    password: string,
+    expectedRole: 'admin' | 'authority' = 'admin'
+  ): Promise<boolean> {
     setAuthErrorKey(null);
     isSigningInRef.current = true;
     try {
@@ -129,15 +202,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return false;
       }
 
-      const verified = await loadAndVerifyAdminProfile(data.user.id);
+      const verified = await loadAndVerifyPortalProfile(data.user.id, expectedRole);
       if (!verified) {
         setSession(null);
         setProfile(null);
+        setAuthorityAssignments([]);
         return false;
       }
 
       setSession(data.session);
-      setProfile(verified);
+      setProfile(verified.profile);
+      setAuthorityAssignments(verified.assignments);
       return true;
     } finally {
       isSigningInRef.current = false;
@@ -149,6 +224,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setSession(null);
     setProfile(null);
+    setAuthorityAssignments([]);
   }
 
   async function changeLanguage(lang: 'en' | 'hi'): Promise<void> {
@@ -170,6 +246,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         session,
         profile,
+        authorityAssignments,
         loading,
         authErrorKey,
         signIn,
@@ -185,6 +262,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
   return ctx;
 }

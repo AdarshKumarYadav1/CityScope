@@ -18,8 +18,8 @@ const BANNER_STYLES: Record<BannerVariant, { box: string; text: string }> = {
     text: 'text-warning',
   },
   info: {
-    box: 'bg-surface border-border-subtle',
-    text: 'text-muted',
+    box: 'bg-info-bg border-info-border',
+    text: 'text-info',
   },
   success: {
     box: 'bg-success-bg border-success-border',
@@ -37,7 +37,7 @@ export function Banner({ message, variant = 'info', className = '' }: BannerProp
       accessibilityLiveRegion="polite"
       className={`border rounded-md px-3.5 py-2.5 ${styles.box} ${className}`}
     >
-      <Text className={`text-sm ${styles.text}`}>{message}</Text>
+      <Text className={`text-sm font-medium ${styles.text}`}>{message}</Text>
     </View>
   );
 }

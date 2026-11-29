@@ -21,6 +21,9 @@ export function LoginPage() {
   if (!authLoading && session && profile?.role === 'admin') {
     return <Navigate to="/admin" replace />;
   }
+  if (!authLoading && session && profile?.role === 'authority') {
+    return <Navigate to="/authority" replace />;
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -39,7 +42,7 @@ export function LoginPage() {
 
     setSubmitting(true);
     try {
-      await signIn(email, password);
+      await signIn(email, password, 'admin');
     } finally {
       setSubmitting(false);
     }
@@ -187,6 +190,15 @@ export function LoginPage() {
               {submitting ? t('auth.signingIn') : t('auth.signIn')}
             </button>
           </form>
+
+          <div className="mt-6 pt-4 border-t border-[#EFE7D6] dark:border-[#2C3834] flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE]">
+            <a href="/portal" className="hover:text-[#286D67] dark:hover:text-[#65CFC6] underline">
+              {t('common.citizenPortal')}
+            </a>
+            <Link to="/authority/login" className="hover:text-[#286D67] dark:hover:text-[#65CFC6] underline">
+              {t('common.authorityPortal')}
+            </Link>
+          </div>
         </div>
       </div>
     </main>

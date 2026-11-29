@@ -20,6 +20,9 @@ export function mapAuthError(error: { message?: string; status?: number } | null
   if (msg.includes('password') && (msg.includes('at least') || msg.includes('weak') || msg.includes('short'))) {
     return 'auth.passwordWeak';
   }
+  if (msg.includes('disabled') || msg.includes('banned')) {
+    return 'auth.accountDisabled';
+  }
   if (msg.includes('fetch') || msg.includes('network') || msg.includes('failed to fetch')) {
     return 'auth.networkError';
   }

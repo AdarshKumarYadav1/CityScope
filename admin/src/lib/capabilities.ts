@@ -1,20 +1,19 @@
 /**
- * Explicit capability flags reflecting the current Supabase migrations (00001 - 00009).
- * Prevents the frontend from simulating or bypassing database-enforced rules that
- * belong to later backend phases (Phases 5-8 of the CityScope blueprint).
+ * Explicit capability flags reflecting the current Supabase migrations (00001 - 00013).
+ * Components still gracefully handle PGRST202/42883 if remote migrations 00012-00013
+ * have not yet been applied.
  */
 export const BACKEND_CAPABILITIES = {
   /** Phase 5: SQL priority scoring view/RPC is not yet present in supabase/migrations/ */
   priorityScoringRpc: false,
   /** Phase 6: get_heatmap(city, category, statuses) & ST_ClusterDBSCAN RPC not yet deployed */
   heatmapRpc: false,
-  /**
-   * Phase 7: status_history & media (purpose='resolution') INSERTs are revoked from authenticated.
-   * Safe direct admin updates on `issues` (department_id, severity_override) are enabled;
-   * status transitions & resolution proof require Phase 7 database RPCs.
-   */
+  /** Attribute updates & DB-enforced status workflow transitions (migration 00013) */
   issueAttributeUpdate: true,
-  workflowTransitionRpc: false,
+  workflowTransitionRpc: true,
+  /** Municipal Authority portal & account management (migrations 00012-00013) */
+  authorityPortal: true,
+  adminAccountManagement: true,
   /** Phase 8: notifications table + Realtime + read_at update exist; auto triggers pending Phase 8 */
   notificationsTable: true,
   notificationTriggers: false,

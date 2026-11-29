@@ -35,12 +35,22 @@ export interface SubmitReportResult {
   total_people_affected: number;
 }
 
+export function isRpcMissingError(error: { code?: string; message?: string } | null | undefined): boolean {
+  const msg = (error?.message ?? '').toLowerCase();
+  return (
+    error?.code === 'PGRST202' ||
+    error?.code === '42883' ||
+    msg.includes('could not find the function') ||
+    msg.includes('does not exist')
+  );
+}
+
 export async function findSimilarIssues(params: {
   categoryId: string;
   latitude: number;
   longitude: number;
   title: string;
-}): Promise<SimilarIssueMatch[]> {
+}): Promise<{ matches: SimilarIssueMatch[]; rpcMissing: boolean }> {
   const { data, error } = await supabase.rpc('find_similar_issues', {
     p_category_id: params.categoryId,
     p_latitude: params.latitude,
@@ -49,10 +59,17 @@ export async function findSimilarIssues(params: {
   });
 
   if (error) {
+    if (isRpcMissingError(error)) {
+      // Phase 4 migration not yet applied on remote DB: skip duplicate check safely
+      return { matches: [], rpcMissing: true };
+    }
     throw error;
   }
 
-  return Array.isArray(data) ? (data as SimilarIssueMatch[]) : [];
+  return {
+    matches: Array.isArray(data) ? (data as SimilarIssueMatch[]) : [],
+    rpcMissing: false,
+  };
 }
 
 export async function submitNewIssueReport(params: {
@@ -78,6 +95,28 @@ export async function submitNewIssueReport(params: {
   });
 
   if (error) {
+    if (isRpcMissingError(error)) {
+      // Fallback to Phase 3 submit_new_issue if Phase 4 migration is not yet deployed
+      const legacy = await supabase.rpc('submit_new_issue', {
+        p_category_id: params.categoryId,
+        p_title: params.title.trim(),
+        p_description: params.description,
+        p_latitude: params.latitude,
+        p_longitude: params.longitude,
+        p_urgency: params.urgency,
+        p_people_affected: params.peopleAffected,
+        p_media: params.media,
+      });
+      if (legacy.error) throw legacy.error;
+      return {
+        issue_id: String(legacy.data),
+        report_id: '',
+        kind: 'original',
+        report_count: 1,
+        supporter_count: 0,
+        total_people_affected: params.peopleAffected,
+      };
+    }
     throw error;
   }
 

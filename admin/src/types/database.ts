@@ -1,4 +1,4 @@
-export type UserRole = 'citizen' | 'admin';
+export type UserRole = 'citizen' | 'admin' | 'authority';
 export type LanguageCode = 'en' | 'hi';
 
 export type IssueStatus =
@@ -31,6 +31,8 @@ export interface DepartmentRow {
   id: string;
   name_en: string;
   name_hi: string;
+  description?: string | null;
+  is_active?: boolean;
   created_at: string;
 }
 
@@ -39,6 +41,8 @@ export interface CategoryRow {
   slug: string;
   name_en: string;
   name_hi: string;
+  description_en?: string | null;
+  description_hi?: string | null;
   default_severity: number;
   is_individual: boolean;
   default_department_id: string | null;
@@ -51,7 +55,46 @@ export interface ProfileRow {
   full_name: string | null;
   role: UserRole;
   language: LanguageCode;
+  phone?: string | null;
+  is_active?: boolean;
   created_at?: string;
+}
+
+export interface AuthorityAssignmentRow {
+  id: string;
+  user_id: string;
+  department_id: string;
+  city_id: string | null;
+  can_verify: boolean;
+  can_assign: boolean;
+  can_resolve: boolean;
+  can_reject: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface AdminAccountRow {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  role: UserRole;
+  phone: string | null;
+  language: LanguageCode;
+  is_active: boolean;
+  created_at: string;
+  report_count: number;
+}
+
+export interface AuditLogRow {
+  id: string;
+  actor_id: string | null;
+  actor_role: UserRole;
+  action: string;
+  target_type: string;
+  target_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
 }
 
 export interface IssueRow {
@@ -65,6 +108,10 @@ export interface IssueRow {
   status: IssueStatus;
   severity_override: number | null;
   department_id: string | null;
+  assigned_to?: string | null;
+  assigned_at?: string | null;
+  in_progress_at?: string | null;
+  due_at?: string | null;
   rejection_reason: string | null;
   resolution_note: string | null;
   created_by: string;
@@ -78,6 +125,16 @@ export interface ReportRow {
   id: string;
   issue_id: string;
   user_id: string;
+  kind: ReportKind;
+  description: string | null;
+  urgency: number;
+  people_affected: number;
+  created_at: string;
+}
+
+export interface AuthorityIssueReportSummary {
+  report_id: string;
+  issue_id: string;
   kind: ReportKind;
   description: string | null;
   urgency: number;
@@ -102,6 +159,7 @@ export interface StatusHistoryRow {
   from_status: IssueStatus | null;
   to_status: IssueStatus;
   changed_by: string;
+  actor_role?: UserRole;
   note: string | null;
   created_at: string;
 }
@@ -135,6 +193,10 @@ export interface EnrichedIssue {
   severity_override: number | null;
   effective_severity: number;
   department_id: string | null;
+  assigned_to: string | null;
+  assigned_at: string | null;
+  in_progress_at: string | null;
+  due_at: string | null;
   rejection_reason: string | null;
   resolution_note: string | null;
   created_by: string;
@@ -147,7 +209,6 @@ export interface EnrichedIssue {
   total_people_affected: number;
   avg_urgency: number | null;
   original_description: string | null;
-  // Optional backend-provided priority fields (populated once Phase 5 SQL RPC/view is deployed)
   priority_score: number | null;
   priority_level: PriorityLevel | null;
 }

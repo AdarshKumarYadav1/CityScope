@@ -18,6 +18,7 @@ import {
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
+  Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -84,7 +85,10 @@ export function AppShell() {
     },
     {
       titleKey: 'nav.systemGroup',
-      items: [{ to: '/admin/settings', labelKey: 'nav.settings', icon: SettingsIcon }],
+      items: [
+        { to: '/admin/accounts', labelKey: 'nav.accounts', icon: Users },
+        { to: '/admin/settings', labelKey: 'nav.settings', icon: SettingsIcon },
+      ],
     },
   ];
 

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "CityScope",
+    "slug": "cityscope",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -19,22 +19,27 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "bundler": "metro",
+      "output": "single",
       "favicon": "./assets/favicon.png"
+    },
+    "experiments": {
+      "baseUrl": "/portal"
     },
     "plugins": [
       "expo-secure-store",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow Civic Issue Platform to access your location to pin civic issues on the map."
+          "locationWhenInUsePermission": "Allow CityScope to access your location to pin civic issues on the map."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Civic Issue Platform to access your photos and videos to attach evidence to reports.",
-          "cameraPermission": "Allow Civic Issue Platform to use your camera to take photos and record videos of civic issues.",
-          "microphonePermission": "Allow Civic Issue Platform to access your microphone when recording issue videos."
+          "photosPermission": "Allow CityScope to access your photos and videos to attach evidence to reports.",
+          "cameraPermission": "Allow CityScope to use your camera to take photos and record videos of civic issues.",
+          "microphonePermission": "Allow CityScope to access your microphone when recording issue videos."
         }
       ]
     ]

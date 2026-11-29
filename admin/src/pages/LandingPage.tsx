@@ -9,6 +9,7 @@ import {
   Layers,
   Lock,
   Menu,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   X,
@@ -239,7 +240,8 @@ export function LandingPage() {
             <ChaukasBrandLockup className="h-9 sm:h-10 w-auto" />
           </a>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
+          {/* Centre: Section Links */}
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -249,11 +251,24 @@ export function LandingPage() {
                 {link.label}
               </a>
             ))}
+            <a
+              href="/portal"
+              className="text-sm font-bold text-[#286D67] dark:text-[#65CFC6] hover:text-[#1F5752] dark:hover:text-[#A5ECE6] transition-colors"
+            >
+              {t('landing.nav.citizenPortal')}
+            </a>
           </nav>
 
+          {/* Right: Theme + Language + Authority + Admin Login + Citizen Portal */}
           <div className="hidden md:flex items-center gap-2">
             <ThemeSwitcher />
             <LanguageSwitcher />
+            <Link
+              to="/authority/login"
+              className="inline-flex h-8 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
+            >
+              {t('landing.nav.authorityLogin')}
+            </Link>
             <Link
               to="/login"
               className="inline-flex h-8 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
@@ -261,7 +276,7 @@ export function LandingPage() {
               {t('landing.nav.login')}
             </Link>
             <a
-              href="#join-cityscope"
+              href="/portal"
               className="inline-flex h-8 items-center justify-center rounded-xl bg-[#286D67] px-4 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] shadow-xs transition"
             >
               {t('landing.nav.signUp')}
@@ -301,21 +316,28 @@ export function LandingPage() {
                 </a>
               ))}
             </nav>
-            <div className="pt-2 border-t border-[#EFE7D6] dark:border-[#2C3834] flex items-center gap-2">
+            <div className="pt-2 border-t border-[#EFE7D6] dark:border-[#2C3834] grid grid-cols-2 gap-2">
+              <a
+                href="/portal"
+                onClick={() => setMobileMenuOpen(false)}
+                className="col-span-2 inline-flex h-9 items-center justify-center rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
+              >
+                {t('landing.portals.citizenAction')}
+              </a>
+              <Link
+                to="/authority/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3]"
+              >
+                {t('landing.nav.authorityLogin')}
+              </Link>
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 inline-flex h-9 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3]"
+                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3]"
               >
                 {t('landing.nav.login')}
               </Link>
-              <a
-                href="#join-cityscope"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 inline-flex h-9 items-center justify-center rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8]"
-              >
-                {t('landing.nav.signUp')}
-              </a>
             </div>
           </div>
         )}
@@ -347,15 +369,21 @@ export function LandingPage() {
 
                 <div className="cs-hero-in flex flex-wrap items-center gap-3 pt-1">
                   <a
-                    href="#join-cityscope"
+                    href="/portal/report"
                     className="inline-flex items-center gap-2 rounded-xl bg-[#286D67] px-5 py-3 text-sm font-bold text-[#FFFDF8] hover:bg-[#1F5752] shadow-sm transition"
                   >
-                    <span>{t('landing.hero.primaryCta')}</span>
+                    <span>{t('landing.portals.citizenReportAction')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                   <a
-                    href="#flow-story"
+                    href="/portal/nearby"
                     className="inline-flex items-center gap-2 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8]/95 dark:bg-[#1B2321]/95 px-5 py-3 text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B] transition"
+                  >
+                    <span>{t('landing.portals.citizenNearbyAction')}</span>
+                  </a>
+                  <a
+                    href="#flow-story"
+                    className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:text-[#286D67] dark:hover:text-[#65CFC6] transition"
                   >
                     <span>{t('landing.hero.secondaryCta')}</span>
                   </a>
@@ -642,13 +670,16 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* 7. CityScope CTA Section */}
+        {/* 7. Three-Portal Gateway & ChaukasCitizen CTA Section */}
         <section
           id="join-cityscope"
           className="relative overflow-hidden py-16 sm:py-20 bg-[#286D67] dark:bg-[#163B38] text-[#FFFDF8]"
         >
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <div className="cs-reveal-head space-y-4">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 text-center space-y-8">
+            <div className="cs-reveal-head space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#F1D995]">
+                {t('landing.portals.eyebrow')}
+              </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#FFFDF8]">
                 {t('landing.join.headline')}
               </h2>
@@ -657,52 +688,98 @@ export function LandingPage() {
               </p>
             </div>
 
-            <div className="cs-reveal-card mx-auto max-w-2xl rounded-3xl border border-[#65CFC6]/35 bg-[#1F5752]/80 dark:bg-[#102B29]/90 p-6 text-left space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F1D995] text-[#303D3A]">
-                  <Smartphone className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-sm font-bold text-[#FFFDF8]">
-                    {t('landing.join.citizenAppTitle')}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left">
+              {/* Citizen Web & Mobile Portal Card */}
+              <div className="cs-reveal-card rounded-3xl border border-[#65CFC6]/40 bg-[#1F5752]/85 dark:bg-[#102B29]/90 p-6 flex flex-col justify-between space-y-5 shadow-sm">
+                <div className="space-y-2.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1D995] text-[#303D3A]">
+                    <Smartphone className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-[#FFFDF8]">
+                    {t('landing.portals.citizenTitle')}
                   </h3>
                   <p className="text-xs leading-relaxed text-[#E2EFE7]">
-                    {t('landing.join.citizenAppBody')}
+                    {t('landing.portals.citizenDesc')}
                   </p>
                 </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#65CFC6]/25">
-                <div className="flex items-center gap-1.5 text-[11px] text-[#C9DECE]">
-                  <Lock className="h-3.5 w-3.5 text-[#F1D995] shrink-0" aria-hidden="true" />
-                  <span>{t('landing.join.adminProvisionNote')}</span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href="/portal"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#F1D995] px-4 py-2 text-xs font-bold text-[#303D3A] hover:bg-[#e8cb78] transition"
+                  >
+                    <span>{t('landing.portals.citizenAction')}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                   {mobileAppUrl ? (
                     <a
                       href={mobileAppUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#F1D995] px-4 py-2 text-xs font-bold text-[#303D3A] hover:bg-[#e8cb78] transition"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
                     >
                       <span>{t('landing.join.cta')}</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#F1D995] px-4 py-2 text-xs font-bold text-[#303D3A]">
+                    <span className="inline-flex items-center gap-1 rounded-xl border border-[#65CFC6]/35 bg-[#286D67]/60 px-3 py-2 text-[11px] font-semibold text-[#E2EFE7]">
                       {t('landing.join.cta')} — {t('landing.join.mobileBadge')}
                     </span>
                   )}
+                </div>
+              </div>
 
+              {/* Municipal Authority Portal Card */}
+              <div className="cs-reveal-card rounded-3xl border border-[#65CFC6]/30 bg-[#1F5752]/70 dark:bg-[#102B29]/80 p-6 flex flex-col justify-between space-y-5">
+                <div className="space-y-2.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#65CFC6]/20 text-[#65CFC6] border border-[#65CFC6]/40">
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-[#FFFDF8]">
+                    {t('landing.portals.authorityTitle')}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[#DCEFE4]">
+                    {t('landing.portals.authorityDesc')}
+                  </p>
+                </div>
+                <div>
                   <Link
-                    to="/login"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 bg-transparent px-3.5 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
+                    to="/authority/login"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 bg-transparent px-4 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
                   >
-                    <span>{t('landing.nav.adminLogin')}</span>
+                    <span>{t('landing.portals.authorityAction')}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
+
+              {/* Platform Admin Portal Card */}
+              <div className="cs-reveal-card rounded-3xl border border-[#65CFC6]/30 bg-[#1F5752]/70 dark:bg-[#102B29]/80 p-6 flex flex-col justify-between space-y-5">
+                <div className="space-y-2.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7952A6]/40 text-[#EDE4F6] border border-[#A9B6E8]/40">
+                    <Lock className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-[#FFFDF8]">
+                    {t('landing.portals.adminTitle')}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[#DCEFE4]">
+                    {t('landing.portals.adminDesc')}
+                  </p>
+                </div>
+                <div>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 bg-transparent px-4 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
+                  >
+                    <span>{t('landing.portals.adminAction')}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div className="mx-auto max-w-2xl flex items-center justify-center gap-1.5 text-[11px] text-[#C9DECE]">
+              <Lock className="h-3.5 w-3.5 text-[#F1D995] shrink-0" aria-hidden="true" />
+              <span>{t('landing.join.adminProvisionNote')}</span>
             </div>
           </div>
         </section>
@@ -720,7 +797,7 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE]">
+          <div className="flex flex-wrap items-center gap-5 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE]">
             <a href="#features" className="hover:text-[#286D67] dark:hover:text-[#65CFC6] transition">
               {t('landing.nav.features')}
             </a>
@@ -730,17 +807,27 @@ export function LandingPage() {
             <a href="#about" className="hover:text-[#286D67] dark:hover:text-[#65CFC6] transition">
               {t('landing.nav.about')}
             </a>
+            <a
+              href="/portal"
+              className="text-[#286D67] dark:text-[#65CFC6] font-bold hover:underline"
+            >
+              {t('landing.nav.citizenPortal')}
+            </a>
+            <Link
+              to="/authority/login"
+              className="hover:text-[#286D67] dark:hover:text-[#65CFC6] transition"
+            >
+              {t('landing.nav.authorityLogin')}
+            </Link>
             <Link to="/login" className="text-[#286D67] dark:text-[#65CFC6] hover:underline">
               {t('landing.nav.adminLogin')}
             </Link>
-            {contactEmail && (
-              <a
-                href={`mailto:${contactEmail}`}
-                className="hover:text-[#286D67] dark:hover:text-[#65CFC6] transition"
-              >
-                {contactEmail}
-              </a>
-            )}
+            <a
+              href={`mailto:${contactEmail || 'support@cityscope.civic'}`}
+              className="hover:text-[#286D67] dark:hover:text-[#65CFC6] transition"
+            >
+              {contactEmail || 'support@cityscope.civic'}
+            </a>
           </div>
         </div>
 

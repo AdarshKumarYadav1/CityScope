@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import { CitizenShell } from '../components/CitizenShell';
 import { LocationPickerMap } from '../components/LocationPickerMap';
 import { SimilarIssuesModal, type SimilarCategoryInfo } from '../components/SimilarIssuesModal';
+import { pickFileFromBrowser } from '../lib/webFilePicker';
 import {
   Banner,
   Button,
@@ -16,7 +18,6 @@ import {
   FormSection,
   LoadingState,
   OptionPicker,
-  Screen,
   TextField,
 } from '../components/ui';
 import {
@@ -136,6 +137,7 @@ export function ReportScreen({ navigation }: Props) {
   >('idle');
   const [similarIssues, setSimilarIssues] = useState<SimilarIssueMatch[]>([]);
   const [similarModalOpen, setSimilarModalOpen] = useState(false);
+  const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [errorParams, setErrorParams] = useState<Record<string, unknown>>({});
 
@@ -184,24 +186,49 @@ export function ReportScreen({ navigation }: Props) {
       setGpsDenied(false);
 
       try {
-        const perm = await Location.getForegroundPermissionsAsync();
-        let granted = perm.granted;
-        if (!granted) {
-          const req = await Location.requestForegroundPermissionsAsync();
-          granted = req.granted;
-        }
+        if (Platform.OS === 'web') {
+          if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
+            const coords = await new Promise<{ latitude: number; longitude: number } | null>(
+              (resolve) => {
+                navigator.geolocation.getCurrentPosition(
+                  (pos) =>
+                    resolve({
+                      latitude: pos.coords.latitude,
+                      longitude: pos.coords.longitude,
+                    }),
+                  () => resolve(null),
+                  { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+                );
+              }
+            );
+            if (coords) {
+              setPinLat(coords.latitude);
+              setPinLon(coords.longitude);
+              void reverseGeocodePin(coords.latitude, coords.longitude);
+              return;
+            }
+          }
+          setGpsDenied(true);
+        } else {
+          const perm = await Location.getForegroundPermissionsAsync();
+          let granted = perm.granted;
+          if (!granted) {
+            const req = await Location.requestForegroundPermissionsAsync();
+            granted = req.granted;
+          }
 
-        if (granted) {
-          const pos = await Location.getCurrentPositionAsync({
-            accuracy: Location.Accuracy.Balanced,
-          });
-          setPinLat(pos.coords.latitude);
-          setPinLon(pos.coords.longitude);
-          void reverseGeocodePin(pos.coords.latitude, pos.coords.longitude);
-          return;
-        }
+          if (granted) {
+            const pos = await Location.getCurrentPositionAsync({
+              accuracy: Location.Accuracy.Balanced,
+            });
+            setPinLat(pos.coords.latitude);
+            setPinLon(pos.coords.longitude);
+            void reverseGeocodePin(pos.coords.latitude, pos.coords.longitude);
+            return;
+          }
 
-        setGpsDenied(true);
+          setGpsDenied(true);
+        }
       } catch {
         setGpsDenied(true);
       } finally {
@@ -300,8 +327,14 @@ export function ReportScreen({ navigation }: Props) {
     void loadFormConfig();
   }, [loadFormConfig]);
 
-  async function processPickerAsset(
-    asset: ImagePicker.ImagePickerAsset,
+  async function processMediaAsset(
+    asset: {
+      uri: string;
+      type?: 'image' | 'video' | 'livePhoto' | 'pairedVideo' | null;
+      mimeType?: string | null;
+      fileSize?: number | null;
+      duration?: number | null;
+    },
     mediaLimits: MediaLimits
   ) {
     if (asset.type === 'video') {
@@ -342,6 +375,25 @@ export function ReportScreen({ navigation }: Props) {
     setProcessingMedia(true);
 
     try {
+      if (Platform.OS === 'web') {
+        const picked = await pickFileFromBrowser({
+          accept: mode === 'video' ? 'video/*' : 'image/*',
+          capture: 'environment',
+        });
+        if (!picked) return;
+        await processMediaAsset(
+          {
+            uri: picked.uri,
+            type: picked.type,
+            mimeType: picked.mimeType,
+            fileSize: picked.fileSize,
+            duration: picked.durationMs,
+          },
+          config.mediaLimits
+        );
+        return;
+      }
+
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) {
         setErrorKey('report.cameraPermissionDenied');
@@ -356,7 +408,7 @@ export function ReportScreen({ navigation }: Props) {
 
       if (res.canceled || res.assets.length === 0) return;
 
-      await processPickerAsset(res.assets[0], config.mediaLimits);
+      await processMediaAsset(res.assets[0], config.mediaLimits);
     } catch (err) {
       if (err instanceof Error && err.message === 'ERR_IMAGE_TOO_LARGE') {
         setErrorParams({ max: config.mediaLimits.max_image_kb });
@@ -375,6 +427,22 @@ export function ReportScreen({ navigation }: Props) {
     setProcessingMedia(true);
 
     try {
+      if (Platform.OS === 'web') {
+        const picked = await pickFileFromBrowser({ accept: 'image/*,video/*' });
+        if (!picked) return;
+        await processMediaAsset(
+          {
+            uri: picked.uri,
+            type: picked.type,
+            mimeType: picked.mimeType,
+            fileSize: picked.fileSize,
+            duration: picked.durationMs,
+          },
+          config.mediaLimits
+        );
+        return;
+      }
+
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) {
         setErrorKey('report.mediaPermissionDenied');
@@ -388,7 +456,7 @@ export function ReportScreen({ navigation }: Props) {
 
       if (res.canceled || res.assets.length === 0) return;
 
-      await processPickerAsset(res.assets[0], config.mediaLimits);
+      await processMediaAsset(res.assets[0], config.mediaLimits);
     } catch (err) {
       if (err instanceof Error && err.message === 'ERR_IMAGE_TOO_LARGE') {
         setErrorParams({ max: config.mediaLimits.max_image_kb });
@@ -426,9 +494,13 @@ export function ReportScreen({ navigation }: Props) {
         media: mediaPayload,
       });
 
-      Alert.alert(t('report.successTitle'), t('report.successMessage'), [
-        { text: t('common.ok'), onPress: () => navigation.goBack() },
-      ]);
+      if (Platform.OS === 'web') {
+        setSubmittedSuccess(true);
+      } else {
+        Alert.alert(t('report.successTitle'), t('report.successMessage'), [
+          { text: t('common.ok'), onPress: () => navigation.goBack() },
+        ]);
+      }
     } catch (err) {
       setErrorKey(mapSubmitError(err as { message?: string }));
     } finally {
@@ -464,7 +536,7 @@ export function ReportScreen({ navigation }: Props) {
 
     try {
       setSubmittingStage('checking');
-      const matches = await findSimilarIssues({
+      const { matches } = await findSimilarIssues({
         categoryId,
         latitude: pinLat,
         longitude: pinLon,
@@ -486,20 +558,74 @@ export function ReportScreen({ navigation }: Props) {
   }
 
   if (loadingConfig) {
-    return <LoadingState message={t('report.loadingForm')} />;
+    return (
+      <CitizenShell
+        activeRoute="Report"
+        onNavigate={(route) => navigation.navigate(route)}
+        title={t('report.screenTitle')}
+      >
+        <LoadingState message={t('report.loadingForm')} />
+      </CitizenShell>
+    );
   }
 
   if (configError || !config) {
     return (
-      <Screen centered>
-        <Banner variant="error" message={t('report.loadError')} className="mb-4" />
-        <Button label={t('common.retry')} onPress={() => void loadFormConfig()} />
-      </Screen>
+      <CitizenShell
+        activeRoute="Report"
+        onNavigate={(route) => navigation.navigate(route)}
+        title={t('report.screenTitle')}
+      >
+        <View className="py-6">
+          <Banner variant="error" message={t('report.loadError')} className="mb-4" />
+          <Button label={t('common.retry')} onPress={() => void loadFormConfig()} />
+        </View>
+      </CitizenShell>
     );
   }
 
   if (config.categories.length === 0) {
-    return <EmptyState message={t('report.emptyCategories')} />;
+    return (
+      <CitizenShell
+        activeRoute="Report"
+        onNavigate={(route) => navigation.navigate(route)}
+        title={t('report.screenTitle')}
+      >
+        <EmptyState message={t('report.emptyCategories')} />
+      </CitizenShell>
+    );
+  }
+
+  if (submittedSuccess) {
+    return (
+      <CitizenShell
+        activeRoute="Report"
+        onNavigate={(route) => navigation.navigate(route)}
+        title={t('report.screenTitle')}
+      >
+        <Card className="max-w-lg mx-auto my-6">
+          <Text className="text-xl font-bold text-success">{t('report.successTitle')}</Text>
+          <Text className="text-sm text-muted mt-2 mb-5">{t('report.successMessage')}</Text>
+          <View className="flex-row flex-wrap gap-2">
+            <Button
+              label={t('home.navMyReports')}
+              onPress={() => {
+                setSubmittedSuccess(false);
+                navigation.navigate('MyReports');
+              }}
+            />
+            <Button
+              label={t('home.navDashboard')}
+              variant="secondary"
+              onPress={() => {
+                setSubmittedSuccess(false);
+                navigation.navigate('Home');
+              }}
+            />
+          </View>
+        </Card>
+      </CitizenShell>
+    );
   }
 
   const outsideCity =
@@ -516,7 +642,11 @@ export function ReportScreen({ navigation }: Props) {
     errorKey && !titleFieldError && !descriptionFieldError ? t(errorKey, errorParams) : null;
 
   return (
-    <Screen>
+    <CitizenShell
+      activeRoute="Report"
+      onNavigate={(route) => navigation.navigate(route)}
+      title={t('report.screenTitle')}
+    >
       <View className="flex-row items-center justify-between mb-5">
         <Pressable
           onPress={() => navigation.goBack()}
@@ -723,9 +853,13 @@ export function ReportScreen({ navigation }: Props) {
         }}
         onSupportComplete={() => {
           setSimilarModalOpen(false);
-          navigation.goBack();
+          if (Platform.OS === 'web') {
+            navigation.navigate('MyReports');
+          } else {
+            navigation.goBack();
+          }
         }}
       />
-    </Screen>
+    </CitizenShell>
   );
 }

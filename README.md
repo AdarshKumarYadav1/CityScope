@@ -129,3 +129,46 @@ npx tsc --noEmit
 5. **Error, loading, and empty states**:
    - Trigger validation/network errors on Login, Register, and ReportScreen; verify red `Banner` and field error text are clearly readable.
    - Verify `LoadingState` on app boot and ReportScreen load, and the `LocationPickerMap` container + loading overlay + resolved address box.
+
+---
+
+## 6. Three-Portal Unified Web Platform (`/portal`, `/admin`, `/authority`)
+
+CityScope exposes three role-isolated portals alongside the public landing page on a single web origin:
+
+- `/` — Public Landing Page
+- `/portal/*` — Citizen Web Portal (built directly from `mobile/` via Expo Web + React Native Web with `experiments.baseUrl: "/portal"`)
+- `/admin/*` & `/admin/login` (plus `/login`) — Platform Administrator Portal
+- `/authority/*` & `/authority/login` — Municipal Authority Portal (department & city scoped)
+
+### Supabase Migrations & Edge Functions
+
+1. Push all migrations including `00011` (Phase 4 duplicate detection & `submit_report`), `00012` (`authority` role enum), and `00013` (authority scope, workflows, citizen tracking, audit logs):
+   ```bash
+   npx supabase db push --remote
+   ```
+2. Deploy the `admin-manage-users` Edge Function (allows verified active admins to provision new municipal authority credentials server-side without ever exposing `service_role` in frontend bundles):
+   ```bash
+   npx supabase functions deploy admin-manage-users --use-api --remote
+   ```
+3. Configure **Supabase Auth → URL Configuration**:
+   - **Site URL**: `https://<your-domain>`
+   - **Additional Redirect URLs**: `https://<your-domain>/portal/**`, `http://localhost:8081/portal/**`, `http://localhost:4173/portal/**`
+4. Run SQL verification suites against your linked PostgreSQL/PostGIS database:
+   - `supabase/tests/04_duplicates.sql`
+   - `supabase/tests/05_portals_and_authority.sql`
+
+### Unified Web Build & Vercel Deployment
+
+The unified build exports `mobile/` (`npx expo export --platform web`) and mounts `mobile/dist/` at `admin/dist/portal/`:
+
+```bash
+cd admin
+npm run build
+npx vite preview
+```
+
+For Vercel:
+- Either set the Vercel Root Directory to `/` (uses root [vercel.json](file:///Users/harshkumar/Documents/GitHub/CityScope/vercel.json)) or `admin/` (uses [admin/vercel.json](file:///Users/harshkumar/Documents/GitHub/CityScope/admin/vercel.json)).
+- Set environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the build script falls back to `VITE_*` if `EXPO_PUBLIC_*` is unset).
+

@@ -26,9 +26,9 @@ export function TextField({
         testID={testID}
         accessibilityLabel={label}
         accessibilityHint={error ?? helperText}
-        placeholderTextColor="#64748b"
+        placeholderTextColor="#6E7D78"
         textAlignVertical={multiline ? 'top' : 'center'}
-        className={`w-full bg-surface border rounded-md px-3 py-2.5 text-base text-foreground ${
+        className={`w-full bg-surface-subtle/40 border rounded-md px-3 py-2.5 text-base text-foreground ${
           hasError ? 'border-danger' : 'border-border'
         } ${multiline ? 'min-h-[88px]' : 'min-h-[44px]'}`}
       />
