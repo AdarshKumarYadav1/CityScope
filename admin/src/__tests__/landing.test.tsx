@@ -80,6 +80,10 @@ describe('CityScope Public Landing Page & Routing Guard', () => {
     expect(document.querySelector('img[src="/illustrations/woman-submitted.png"]')).toBeInTheDocument();
     expect(screen.queryByText('Illustrative Preview')).not.toBeInTheDocument();
     expect(screen.queryByText('Sample Cluster')).not.toBeInTheDocument();
+    expect(screen.queryByText('Civic Infrastructure Intelligence')).not.toBeInTheDocument();
+
+    expect(screen.getByRole('link', { name: 'Report an Issue' }).className).toContain('cs-comic-btn');
+    expect(screen.getByRole('link', { name: 'Explore Nearby Issues' }).className).toContain('cs-comic-btn');
 
     const flowVideo = document.querySelector('video');
     expect(flowVideo?.getAttribute('src')).toBe('/media/cityscope-flow-story.mp4');

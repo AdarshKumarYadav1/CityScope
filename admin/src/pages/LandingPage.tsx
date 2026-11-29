@@ -11,7 +11,6 @@ import {
   Menu,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { ChaukasBrandLockup } from '../components/ui/CityScopeLogo';
@@ -259,13 +258,13 @@ export function LandingPage() {
             <LanguageSwitcher />
             <Link
               to="/login"
-              className="inline-flex h-8 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
+              className="cs-comic-btn inline-flex h-8 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36]"
             >
               {t('landing.nav.login')}
             </Link>
             <a
               href="/portal"
-              className="inline-flex h-8 items-center justify-center rounded-xl bg-[#286D67] px-4 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] shadow-xs transition"
+              className="cs-comic-btn inline-flex h-8 items-center justify-center rounded-xl bg-[#286D67] px-4 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752] shadow-xs"
             >
               {t('landing.nav.signUp')}
             </a>
@@ -308,14 +307,14 @@ export function LandingPage() {
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3]"
+                className="cs-comic-btn inline-flex h-9 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3]"
               >
                 {t('landing.nav.login')}
               </Link>
               <a
                 href="/portal"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
+                className="cs-comic-btn inline-flex h-9 items-center justify-center rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
               >
                 {t('landing.nav.signUp')}
               </a>
@@ -335,11 +334,6 @@ export function LandingPage() {
           <div className="relative z-10 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-6 space-y-6">
-                <div className="cs-hero-in inline-flex items-center gap-2 rounded-full border border-[#65CFC6] dark:border-[#286D67] bg-[#65CFC6]/25 dark:bg-[#286D67]/35 px-3.5 py-1 text-xs font-bold text-[#286D67] dark:text-[#65CFC6]">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t('landing.hero.eyebrow')}</span>
-                </div>
-
                 <h1 className="cs-hero-in font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#303D3A] dark:text-[#F4EFE3] leading-[1.1]">
                   {t('landing.hero.headline')}
                 </h1>
@@ -351,20 +345,20 @@ export function LandingPage() {
                 <div className="cs-hero-in flex flex-wrap items-center gap-3 pt-1">
                   <a
                     href="/portal/report"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#286D67] px-5 py-3 text-sm font-bold text-[#FFFDF8] hover:bg-[#1F5752] shadow-sm transition"
+                    className="cs-comic-btn inline-flex items-center gap-2 rounded-xl bg-[#286D67] px-5 py-3 text-sm font-bold text-[#FFFDF8] hover:bg-[#1F5752] shadow-sm"
                   >
                     <span>{t('landing.portals.citizenReportAction')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                   <a
                     href="/portal/nearby"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8]/95 dark:bg-[#1B2321]/95 px-5 py-3 text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B] transition"
+                    className="cs-comic-btn inline-flex items-center gap-2 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8]/95 dark:bg-[#1B2321]/95 px-5 py-3 text-sm font-bold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#242E2B]"
                   >
                     <span>{t('landing.portals.citizenNearbyAction')}</span>
                   </a>
                   <a
                     href="#flow-story"
-                    className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:text-[#286D67] dark:hover:text-[#65CFC6] transition"
+                    className="cs-comic-btn inline-flex items-center gap-1.5 rounded-xl border border-transparent px-3.5 py-2.5 text-sm font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#FFFDF8]/95 dark:hover:bg-[#1B2321]/95 hover:text-[#286D67] dark:hover:text-[#65CFC6]"
                   >
                     <span>{t('landing.hero.secondaryCta')}</span>
                   </a>
@@ -686,7 +680,7 @@ export function LandingPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <a
                     href="/portal"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#F1D995] px-4 py-2 text-xs font-bold text-[#303D3A] hover:bg-[#e8cb78] transition"
+                    className="cs-comic-btn cs-comic-btn-on-dark inline-flex items-center gap-1.5 rounded-xl bg-[#F1D995] px-4 py-2 text-xs font-bold text-[#303D3A] hover:bg-[#e8cb78]"
                   >
                     <span>{t('landing.portals.citizenAction')}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -696,7 +690,7 @@ export function LandingPage() {
                       href={mobileAppUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
+                      className="cs-comic-btn cs-comic-btn-on-dark inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 px-3 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10"
                     >
                       <span>{t('landing.join.cta')}</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -725,7 +719,7 @@ export function LandingPage() {
                 <div>
                   <Link
                     to="/authority/login"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 bg-transparent px-4 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
+                    className="cs-comic-btn cs-comic-btn-on-dark inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 bg-transparent px-4 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10"
                   >
                     <span>{t('landing.portals.authorityAction')}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -749,7 +743,7 @@ export function LandingPage() {
                 <div>
                   <Link
                     to="/login"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 bg-transparent px-4 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10 transition"
+                    className="cs-comic-btn cs-comic-btn-on-dark inline-flex items-center gap-1.5 rounded-xl border border-[#FFFDF8]/40 bg-transparent px-4 py-2 text-xs font-semibold text-[#FFFDF8] hover:bg-[#FFFDF8]/10"
                   >
                     <span>{t('landing.portals.adminAction')}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

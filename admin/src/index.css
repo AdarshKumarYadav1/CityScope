@@ -213,6 +213,79 @@
   animation: pulseRing 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
 
+/* Comic-style pop-up button hover & tactile press on landing actions */
+.cs-comic-btn {
+  position: relative;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out;
+  transition-timing-function:
+    linear(0, 0.35 12%, 1.14 42%, 0.96 68%, 1.02 84%, 1),
+    linear(0, 0.35 12%, 1.14 42%, 0.96 68%, 1.02 84%, 1),
+    ease-out,
+    ease-out,
+    ease-out;
+}
+
+.cs-comic-btn:hover {
+  transform: translate(-3px, -5px) scale(1.03) rotate(-1deg);
+  border-color: var(--cs-ink);
+  box-shadow:
+    0 0 0 2px var(--cs-ink),
+    5px 6px 0 0 var(--cs-ink);
+}
+
+.cs-comic-btn:active {
+  transform: translate(1px, 1px) scale(0.98) rotate(0deg);
+  border-color: var(--cs-ink);
+  box-shadow:
+    0 0 0 2px var(--cs-ink),
+    1px 2px 0 0 var(--cs-ink);
+}
+
+.cs-comic-btn:focus-visible {
+  outline: 2px solid var(--cs-ink);
+  outline-offset: 3px;
+}
+
+:root.dark .cs-comic-btn:hover {
+  border-color: #0b1210;
+  box-shadow:
+    0 0 0 2px #0b1210,
+    5px 6px 0 0 #65cfc6;
+}
+
+:root.dark .cs-comic-btn:active {
+  border-color: #0b1210;
+  box-shadow:
+    0 0 0 2px #0b1210,
+    1px 2px 0 0 #65cfc6;
+}
+
+.cs-comic-btn.cs-comic-btn-on-dark:hover,
+:root.dark .cs-comic-btn.cs-comic-btn-on-dark:hover {
+  border-color: #102624;
+  box-shadow:
+    0 0 0 2px #102624,
+    5px 6px 0 0 #f1d995;
+}
+
+.cs-comic-btn.cs-comic-btn-on-dark:active,
+:root.dark .cs-comic-btn.cs-comic-btn-on-dark:active {
+  border-color: #102624;
+  box-shadow:
+    0 0 0 2px #102624,
+    1px 2px 0 0 #f1d995;
+}
+
+.cs-comic-btn.cs-comic-btn-on-dark:focus-visible {
+  outline: 2px solid #f1d995;
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-subtle,
   .animate-drift-slow,
@@ -223,6 +296,18 @@
   .animate-wheel-spin,
   .animate-pulse-ring {
     animation: none;
+  }
+
+  .cs-comic-btn {
+    transition:
+      box-shadow 150ms ease-out,
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+
+  .cs-comic-btn:hover,
+  .cs-comic-btn:active {
+    transform: none;
   }
 }
 
