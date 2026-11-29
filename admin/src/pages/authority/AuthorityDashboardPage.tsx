@@ -1,18 +1,22 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  Activity,
+  AlertOctagon,
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
   ClipboardList,
   Clock,
-  Wrench,
+  Flame,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthorityData } from '../../context/AuthorityContext';
 import { formatRelativePending, getLocalizedName } from '../../lib/format';
-import { SeverityMeter, StatusBadge } from '../../components/ui/Badges';
+import { compareByPriorityQueue } from '../../lib/priority';
+import { PriorityBadge, SeverityMeter, StatusBadge } from '../../components/ui/Badges';
 import { CardGridSkeleton, EmptyState, ErrorBanner } from '../../components/ui/States';
 import type { LanguageCode } from '../../types/database';
 
@@ -43,20 +47,28 @@ export function AuthorityDashboardPage() {
   );
   const citiesById = useMemo(() => Object.fromEntries(cities.map((c) => [c.id, c])), [cities]);
 
+  const [mountTimeMs] = useState(() => Date.now());
   const kpis = useMemo(() => {
+    const openIssues = issues.filter((i) => i.status !== 'resolved' && i.status !== 'rejected');
     const total = issues.length;
-    const pending = issues.filter((i) => i.status === 'reported' || i.status === 'verified').length;
-    const inProgress = issues.filter((i) => i.status === 'assigned' || i.status === 'in_progress').length;
+    const critical = openIssues.filter((i) => i.priority_level === 'critical').length;
+    const high = openIssues.filter((i) => i.priority_level === 'high').length;
+    const medium = openIssues.filter((i) => i.priority_level === 'medium').length;
+    const low = openIssues.filter((i) => i.priority_level === 'low').length;
     const resolved = issues.filter((i) => i.status === 'resolved').length;
-    const overdue = issues.filter((i) => i.isOverdue).length;
-    return { total, pending, inProgress, resolved, overdue };
-  }, [issues]);
+    const overdue = openIssues.filter((i) => i.isOverdue).length;
+    const sevenDaysAgo = mountTimeMs - 7 * 86400000;
+    const recentlyUpdated = issues.filter(
+      (i) => new Date(i.updated_at).getTime() >= sevenDaysAgo
+    ).length;
+    return { total, critical, high, medium, low, overdue, recentlyUpdated, resolved };
+  }, [issues, mountTimeMs]);
 
   const recentIssues = useMemo(
     () =>
       [...issues]
         .filter((i) => i.status !== 'resolved' && i.status !== 'rejected')
-        .sort((a, b) => Number(b.isOverdue) - Number(a.isOverdue) || b.report_count - a.report_count)
+        .sort(compareByPriorityQueue)
         .slice(0, 8),
     [issues]
   );
@@ -69,21 +81,27 @@ export function AuthorityDashboardPage() {
       accent: 'text-[#303D3A] bg-[#EFE7D6] dark:text-[#F4EFE3] dark:bg-[#242E2B]',
     },
     {
-      label: t('authority.kpiPending'),
-      value: kpis.pending,
+      label: t('authority.kpiCritical'),
+      value: kpis.critical,
+      icon: AlertOctagon,
+      accent: 'text-[#963626] bg-[#FBE4DF] dark:text-[#F2A694] dark:bg-[#40211D]',
+    },
+    {
+      label: t('authority.kpiHigh'),
+      value: kpis.high,
+      icon: Flame,
+      accent: 'text-[#9A4B16] bg-[#FCE9D8] dark:text-[#F3B583] dark:bg-[#3E2716]',
+    },
+    {
+      label: t('authority.kpiMedium'),
+      value: kpis.medium,
       icon: Clock,
       accent: 'text-[#7A5714] bg-[#FAF0CE] dark:text-[#F1D995] dark:bg-[#3A2F16]',
     },
     {
-      label: t('authority.kpiInProgress'),
-      value: kpis.inProgress,
-      icon: Wrench,
-      accent: 'text-[#59367B] bg-[#EDE4F6] dark:text-[#C9B3E3] dark:bg-[#312145]',
-    },
-    {
-      label: t('authority.kpiResolved'),
-      value: kpis.resolved,
-      icon: CheckCircle2,
+      label: t('authority.kpiLow'),
+      value: kpis.low,
+      icon: ShieldAlert,
       accent: 'text-[#1D5C48] bg-[#DCEFE4] dark:text-[#65CFC6] dark:bg-[#19382E]',
     },
     {
@@ -91,6 +109,18 @@ export function AuthorityDashboardPage() {
       value: kpis.overdue,
       icon: AlertTriangle,
       accent: 'text-[#963626] bg-[#FBE4DF] dark:text-[#E88D75] dark:bg-[#40211D]',
+    },
+    {
+      label: t('authority.kpiRecentlyUpdated'),
+      value: kpis.recentlyUpdated,
+      icon: Activity,
+      accent: 'text-[#3B4B85] bg-[#E6ECFA] dark:text-[#A9B6E8] dark:bg-[#232B47]',
+    },
+    {
+      label: t('authority.kpiResolved'),
+      value: kpis.resolved,
+      icon: CheckCircle2,
+      accent: 'text-[#1D5C48] bg-[#DCEFE4] dark:text-[#65CFC6] dark:bg-[#19382E]',
     },
   ];
 
@@ -124,9 +154,9 @@ export function AuthorityDashboardPage() {
       {error && <ErrorBanner message={error} onRetry={() => void refreshAll()} />}
 
       {loading ? (
-        <CardGridSkeleton count={5} />
+        <CardGridSkeleton count={8} />
       ) : (
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {cards.map((card) => {
             const Icon = card.icon;
             return (
@@ -183,6 +213,7 @@ export function AuthorityDashboardPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                       <div className="flex flex-wrap items-center gap-2">
+                        <PriorityBadge level={issue.priority_level} score={issue.priority_score} />
                         <StatusBadge status={issue.status} />
                         {issue.isOverdue && (
                           <span className="inline-flex items-center rounded-lg bg-[#FBE4DF] border border-[#E88D75] px-2 py-0.5 text-[11px] font-semibold text-[#963626] dark:bg-[#40211D] dark:border-[#8C4537] dark:text-[#F2A694]">

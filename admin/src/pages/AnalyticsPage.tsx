@@ -6,7 +6,17 @@ import { CardGridSkeleton, ErrorBanner } from '../components/ui/States';
 
 export function AnalyticsPage() {
   const { t } = useTranslation();
-  const { issues, categories, activeCityId, loading, error, refreshAll } = useCityScopeData();
+  const {
+    issues,
+    categories,
+    departments,
+    cities,
+    activeCityId,
+    priorityBackendReady,
+    loading,
+    error,
+    refreshAll,
+  } = useCityScopeData();
 
   const cityScopedIssues = useMemo(() => {
     if (activeCityId === 'all') return issues;
@@ -29,7 +39,14 @@ export function AnalyticsPage() {
       {loading ? (
         <CardGridSkeleton count={4} />
       ) : (
-        <AnalyticsCharts issues={cityScopedIssues} categories={categories} />
+        <AnalyticsCharts
+          issues={cityScopedIssues}
+          categories={categories}
+          departments={departments}
+          cities={cities}
+          allIssues={issues}
+          priorityBackendReady={priorityBackendReady}
+        />
       )}
     </div>
   );

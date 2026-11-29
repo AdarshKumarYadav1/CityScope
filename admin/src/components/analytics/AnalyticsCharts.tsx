@@ -2,7 +2,16 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getDaysPending, getLocalizedName } from '../../lib/format';
 import { EmptyState } from '../ui/States';
-import type { CategoryRow, EnrichedIssue, IssueStatus, LanguageCode } from '../../types/database';
+import { PriorityBadge } from '../ui/Badges';
+import type {
+  CategoryRow,
+  CityRow,
+  DepartmentRow,
+  EnrichedIssue,
+  IssueStatus,
+  LanguageCode,
+  PriorityLevel,
+} from '../../types/database';
 
 const STATUS_BAR_COLORS: Record<IssueStatus, string> = {
   reported: 'bg-[#CFC2A8] dark:bg-[#52615D]',
@@ -11,6 +20,25 @@ const STATUS_BAR_COLORS: Record<IssueStatus, string> = {
   in_progress: 'bg-[#F1D995]',
   resolved: 'bg-[#286D67] dark:bg-[#65CFC6]',
   rejected: 'bg-[#E88D75]',
+};
+
+const PRIORITY_COLORS: Record<PriorityLevel, { bar: string; chip: string }> = {
+  critical: {
+    bar: 'bg-[#D95D48]',
+    chip: 'bg-[#FBE4DF] text-[#963626] border-[#E88D75] dark:bg-[#40211D] dark:text-[#F2A694] dark:border-[#8C4537]',
+  },
+  high: {
+    bar: 'bg-[#D97724]',
+    chip: 'bg-[#FCE9D8] text-[#9A4B16] border-[#E8A975] dark:bg-[#3E2716] dark:text-[#F3B583] dark:border-[#854D22]',
+  },
+  medium: {
+    bar: 'bg-[#D4A73C]',
+    chip: 'bg-[#FAF0CE] text-[#7A5714] border-[#F1D995] dark:bg-[#3A2F16] dark:text-[#F1D995] dark:border-[#6E5824]',
+  },
+  low: {
+    bar: 'bg-[#286D67] dark:bg-[#65CFC6]',
+    chip: 'bg-[#DCEFE4] text-[#1D5C48] border-[#9CD0B4] dark:bg-[#19382E] dark:text-[#65CFC6] dark:border-[#286D67]',
+  },
 };
 
 const ALL_STATUSES: IssueStatus[] = [
@@ -22,27 +50,58 @@ const ALL_STATUSES: IssueStatus[] = [
   'rejected',
 ];
 
+const PRIORITY_ORDER: PriorityLevel[] = ['critical', 'high', 'medium', 'low'];
+
 interface AnalyticsChartsProps {
   issues: EnrichedIssue[];
   categories: CategoryRow[];
+  departments?: DepartmentRow[];
+  cities?: CityRow[];
+  allIssues?: EnrichedIssue[];
+  priorityBackendReady?: boolean;
   compact?: boolean;
 }
 
-export function AnalyticsCharts({ issues, categories, compact = false }: AnalyticsChartsProps) {
+export function AnalyticsCharts({
+  issues,
+  categories,
+  departments = [],
+  cities = [],
+  allIssues,
+  priorityBackendReady = false,
+  compact = false,
+}: AnalyticsChartsProps) {
   const { t, i18n } = useTranslation();
   const lang: LanguageCode = i18n.language === 'hi' ? 'hi' : 'en';
 
+  const hasPriorityScores = useMemo(
+    () => priorityBackendReady || issues.some((i) => i.priority_level !== null),
+    [priorityBackendReady, issues]
+  );
+
   const byCategory = useMemo(() => {
-    const counts = new Map<string, number>();
+    const map = new Map<string, { count: number; supporters: number; scoreSum: number; scoreCount: number }>();
     for (const issue of issues) {
-      counts.set(issue.category_id, (counts.get(issue.category_id) ?? 0) + 1);
+      const cur = map.get(issue.category_id) ?? { count: 0, supporters: 0, scoreSum: 0, scoreCount: 0 };
+      cur.count += 1;
+      cur.supporters += issue.supporter_count;
+      if (typeof issue.priority_score === 'number') {
+        cur.scoreSum += issue.priority_score;
+        cur.scoreCount += 1;
+      }
+      map.set(issue.category_id, cur);
     }
     return categories
-      .map((cat) => ({
-        id: cat.id,
-        name: getLocalizedName(cat, lang),
-        count: counts.get(cat.id) ?? 0,
-      }))
+      .map((cat) => {
+        const entry = map.get(cat.id);
+        return {
+          id: cat.id,
+          name: getLocalizedName(cat, lang),
+          count: entry?.count ?? 0,
+          supporters: entry?.supporters ?? 0,
+          avgPriority: entry && entry.scoreCount > 0 ? entry.scoreSum / entry.scoreCount : null,
+        };
+      })
       .filter((row) => row.count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, compact ? 6 : 13);
@@ -76,6 +135,63 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
     return map;
   }, [issues]);
 
+  const prioritySummary = useMemo(() => {
+    const counts: Record<PriorityLevel, number> = { critical: 0, high: 0, medium: 0, low: 0 };
+    let overdue = 0;
+    for (const issue of issues) {
+      if (issue.priority_level) counts[issue.priority_level] += 1;
+      if (issue.is_overdue) overdue += 1;
+    }
+    return { counts, overdue, totalScored: Object.values(counts).reduce((a, b) => a + b, 0) };
+  }, [issues]);
+
+  const byDepartmentPriority = useMemo(() => {
+    if (!hasPriorityScores || departments.length === 0) return [];
+    return departments
+      .map((dept) => {
+        const deptIssues = issues.filter((i) => i.department_id === dept.id);
+        const criticalHigh = deptIssues.filter(
+          (i) => i.priority_level === 'critical' || i.priority_level === 'high'
+        ).length;
+        const avgScore =
+          deptIssues.length > 0
+            ? deptIssues.reduce((sum, i) => sum + (i.priority_score ?? 0), 0) / deptIssues.length
+            : 0;
+        return { dept, total: deptIssues.length, criticalHigh, avgScore };
+      })
+      .filter((row) => row.total > 0)
+      .sort((a, b) => b.avgScore - a.avgScore);
+  }, [hasPriorityScores, departments, issues]);
+
+  const byCityPriority = useMemo(() => {
+    const source = allIssues ?? issues;
+    if (!hasPriorityScores || cities.length === 0) return [];
+    return cities
+      .filter((c) => c.is_active)
+      .map((city) => {
+        const cIssues = source.filter((i) => i.city_id === city.id);
+        const criticalHigh = cIssues.filter(
+          (i) => i.priority_level === 'critical' || i.priority_level === 'high'
+        ).length;
+        const avgScore =
+          cIssues.length > 0
+            ? cIssues.reduce((sum, i) => sum + (i.priority_score ?? 0), 0) / cIssues.length
+            : 0;
+        return { city, total: cIssues.length, criticalHigh, avgScore };
+      })
+      .filter((row) => row.total > 0);
+  }, [hasPriorityScores, cities, allIssues, issues]);
+
+  const communitySupportStats = useMemo(() => {
+    const totalSupporters = issues.reduce((s, i) => s + i.supporter_count, 0);
+    const totalAffected = issues.reduce((s, i) => s + i.total_people_affected, 0);
+    const avgSupporters = issues.length > 0 ? totalSupporters / issues.length : 0;
+    const topSupported = [...issues]
+      .sort((a, b) => b.supporter_count - a.supporter_count)
+      .slice(0, 5);
+    return { totalSupporters, totalAffected, avgSupporters, topSupported };
+  }, [issues]);
+
   const resolutionStats = useMemo(() => {
     const resolved = issues.filter((i) => i.status === 'resolved');
     const openCount = issues.filter(
@@ -97,15 +213,25 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
 
   const submissionTrends = useMemo(() => {
     if (issues.length === 0) return [];
-    const countsByDay = new Map<string, number>();
+    const byDay = new Map<string, { count: number; scoreSum: number; scoreCnt: number }>();
     for (const issue of issues) {
       const day = issue.created_at.slice(0, 10);
-      countsByDay.set(day, (countsByDay.get(day) ?? 0) + 1);
+      const cur = byDay.get(day) ?? { count: 0, scoreSum: 0, scoreCnt: 0 };
+      cur.count += 1;
+      if (typeof issue.priority_score === 'number') {
+        cur.scoreSum += issue.priority_score;
+        cur.scoreCnt += 1;
+      }
+      byDay.set(day, cur);
     }
-    return Array.from(countsByDay.entries())
+    return Array.from(byDay.entries())
       .sort(([a], [b]) => a.localeCompare(b))
       .slice(-14)
-      .map(([day, count]) => ({ day: day.slice(5), count }));
+      .map(([day, val]) => ({
+        day: day.slice(5),
+        count: val.count,
+        avgScore: val.scoreCnt > 0 ? val.scoreSum / val.scoreCnt : null,
+      }));
   }, [issues]);
 
   const maxCategoryCount = Math.max(1, ...byCategory.map((c) => c.count));
@@ -114,7 +240,7 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      {/* Issues by Category */}
+      {/* Issues by Category (with avg priority + supporters when available) */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
         <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
           {t('analytics.byCategory')}
@@ -125,12 +251,17 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
           <div className="mt-4 space-y-3">
             {byCategory.map((item) => (
               <div key={item.id} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700 dark:text-slate-300 truncate pr-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-slate-700 dark:text-slate-300 truncate pr-2">
                     {item.name}
                   </span>
-                  <span className="font-mono-num font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-mono-num font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                     {item.count}
+                    {item.avgPriority !== null && (
+                      <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                        · P{Math.round(item.avgPriority)} · {item.supporters}↑
+                      </span>
+                    )}
                   </span>
                 </div>
                 <div className="h-2 w-full rounded-full bg-[#EFE7D6] dark:bg-[#242E2B] overflow-hidden">
@@ -276,7 +407,7 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
                     <div className="w-full flex items-end justify-center h-16">
                       <div
                         style={{ height: `${hPct}%` }}
-                        title={`${point.day}: ${point.count}`}
+                        title={`${point.day}: ${point.count}${point.avgScore !== null ? ` (avg P${Math.round(point.avgScore)})` : ''}`}
                         className="w-full max-w-[22px] rounded-t-md bg-[#286D67]/85 dark:bg-[#65CFC6]/85 hover:bg-[#286D67] dark:hover:bg-[#65CFC6] transition"
                       />
                     </div>
@@ -291,20 +422,212 @@ export function AnalyticsCharts({ issues, categories, compact = false }: Analyti
         </div>
       </div>
 
-      {/* Priority Distribution (Honest Phase 5 empty state when not compact) */}
+      {/* Priority Distribution & Analytics */}
       {!compact && (
-        <div className="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {t('analytics.priorityDistribution')}
-            </h3>
-            <span className="rounded-md border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {t('priority.pendingBackend')}
-            </span>
+        <div className="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {t('analytics.priorityDistribution')}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {t('analytics.prioritySubtitle')}
+              </p>
+            </div>
+            {!hasPriorityScores && (
+              <span className="rounded-md border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                {t('priority.pendingBackend')}
+              </span>
+            )}
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            {t('analytics.priorityPendingNote')}
-          </p>
+
+          {!hasPriorityScores ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {t('analytics.priorityPendingNote')}
+            </p>
+          ) : (
+            <div className="space-y-5">
+              {/* Distribution Stacked Bar & 5 KPI Tiles */}
+              {prioritySummary.totalScored > 0 && (
+                <div className="flex h-3 w-full rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                  {PRIORITY_ORDER.map((lvl) => {
+                    const cnt = prioritySummary.counts[lvl];
+                    if (cnt === 0) return null;
+                    return (
+                      <div
+                        key={lvl}
+                        style={{ width: `${(cnt / prioritySummary.totalScored) * 100}%` }}
+                        className={PRIORITY_COLORS[lvl].bar}
+                        title={`${t(`priority.${lvl}`)}: ${cnt}`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {PRIORITY_ORDER.map((lvl) => (
+                  <div
+                    key={lvl}
+                    className={`rounded-xl border px-3 py-2.5 text-xs ${PRIORITY_COLORS[lvl].chip}`}
+                  >
+                    <div className="font-semibold">{t(`priority.${lvl}`)}</div>
+                    <div className="font-mono-num text-xl font-bold mt-1">
+                      {prioritySummary.counts[lvl]}
+                    </div>
+                  </div>
+                ))}
+                <div className="rounded-xl border border-[#E88D75] bg-[#FBE4DF]/70 text-[#963626] dark:bg-[#40211D] dark:text-[#F2A694] dark:border-[#8C4537] px-3 py-2.5 text-xs">
+                  <div className="font-semibold">{t('authority.kpiOverdue')}</div>
+                  <div className="font-mono-num text-xl font-bold mt-1">
+                    {prioritySummary.overdue}
+                  </div>
+                </div>
+              </div>
+
+              {/* Department Priority + City Priority + Priority Trends */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                    {t('analytics.priorityByDepartment')}
+                  </h4>
+                  {byDepartmentPriority.length === 0 ? (
+                    <p className="text-xs text-slate-500">{t('common.noData')}</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {byDepartmentPriority.map((row) => (
+                        <div key={row.dept.id} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-slate-700 dark:text-slate-300 truncate pr-2">
+                              {getLocalizedName(row.dept, lang)}
+                            </span>
+                            <span className="font-mono-num text-slate-900 dark:text-slate-100 shrink-0">
+                              {t('analytics.avgScoreLabel', { score: Math.round(row.avgScore) })} ·{' '}
+                              {row.criticalHigh}/{row.total} {t('analytics.highCriticalShort')}
+                            </span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-[#EFE7D6] dark:bg-[#242E2B] overflow-hidden">
+                            <div
+                              style={{ width: `${Math.min(100, Math.round(row.avgScore))}%` }}
+                              className="h-full rounded-full bg-[#7952A6]"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                    {t('analytics.priorityByCity')}
+                  </h4>
+                  {byCityPriority.length === 0 ? (
+                    <p className="text-xs text-slate-500">{t('common.noData')}</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {byCityPriority.map((row) => (
+                        <div key={row.city.id} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-slate-700 dark:text-slate-300 truncate pr-2">
+                              {getLocalizedName(row.city, lang)}
+                            </span>
+                            <span className="font-mono-num text-slate-900 dark:text-slate-100 shrink-0">
+                              {t('analytics.avgScoreLabel', { score: Math.round(row.avgScore) })} ·{' '}
+                              {row.criticalHigh}/{row.total} {t('analytics.highCriticalShort')}
+                            </span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-[#EFE7D6] dark:bg-[#242E2B] overflow-hidden">
+                            <div
+                              style={{ width: `${Math.min(100, Math.round(row.avgScore))}%` }}
+                              className="h-full rounded-full bg-[#286D67] dark:bg-[#65CFC6]"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Priority Score Trends Over Time & Community Support Analytics */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                    {t('analytics.priorityTrends')}
+                  </h4>
+                  {submissionTrends.length === 0 ? (
+                    <p className="text-xs text-slate-500">{t('analytics.noTrendData')}</p>
+                  ) : (
+                    <div className="flex items-end gap-1.5 h-24 pt-2">
+                      {submissionTrends.map((point) => {
+                        const avg = point.avgScore ?? 0;
+                        const hPct = Math.max(10, Math.round(avg));
+                        return (
+                          <div key={point.day} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                            <div className="w-full flex items-end justify-center h-16">
+                              <div
+                                style={{ height: `${hPct}%` }}
+                                title={`${point.day}: ${Math.round(avg)}/100`}
+                                className="w-full max-w-[22px] rounded-t-md bg-[#7952A6]/85 hover:bg-[#7952A6] transition"
+                              />
+                            </div>
+                            <span className="font-mono-num text-[10px] text-slate-400 truncate w-full text-center">
+                              {point.day}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                    {t('analytics.communitySupportTitle')}
+                  </h4>
+                  <div className="grid grid-cols-3 gap-2 mb-3">
+                    <div className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 text-xs">
+                      <div className="text-[11px] text-slate-500">{t('analytics.totalSupporters')}</div>
+                      <div className="font-mono-num text-base font-bold text-slate-900 dark:text-slate-100">
+                        {communitySupportStats.totalSupporters}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 text-xs">
+                      <div className="text-[11px] text-slate-500">{t('analytics.avgSupporters')}</div>
+                      <div className="font-mono-num text-base font-bold text-slate-900 dark:text-slate-100">
+                        {communitySupportStats.avgSupporters.toFixed(1)}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 p-2.5 text-xs">
+                      <div className="text-[11px] text-slate-500">{t('analytics.totalAffected')}</div>
+                      <div className="font-mono-num text-base font-bold text-slate-900 dark:text-slate-100">
+                        {communitySupportStats.totalAffected}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    {communitySupportStats.topSupported.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 text-xs rounded-lg border border-slate-100 dark:border-slate-800 px-2.5 py-1.5"
+                      >
+                        <span className="truncate font-medium text-slate-800 dark:text-slate-200">
+                          {item.title}
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <PriorityBadge level={item.priority_level} score={item.priority_score} />
+                          <span className="font-mono-num font-bold text-[#286D67] dark:text-[#65CFC6]">
+                            {item.supporter_count}↑
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,6 +1,33 @@
 import { supabase } from './supabase';
 import { isRpcMissingError, type IssueStatus } from './duplicates';
 
+export type PriorityLevel = 'critical' | 'high' | 'medium' | 'low';
+
+export interface PriorityFactorBreakdown {
+  urgency_severity?: { score: number; max: number; urgency: number; severity: number };
+  people_affected?: { score: number; max: number; value: number; cap: number };
+  community_support?: { score: number; max: number; value: number; cap: number };
+  geographic_recurrence?: { score: number; max: number; value: number; radius_meters: number };
+  issue_age?: { score: number; max: number; days: number; cap_days: number };
+  overdue_deadline?: { score: number; max: number; is_overdue: boolean };
+}
+
+export type CommunityFeedFilter =
+  | 'all'
+  | 'nearby'
+  | 'most_supported'
+  | 'recently_reported'
+  | 'recently_updated'
+  | 'high_urgency'
+  | 'resolved';
+
+export type CommunityFeedSort =
+  | 'recent'
+  | 'recently_updated'
+  | 'most_supported'
+  | 'highest_priority'
+  | 'nearby';
+
 export interface MyReportedIssue {
   issue_id: string;
   city_id: string;
@@ -35,8 +62,10 @@ export interface NearbyIssueItem {
   category_id: string;
   department_id: string | null;
   title: string;
+  description_preview?: string | null;
   status: IssueStatus;
   created_at: string;
+  updated_at?: string | null;
   resolved_at: string | null;
   is_individual: boolean;
   latitude: number | null;
@@ -44,11 +73,47 @@ export interface NearbyIssueItem {
   distance_meters: number | null;
   location_name: string | null;
   locality: string | null;
+  urgency?: 1 | 2 | 3;
   supporter_count: number;
   report_count: number;
   total_people_affected: number;
+  priority_score?: number | null;
+  priority_level?: PriorityLevel | null;
+  thumbnail_path?: string | null;
+  thumbnailUrl?: string | null;
   already_supported: boolean;
   is_own_issue: boolean;
+}
+
+export interface CommunityFeedItem {
+  issue_id: string;
+  city_id: string;
+  category_id: string;
+  department_id: string | null;
+  title: string;
+  description_preview: string | null;
+  status: IssueStatus;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+  is_individual: boolean;
+  locality: string | null;
+  location_name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  distance_meters: number | null;
+  urgency: 1 | 2 | 3;
+  supporter_count: number;
+  report_count: number;
+  total_people_affected: number;
+  priority_score: number | null;
+  priority_level: PriorityLevel | null;
+  priority_breakdown: PriorityFactorBreakdown | null;
+  thumbnail_path: string | null;
+  thumbnailUrl?: string | null;
+  already_supported: boolean;
+  is_own_issue: boolean;
+  total_count: number;
 }
 
 export interface CitizenIssueHistoryItem {
@@ -67,6 +132,36 @@ export interface CitizenIssueMediaItem {
   storage_path: string;
   created_at: string;
   signedUrl?: string | null;
+}
+
+export interface CitizenPublicIssueDetail {
+  issue_id: string;
+  city_id: string;
+  category_id: string;
+  department_id: string | null;
+  title: string;
+  description: string | null;
+  status: IssueStatus;
+  created_at: string;
+  updated_at: string | null;
+  verified_at: string | null;
+  resolved_at: string | null;
+  resolution_note: string | null;
+  rejection_reason: string | null;
+  is_individual: boolean;
+  locality: string | null;
+  location_name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  urgency: 1 | 2 | 3;
+  supporter_count: number;
+  report_count: number;
+  total_people_affected: number;
+  priority_score: number | null;
+  priority_level: PriorityLevel | null;
+  priority_breakdown: PriorityFactorBreakdown | null;
+  already_supported: boolean;
+  is_own_issue: boolean;
 }
 
 export interface CitizenCategory {
@@ -93,6 +188,30 @@ export interface CitizenCity {
   bounds_west: number | null;
   bounds_north: number | null;
   bounds_east: number | null;
+}
+
+async function signPermittedPaths(paths: Array<string | null | undefined>): Promise<Map<string, string | null>> {
+  const unique = Array.from(new Set(paths.filter((p): p is string => Boolean(p && p.trim()))));
+  const result = new Map<string, string | null>();
+  if (unique.length === 0) return result;
+
+  const signedPairs = await Promise.all(
+    unique.map(async (storagePath) => {
+      try {
+        const { data } = await supabase.storage
+          .from('issue-media')
+          .createSignedUrl(storagePath, 3600);
+        return [storagePath, data?.signedUrl ?? null] as const;
+      } catch {
+        return [storagePath, null] as const;
+      }
+    })
+  );
+
+  for (const [path, url] of signedPairs) {
+    result.set(path, url);
+  }
+  return result;
 }
 
 export async function fetchCitizenMetadata(): Promise<{
@@ -241,6 +360,193 @@ export async function fetchMyReportedIssues(userId: string): Promise<{
   return { items: fallbackItems, backendReady: false };
 }
 
+export async function fetchCommunityFeed(params: {
+  filter?: CommunityFeedFilter;
+  sort?: CommunityFeedSort;
+  categoryId?: string | null;
+  status?: IssueStatus | null;
+  search?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  radiusMeters?: number;
+  limit?: number;
+  offset?: number;
+}): Promise<{
+  items: CommunityFeedItem[];
+  totalCount: number;
+  hasMore: boolean;
+  backendReady: boolean;
+}> {
+  const limit = Math.min(25, Math.max(1, params.limit ?? 12));
+  const offset = Math.max(0, params.offset ?? 0);
+
+  const { data, error } = await supabase.rpc('get_community_feed', {
+    p_filter: params.filter ?? 'all',
+    p_sort: params.sort ?? 'recent',
+    p_category_id: params.categoryId ?? null,
+    p_status: params.status ?? null,
+    p_search: params.search?.trim() ? params.search.trim() : null,
+    p_latitude: params.latitude ?? null,
+    p_longitude: params.longitude ?? null,
+    p_radius_meters: params.radiusMeters ?? 5000,
+    p_limit: limit,
+    p_offset: offset,
+  });
+
+  if (!error) {
+    const rawList = Array.isArray(data) ? (data as CommunityFeedItem[]) : [];
+    const signedMap = await signPermittedPaths(rawList.map((row) => row.thumbnail_path));
+    const items = rawList.map((row) => ({
+      ...row,
+      thumbnailUrl: row.thumbnail_path ? signedMap.get(row.thumbnail_path) ?? null : null,
+    }));
+    const totalCount = items.length > 0 ? Number(items[0].total_count ?? items.length) : offset;
+    const hasMore = offset + items.length < totalCount;
+    return { items, totalCount, hasMore, backendReady: true };
+  }
+
+  if (!isRpcMissingError(error)) {
+    throw error;
+  }
+
+  // Graceful fallback to issues_public view when migration 00014 is not yet deployed remotely
+  let query = supabase
+    .from('issues_public')
+    .select(
+      'id, city_id, category_id, title, status, latitude, longitude, location_name, locality, created_at, resolved_at, report_count, total_people_affected, is_individual',
+      { count: 'exact' }
+    )
+    .in(
+      'status',
+      params.filter === 'resolved' || params.status === 'resolved'
+        ? ['resolved']
+        : params.status
+          ? [params.status]
+          : ['reported', 'verified', 'assigned', 'in_progress', 'resolved']
+    );
+
+  if (params.categoryId) {
+    query = query.eq('category_id', params.categoryId);
+  }
+  if (params.search?.trim()) {
+    query = query.ilike('title', `%${params.search.trim()}%`);
+  }
+
+  if (params.filter === 'most_supported' || params.sort === 'most_supported') {
+    query = query.order('report_count', { ascending: false }).order('created_at', { ascending: false });
+  } else {
+    query = query.order('created_at', { ascending: false });
+  }
+
+  const { data: pubData, error: pubErr, count } = await query.range(offset, offset + limit - 1);
+  if (pubErr) throw pubErr;
+
+  const fallbackItems: CommunityFeedItem[] = ((pubData ?? []) as Array<Record<string, unknown>>).map((row) => {
+    const isIndiv = Boolean(row.is_individual);
+    const repCount = Number(row.report_count ?? 1);
+    return {
+      issue_id: String(row.id),
+      city_id: String(row.city_id),
+      category_id: String(row.category_id),
+      department_id: null,
+      title: String(row.title ?? ''),
+      description_preview: null,
+      status: row.status as IssueStatus,
+      created_at: String(row.created_at),
+      updated_at: String(row.created_at),
+      resolved_at: (row.resolved_at as string | null) ?? null,
+      is_individual: isIndiv,
+      locality: isIndiv ? null : ((row.locality as string | null) ?? null),
+      location_name: isIndiv ? null : ((row.location_name as string | null) ?? null),
+      latitude: isIndiv ? null : (typeof row.latitude === 'number' ? row.latitude : null),
+      longitude: isIndiv ? null : (typeof row.longitude === 'number' ? row.longitude : null),
+      distance_meters: null,
+      urgency: 2,
+      supporter_count: Math.max(0, repCount - 1),
+      report_count: repCount,
+      total_people_affected: Number(row.total_people_affected ?? 1),
+      priority_score: null,
+      priority_level: null,
+      priority_breakdown: null,
+      thumbnail_path: null,
+      thumbnailUrl: null,
+      already_supported: false,
+      is_own_issue: false,
+      total_count: count ?? 0,
+    };
+  });
+
+  const totalCount = typeof count === 'number' ? count : offset + fallbackItems.length;
+  return {
+    items: fallbackItems,
+    totalCount,
+    hasMore: offset + fallbackItems.length < totalCount,
+    backendReady: false,
+  };
+}
+
+export async function fetchNearbyIssuesFiltered(params: {
+  latitude: number;
+  longitude: number;
+  radiusMeters?: number;
+  categoryId?: string | null;
+  status?: IssueStatus | null;
+  urgency?: 1 | 2 | 3 | null;
+  recentDays?: number | null;
+  limit?: number;
+}): Promise<{ items: NearbyIssueItem[]; backendReady: boolean }> {
+  const { data, error } = await supabase.rpc('get_nearby_issues_v2', {
+    p_latitude: params.latitude,
+    p_longitude: params.longitude,
+    p_radius_meters: params.radiusMeters ?? 3000,
+    p_category_id: params.categoryId ?? null,
+    p_status: params.status ?? null,
+    p_urgency: params.urgency ?? null,
+    p_recent_days: params.recentDays ?? null,
+    p_limit: params.limit ?? 100,
+  });
+
+  if (!error && Array.isArray(data)) {
+    const rawList = data as NearbyIssueItem[];
+    const signedMap = await signPermittedPaths(rawList.map((row) => row.thumbnail_path));
+    return {
+      items: rawList.map((row) => ({
+        ...row,
+        thumbnailUrl: row.thumbnail_path ? signedMap.get(row.thumbnail_path) ?? null : null,
+      })),
+      backendReady: true,
+    };
+  }
+
+  if (error && !isRpcMissingError(error)) {
+    throw error;
+  }
+
+  // Fallback to Phase 4/Portals 4-arg get_nearby_issues or issues_public view
+  const legacyRes = await fetchNearbyIssues({
+    latitude: params.latitude,
+    longitude: params.longitude,
+    radiusMeters: params.radiusMeters,
+    categoryId: params.categoryId,
+  });
+
+  const cutoffMs =
+    params.recentDays && params.recentDays > 0
+      ? Date.now() - params.recentDays * 24 * 60 * 60 * 1000
+      : null;
+
+  const filtered = legacyRes.items.filter((item) => {
+    if (params.status && item.status !== params.status) return false;
+    if (cutoffMs && new Date(item.created_at).getTime() < cutoffMs) return false;
+    return true;
+  });
+
+  return {
+    items: filtered,
+    backendReady: legacyRes.backendReady,
+  };
+}
+
 export async function fetchNearbyIssues(params: {
   latitude: number;
   longitude: number;
@@ -312,8 +618,10 @@ export async function fetchNearbyIssues(params: {
 }
 
 export async function fetchCitizenIssueDetail(issueId: string): Promise<{
+  issue: CitizenPublicIssueDetail | null;
   history: CitizenIssueHistoryItem[];
   media: CitizenIssueMediaItem[];
+  backendReady: boolean;
 }> {
   const { data, error } = await supabase.rpc('get_issue_citizen_detail', {
     p_issue_id: issueId,
@@ -321,42 +629,83 @@ export async function fetchCitizenIssueDetail(issueId: string): Promise<{
 
   if (error) {
     if (isRpcMissingError(error)) {
-      const { data: medData } = await supabase
-        .from('media')
-        .select('id, purpose, media_type, storage_path, created_at')
-        .eq('issue_id', issueId)
-        .order('created_at', { ascending: true });
+      const [{ data: pubIssue, error: pubErr }, { data: medData }] = await Promise.all([
+        supabase
+          .from('issues_public')
+          .select(
+            'id, city_id, category_id, title, status, latitude, longitude, location_name, locality, created_at, resolved_at, report_count, total_people_affected, is_individual'
+          )
+          .eq('id', issueId)
+          .maybeSingle(),
+        supabase
+          .from('media')
+          .select('id, purpose, media_type, storage_path, created_at')
+          .eq('issue_id', issueId)
+          .order('created_at', { ascending: true }),
+      ]);
+
+      if (pubErr) throw pubErr;
 
       const rawMedia = (medData ?? []) as CitizenIssueMediaItem[];
-      const withUrls = await Promise.all(
-        rawMedia.map(async (m) => {
-          const { data: signed } = await supabase.storage
-            .from('issue-media')
-            .createSignedUrl(m.storage_path, 3600);
-          return { ...m, signedUrl: signed?.signedUrl ?? null };
-        })
-      );
-      return { history: [], media: withUrls };
+      const signedMap = await signPermittedPaths(rawMedia.map((m) => m.storage_path));
+      const withUrls = rawMedia.map((m) => ({
+        ...m,
+        signedUrl: signedMap.get(m.storage_path) ?? null,
+      }));
+
+      const fallbackIssue: CitizenPublicIssueDetail | null = pubIssue
+        ? {
+            issue_id: String(pubIssue.id),
+            city_id: String(pubIssue.city_id),
+            category_id: String(pubIssue.category_id),
+            department_id: null,
+            title: String(pubIssue.title ?? ''),
+            description: null,
+            status: pubIssue.status as IssueStatus,
+            created_at: String(pubIssue.created_at),
+            updated_at: null,
+            verified_at: null,
+            resolved_at: (pubIssue.resolved_at as string | null) ?? null,
+            resolution_note: null,
+            rejection_reason: null,
+            is_individual: Boolean(pubIssue.is_individual),
+            locality: Boolean(pubIssue.is_individual) ? null : ((pubIssue.locality as string | null) ?? null),
+            location_name: Boolean(pubIssue.is_individual) ? null : ((pubIssue.location_name as string | null) ?? null),
+            latitude: typeof pubIssue.latitude === 'number' ? pubIssue.latitude : null,
+            longitude: typeof pubIssue.longitude === 'number' ? pubIssue.longitude : null,
+            urgency: 2,
+            supporter_count: Math.max(0, Number(pubIssue.report_count ?? 1) - 1),
+            report_count: Number(pubIssue.report_count ?? 1),
+            total_people_affected: Number(pubIssue.total_people_affected ?? 1),
+            priority_score: null,
+            priority_level: null,
+            priority_breakdown: null,
+            already_supported: false,
+            is_own_issue: false,
+          }
+        : null;
+
+      return { issue: fallbackIssue, history: [], media: withUrls, backendReady: false };
     }
     throw error;
   }
 
   const parsed = (data ?? {}) as {
+    issue?: CitizenPublicIssueDetail | null;
     status_history?: CitizenIssueHistoryItem[];
     media?: CitizenIssueMediaItem[];
   };
   const mediaList = Array.isArray(parsed.media) ? parsed.media : [];
-  const withUrls = await Promise.all(
-    mediaList.map(async (m) => {
-      const { data: signed } = await supabase.storage
-        .from('issue-media')
-        .createSignedUrl(m.storage_path, 3600);
-      return { ...m, signedUrl: signed?.signedUrl ?? null };
-    })
-  );
+  const signedMap = await signPermittedPaths(mediaList.map((m) => m.storage_path));
+  const withUrls = mediaList.map((m) => ({
+    ...m,
+    signedUrl: signedMap.get(m.storage_path) ?? null,
+  }));
 
   return {
+    issue: parsed.issue ?? null,
     history: Array.isArray(parsed.status_history) ? parsed.status_history : [],
     media: withUrls,
+    backendReady: true,
   };
 }

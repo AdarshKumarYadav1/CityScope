@@ -10,8 +10,9 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuthorityData } from '../../context/AuthorityContext';
-import { formatDateTime, getLocalizedName } from '../../lib/format';
-import { SeverityMeter, StatusBadge } from '../../components/ui/Badges';
+import { formatDateTime, formatRelativePending, getLocalizedName } from '../../lib/format';
+import { PriorityBadge, SeverityMeter, StatusBadge } from '../../components/ui/Badges';
+import { PriorityBreakdownPanel } from '../../components/ui/PriorityBreakdownPanel';
 import { EmptyState } from '../../components/ui/States';
 import type {
   AuthorityIssueReportSummary,
@@ -169,6 +170,7 @@ export function AuthorityIssueDetailPage() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <PriorityBadge level={issue.priority_level} score={issue.priority_score} />
           <StatusBadge status={issue.status} />
           {issue.isOverdue && (
             <span className="rounded-lg bg-[#FBE4DF] border border-[#E88D75] px-2 py-0.5 text-xs font-bold text-[#963626] dark:bg-[#40211D] dark:border-[#8C4537] dark:text-[#F2A694]">
@@ -248,8 +250,25 @@ export function AuthorityIssueDetailPage() {
               <div className="rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#F7F2E6]/50 dark:bg-[#242E2B]/60 p-3">
                 <div className="text-[#6E7D78] dark:text-[#97A6A0] mb-1">{t('issues.detail.severity')}</div>
                 <SeverityMeter value={issue.effective_severity} />
+                <div className="text-[11px] text-[#52615D] dark:text-[#CBD4CE] mt-1.5">
+                  {t('authority.issueAgeLabel')}:{' '}
+                  <span className="font-mono-num font-bold text-[#303D3A] dark:text-[#F4EFE3]">
+                    {formatRelativePending(issue.created_at, issue.resolved_at, lang)}
+                  </span>{' '}
+                  • {t('issues.supportersLabel', { count: issue.supporter_count })}
+                </div>
               </div>
             </div>
+          </section>
+
+          {/* Explainable Server Priority Breakdown (Read-Only for Authority) */}
+          <section className="rounded-2xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#FFFDF8] dark:bg-[#1B2321] p-5">
+            <PriorityBreakdownPanel
+              score={issue.priority_score}
+              level={issue.priority_level}
+              breakdown={issue.priority_breakdown}
+              readOnlyNotice={t('authority.priorityReadOnlyNotice')}
+            />
           </section>
 
           {/* Media */}

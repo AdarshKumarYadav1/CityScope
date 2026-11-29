@@ -10,6 +10,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { parsePostgisPoint } from '../lib/geo';
+import { compareByPriorityQueue } from '../lib/priority';
 import { isRpcMissingError, uploadResolutionPhoto } from '../lib/rpcHelpers';
 import type {
   AuthorityAssignmentRow,
@@ -19,6 +20,8 @@ import type {
   DepartmentRow,
   IssueStatus,
   MediaRow,
+  PriorityBreakdown,
+  PriorityLevel,
   StatusHistoryRow,
 } from '../types/database';
 
@@ -39,6 +42,7 @@ export interface AuthorityScopedIssue {
   rejection_reason: string | null;
   resolution_note: string | null;
   created_at: string;
+  updated_at: string;
   verified_at: string | null;
   assigned_at: string | null;
   in_progress_at: string | null;
@@ -48,8 +52,12 @@ export interface AuthorityScopedIssue {
   report_count: number;
   supporter_count: number;
   total_people_affected: number;
+  orig_urgency: number;
   avg_urgency: number | null;
   original_description: string | null;
+  priority_score: number | null;
+  priority_level: PriorityLevel | null;
+  priority_breakdown: PriorityBreakdown | null;
   isOverdue: boolean;
 }
 
@@ -73,6 +81,7 @@ interface AuthorityContextValue {
   loading: boolean;
   error: string | null;
   backendReady: boolean;
+  priorityBackendReady: boolean;
   refreshAll: () => Promise<void>;
   getPermissionsForIssue: (issue: AuthorityScopedIssue) => AuthorityIssuePermissions;
   fetchIssueReports: (issueId: string) => Promise<AuthorityIssueReportSummary[]>;
@@ -97,12 +106,16 @@ interface AuthorityRpcRow {
   title: string;
   status: IssueStatus;
   severity_override: number | null;
-  location: unknown;
+  effective_severity?: number;
+  location?: unknown;
+  latitude?: number | null;
+  longitude?: number | null;
   location_name: string | null;
   locality: string | null;
   rejection_reason: string | null;
   resolution_note: string | null;
   created_at: string;
+  updated_at?: string | null;
   verified_at: string | null;
   assigned_at: string | null;
   in_progress_at: string | null;
@@ -111,8 +124,13 @@ interface AuthorityRpcRow {
   report_count: number;
   supporter_count: number;
   total_people_affected: number;
+  orig_urgency?: number | null;
   avg_urgency: number | null;
   original_description: string | null;
+  priority_score?: number | null;
+  priority_level?: PriorityLevel | null;
+  is_overdue?: boolean;
+  priority_breakdown?: PriorityBreakdown | null;
 }
 
 const OVERDUE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -131,6 +149,7 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [backendReady, setBackendReady] = useState(true);
+  const [priorityBackendReady, setPriorityBackendReady] = useState(true);
 
   const refreshAll = useCallback(async () => {
     if (!session || profile?.role !== 'authority') {
@@ -142,13 +161,23 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     try {
-      const rpcPromise =
-        typeof supabase.rpc === 'function'
-          ? supabase.rpc('authority_list_issues')
-          : Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'RPC unavailable' } });
+      const fetchIssuesRpc = async () => {
+        if (typeof supabase.rpc !== 'function') {
+          return { data: null, error: { code: 'PGRST202', message: 'RPC unavailable' }, hasPriority: false };
+        }
+        const priorityRes = await supabase.rpc('authority_list_priority_issues');
+        if (!priorityRes.error && Array.isArray(priorityRes.data)) {
+          return { ...priorityRes, hasPriority: true };
+        }
+        if (priorityRes.error && !isRpcMissingError(priorityRes.error)) {
+          return { ...priorityRes, hasPriority: true };
+        }
+        const legacyRes = await supabase.rpc('authority_list_issues');
+        return { ...legacyRes, hasPriority: false };
+      };
 
       const [rpcRes, catRes, deptRes, cityRes, settingsRes] = await Promise.all([
-        rpcPromise,
+        fetchIssuesRpc(),
         supabase.from('categories').select('*').order('sort_order', { ascending: true }),
         supabase.from('departments').select('*').order('name_en', { ascending: true }),
         supabase.from('cities').select('*').order('name_en', { ascending: true }),
@@ -157,6 +186,8 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
           .select('key, value')
           .in('key', ['map_tile_url', 'map_tile_attribution']),
       ]);
+
+      setPriorityBackendReady(Boolean(rpcRes.hasPriority));
 
       if (rpcRes.error) {
         if (isRpcMissingError(rpcRes.error)) {
@@ -208,43 +239,57 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
   const issues = useMemo<AuthorityScopedIssue[]>(() => {
     const catMap = new Map(categories.map((c) => [c.id, c]));
     const now = Date.now();
-    return rawIssues.map((row) => {
-      const coords = parsePostgisPoint(row.location);
-      const cat = catMap.get(row.category_id);
-      const activeOpen = row.status !== 'resolved' && row.status !== 'rejected';
-      const duePassed = row.due_at ? new Date(row.due_at).getTime() < now : false;
-      const agePassed = now - new Date(row.created_at).getTime() > OVERDUE_MS;
-      return {
-        id: row.issue_id,
-        city_id: row.city_id,
-        category_id: row.category_id,
-        department_id: row.department_id,
-        assigned_to: row.assigned_to,
-        title: row.title,
-        status: row.status,
-        severity_override: row.severity_override,
-        effective_severity: row.severity_override ?? cat?.default_severity ?? 3,
-        latitude: coords?.latitude ?? null,
-        longitude: coords?.longitude ?? null,
-        location_name: row.location_name,
-        locality: row.locality,
-        rejection_reason: row.rejection_reason,
-        resolution_note: row.resolution_note,
-        created_at: row.created_at,
-        verified_at: row.verified_at,
-        assigned_at: row.assigned_at,
-        in_progress_at: row.in_progress_at,
-        resolved_at: row.resolved_at,
-        due_at: row.due_at,
-        is_demo: false,
-        report_count: Number(row.report_count ?? 0),
-        supporter_count: Number(row.supporter_count ?? 0),
-        total_people_affected: Number(row.total_people_affected ?? 0),
-        avg_urgency: row.avg_urgency !== null ? Number(row.avg_urgency) : null,
-        original_description: row.original_description,
-        isOverdue: activeOpen && (duePassed || agePassed),
-      };
-    });
+    return rawIssues
+      .map((row) => {
+        const coords =
+          typeof row.latitude === 'number' && typeof row.longitude === 'number'
+            ? { latitude: row.latitude, longitude: row.longitude }
+            : parsePostgisPoint(row.location);
+        const cat = catMap.get(row.category_id);
+        const activeOpen = row.status !== 'resolved' && row.status !== 'rejected';
+        const duePassed = row.due_at ? new Date(row.due_at).getTime() < now : false;
+        const agePassed = now - new Date(row.created_at).getTime() > OVERDUE_MS;
+        return {
+          id: row.issue_id,
+          city_id: row.city_id,
+          category_id: row.category_id,
+          department_id: row.department_id,
+          assigned_to: row.assigned_to,
+          title: row.title,
+          status: row.status,
+          severity_override: row.severity_override,
+          effective_severity: row.effective_severity ?? row.severity_override ?? cat?.default_severity ?? 3,
+          latitude: coords?.latitude ?? null,
+          longitude: coords?.longitude ?? null,
+          location_name: row.location_name,
+          locality: row.locality,
+          rejection_reason: row.rejection_reason,
+          resolution_note: row.resolution_note,
+          created_at: row.created_at,
+          updated_at: row.updated_at || row.resolved_at || row.in_progress_at || row.assigned_at || row.verified_at || row.created_at,
+          verified_at: row.verified_at,
+          assigned_at: row.assigned_at,
+          in_progress_at: row.in_progress_at,
+          resolved_at: row.resolved_at,
+          due_at: row.due_at,
+          is_demo: false,
+          report_count: Number(row.report_count ?? 0),
+          supporter_count: Number(row.supporter_count ?? 0),
+          total_people_affected: Number(row.total_people_affected ?? 0),
+          orig_urgency: Number(row.orig_urgency ?? Math.round(row.avg_urgency ?? 2)),
+          avg_urgency: row.avg_urgency !== null ? Number(row.avg_urgency) : null,
+          original_description: row.original_description,
+          priority_score:
+            typeof row.priority_score === 'number' ? Number(row.priority_score) : null,
+          priority_level: row.priority_level ?? null,
+          priority_breakdown: row.priority_breakdown ?? null,
+          isOverdue:
+            typeof row.is_overdue === 'boolean'
+              ? row.is_overdue
+              : activeOpen && (duePassed || agePassed),
+        };
+      })
+      .sort(compareByPriorityQueue);
   }, [rawIssues, categories]);
 
   const getPermissionsForIssue = useCallback(
@@ -351,6 +396,7 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
         loading,
         error,
         backendReady,
+        priorityBackendReady,
         refreshAll,
         getPermissionsForIssue,
         fetchIssueReports,

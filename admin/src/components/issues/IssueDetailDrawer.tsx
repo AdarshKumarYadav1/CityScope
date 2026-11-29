@@ -17,6 +17,7 @@ import { useCityScopeData } from '../../context/CityScopeDataContext';
 import { BACKEND_CAPABILITIES } from '../../lib/capabilities';
 import { formatDateTime, getLocalizedName } from '../../lib/format';
 import { PriorityBadge, SeverityMeter, StatusBadge } from '../ui/Badges';
+import { PriorityBreakdownPanel } from '../ui/PriorityBreakdownPanel';
 import type { EnrichedIssue, IssueStatus, LanguageCode } from '../../types/database';
 
 const WORKFLOW_STEPS: IssueStatus[] = [
@@ -418,6 +419,14 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                   {issue.avg_urgency !== null ? `${issue.avg_urgency.toFixed(1)}/3` : '—'}
                 </div>
               </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100">
+              <PriorityBreakdownPanel
+                score={issue.priority_score}
+                level={issue.priority_level}
+                breakdown={issue.priority_breakdown}
+              />
             </div>
           </section>
 

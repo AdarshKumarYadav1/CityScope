@@ -26,6 +26,8 @@ import type {
   MediaLimitsSetting,
   PriorityCapsSetting,
   PriorityLevelsSetting,
+  PriorityScoringCapsSetting,
+  PriorityScoringWeightsSetting,
   PriorityWeightsSetting,
   ReportLimitsSetting,
 } from '../types/database';
@@ -45,7 +47,16 @@ function readNumSetting(raw: unknown, fallback: number): number {
 export function SettingsPage() {
   const { t, i18n } = useTranslation();
   const lang: LanguageCode = i18n.language === 'hi' ? 'hi' : 'en';
-  const { settingsMap, categories, departments, cities, loading, refreshAll, error } = useCityScopeData();
+  const {
+    settingsMap,
+    categories,
+    departments,
+    cities,
+    loading,
+    refreshAll,
+    updatePriorityScoringConfig,
+    error,
+  } = useCityScopeData();
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('priority');
   const [saving, setSaving] = useState(false);
@@ -69,7 +80,22 @@ export function SettingsPage() {
   const [levels, setLevels] = useState<PriorityLevelsSetting>({
     critical: 75,
     high: 50,
-    medium: 25,
+    medium: 30,
+  });
+  const [scoringWeights, setScoringWeights] = useState<PriorityScoringWeightsSetting>({
+    urgency_severity: 25,
+    people_affected: 20,
+    community_support: 20,
+    issue_age: 15,
+    overdue_deadline: 10,
+    geographic_recurrence: 10,
+  });
+  const [scoringCaps, setScoringCaps] = useState<PriorityScoringCapsSetting>({
+    people_affected: 100,
+    supporters: 20,
+    age_days: 30,
+    recurrence_radius_meters: 500,
+    recurrence_count: 5,
   });
 
   // Tab 2: Detection & Map
@@ -136,6 +162,18 @@ export function SettingsPage() {
     );
     setCaps(readJsonSetting<PriorityCapsSetting>(settingsMap.priority_caps?.value, caps));
     setLevels(readJsonSetting<PriorityLevelsSetting>(settingsMap.priority_levels?.value, levels));
+    setScoringWeights(
+      readJsonSetting<PriorityScoringWeightsSetting>(
+        settingsMap.priority_scoring_weights?.value,
+        scoringWeights
+      )
+    );
+    setScoringCaps(
+      readJsonSetting<PriorityScoringCapsSetting>(
+        settingsMap.priority_scoring_caps?.value,
+        scoringCaps
+      )
+    );
 
     setDupRadius(readNumSetting(settingsMap.duplicate_radius_meters?.value, 100));
     setDupSimilarity(readNumSetting(settingsMap.duplicate_text_similarity_min?.value, 0.3));
@@ -175,6 +213,47 @@ export function SettingsPage() {
       .update({ value, updated_at: new Date().toISOString() })
       .eq('key', key);
     if (upsertErr) throw new Error(upsertErr.message);
+  }
+
+  const scoringSum =
+    scoringWeights.urgency_severity +
+    scoringWeights.people_affected +
+    scoringWeights.community_support +
+    scoringWeights.issue_age +
+    scoringWeights.overdue_deadline +
+    scoringWeights.geographic_recurrence;
+
+  async function handleSaveScoringConfig(e: FormEvent) {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (Math.abs(scoringSum - 100) > 0.01) {
+      setFeedback({
+        type: 'error',
+        message: t('settings.scoringSumError', { sum: scoringSum.toFixed(1) }),
+      });
+      return;
+    }
+    if (!(levels.critical <= 100 && levels.critical > levels.high && levels.high > levels.medium && levels.medium > 0)) {
+      setFeedback({ type: 'error', message: t('settings.levelsOrderError') });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await updatePriorityScoringConfig({
+        weights: scoringWeights,
+        caps: scoringCaps,
+        levels,
+      });
+      if (!res.ok) {
+        setFeedback({ type: 'error', message: res.error || t('settings.saveError') });
+      } else {
+        setFeedback({ type: 'success', message: t('settings.scoringSaveSuccess') });
+      }
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleSavePrioritySettings(e: FormEvent) {
@@ -532,7 +611,171 @@ export function SettingsPage() {
 
       {/* TAB 1: Priority Weights, Caps, Thresholds */}
       {!(loading && Object.keys(settingsMap).length === 0) && activeTab === 'priority' && (
-        <form onSubmit={handleSavePrioritySettings} noValidate className="space-y-5">
+        <div className="space-y-6">
+          <form onSubmit={handleSaveScoringConfig} noValidate className="space-y-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    {t('settings.scoringTitle')}
+                  </h3>
+                  <p className="text-xs text-slate-500">{t('settings.scoringSubtitle')}</p>
+                </div>
+                <span
+                  className={`font-mono-num rounded-md px-2.5 py-1 text-xs font-semibold ${
+                    Math.abs(scoringSum - 100) <= 0.01
+                      ? 'bg-[#DCEFE4] text-[#1D5C48] border border-[#9CD0B4]'
+                      : 'bg-red-50 text-red-700 border border-red-200'
+                  }`}
+                >
+                  {t('settings.scoringSumLabel', { sum: scoringSum.toFixed(1) })}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {(
+                  [
+                    ['urgency_severity', 'settings.scoringFields.urgencySeverity'],
+                    ['people_affected', 'settings.scoringFields.peopleAffected'],
+                    ['community_support', 'settings.scoringFields.communitySupport'],
+                    ['issue_age', 'settings.scoringFields.issueAge'],
+                    ['overdue_deadline', 'settings.scoringFields.overdueDeadline'],
+                    ['geographic_recurrence', 'settings.scoringFields.geographicRecurrence'],
+                  ] as const
+                ).map(([field, labelKey]) => (
+                  <div key={field}>
+                    <label
+                      htmlFor={`scoring-${field}`}
+                      className="block text-xs font-medium text-slate-700 mb-1"
+                    >
+                      {t(labelKey)}
+                    </label>
+                    <input
+                      id={`scoring-${field}`}
+                      type="number"
+                      step="1"
+                      min="0"
+                      max="100"
+                      value={scoringWeights[field]}
+                      onChange={(e) =>
+                        setScoringWeights((prev) => ({
+                          ...prev,
+                          [field]: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="font-mono-num w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#286D67] focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-100">
+                <div>
+                  <label htmlFor="scap-people" className="block text-[11px] font-medium text-slate-700 mb-1">
+                    {t('settings.fields.peopleCap')}
+                  </label>
+                  <input
+                    id="scap-people"
+                    type="number"
+                    min="1"
+                    value={scoringCaps.people_affected}
+                    onChange={(e) =>
+                      setScoringCaps((p) => ({
+                        ...p,
+                        people_affected: Math.max(1, Number(e.target.value) || 1),
+                      }))
+                    }
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="scap-supporters" className="block text-[11px] font-medium text-slate-700 mb-1">
+                    {t('settings.scoringFields.supportersCap')}
+                  </label>
+                  <input
+                    id="scap-supporters"
+                    type="number"
+                    min="1"
+                    value={scoringCaps.supporters}
+                    onChange={(e) =>
+                      setScoringCaps((p) => ({
+                        ...p,
+                        supporters: Math.max(1, Number(e.target.value) || 1),
+                      }))
+                    }
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="scap-age" className="block text-[11px] font-medium text-slate-700 mb-1">
+                    {t('settings.fields.daysCap')}
+                  </label>
+                  <input
+                    id="scap-age"
+                    type="number"
+                    min="1"
+                    value={scoringCaps.age_days}
+                    onChange={(e) =>
+                      setScoringCaps((p) => ({
+                        ...p,
+                        age_days: Math.max(1, Number(e.target.value) || 1),
+                      }))
+                    }
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="scap-rec-radius" className="block text-[11px] font-medium text-slate-700 mb-1">
+                    {t('settings.scoringFields.recurrenceRadius')}
+                  </label>
+                  <input
+                    id="scap-rec-radius"
+                    type="number"
+                    min="50"
+                    max="5000"
+                    value={scoringCaps.recurrence_radius_meters}
+                    onChange={(e) =>
+                      setScoringCaps((p) => ({
+                        ...p,
+                        recurrence_radius_meters: Math.max(50, Number(e.target.value) || 500),
+                      }))
+                    }
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="scap-rec-cnt" className="block text-[11px] font-medium text-slate-700 mb-1">
+                    {t('settings.scoringFields.recurrenceCap')}
+                  </label>
+                  <input
+                    id="scap-rec-cnt"
+                    type="number"
+                    min="1"
+                    value={scoringCaps.recurrence_count}
+                    onChange={(e) =>
+                      setScoringCaps((p) => ({
+                        ...p,
+                        recurrence_count: Math.max(1, Number(e.target.value) || 1),
+                      }))
+                    }
+                    className="font-mono-num w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-lg bg-[#286D67] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5752] disabled:opacity-50 transition cursor-pointer"
+                >
+                  {saving ? t('common.saving') : t('settings.saveScoringModel')}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <form onSubmit={handleSavePrioritySettings} noValidate className="space-y-5">
           <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -717,6 +960,7 @@ export function SettingsPage() {
             </button>
           </div>
         </form>
+        </div>
       )}
 
       {/* TAB 2: Duplicate Detection, Clustering & Map Config */}

@@ -14,6 +14,15 @@ export type MediaPurpose = 'report' | 'resolution';
 export type MediaType = 'photo' | 'video';
 export type PriorityLevel = 'critical' | 'high' | 'medium' | 'low';
 
+export interface PriorityBreakdown {
+  urgency_severity?: { score: number; max: number; urgency: number; severity: number };
+  people_affected?: { score: number; max: number; value: number; cap: number };
+  community_support?: { score: number; max: number; value: number; cap: number };
+  geographic_recurrence?: { score: number; max: number; value: number; radius_meters: number };
+  issue_age?: { score: number; max: number; days: number; cap_days: number };
+  overdue_deadline?: { score: number; max: number; is_overdue: boolean };
+}
+
 export interface CityRow {
   id: string;
   name_en: string;
@@ -112,6 +121,7 @@ export interface IssueRow {
   assigned_at?: string | null;
   in_progress_at?: string | null;
   due_at?: string | null;
+  updated_at?: string;
   rejection_reason: string | null;
   resolution_note: string | null;
   created_by: string;
@@ -201,16 +211,37 @@ export interface EnrichedIssue {
   resolution_note: string | null;
   created_by: string;
   created_at: string;
+  updated_at?: string;
   verified_at: string | null;
   resolved_at: string | null;
   is_demo: boolean;
   report_count: number;
   supporter_count: number;
   total_people_affected: number;
+  orig_urgency?: number | null;
   avg_urgency: number | null;
   original_description: string | null;
   priority_score: number | null;
   priority_level: PriorityLevel | null;
+  is_overdue?: boolean;
+  priority_breakdown?: PriorityBreakdown | null;
+}
+
+export interface PriorityScoringWeightsSetting {
+  urgency_severity: number;
+  people_affected: number;
+  community_support: number;
+  issue_age: number;
+  overdue_deadline: number;
+  geographic_recurrence: number;
+}
+
+export interface PriorityScoringCapsSetting {
+  people_affected: number;
+  supporters: number;
+  age_days: number;
+  recurrence_radius_meters: number;
+  recurrence_count: number;
 }
 
 export interface PriorityWeightsSetting {

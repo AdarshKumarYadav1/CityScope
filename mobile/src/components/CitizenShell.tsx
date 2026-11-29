@@ -5,21 +5,32 @@ import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Screen } from './ui';
 
-export type CitizenNavRoute = 'Home' | 'Report' | 'MyReports' | 'Nearby' | 'Profile';
+export type CitizenNavRoute =
+  | 'Home'
+  | 'Community'
+  | 'Report'
+  | 'MyReports'
+  | 'Nearby'
+  | 'IssueDetail'
+  | 'Profile';
 
 interface CitizenShellProps {
   activeRoute: CitizenNavRoute;
-  onNavigate: (route: CitizenNavRoute) => void;
+  onNavigate: (route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Profile') => void;
   title?: string;
   children: ReactNode;
   scroll?: boolean;
 }
 
-const NAV_ITEMS: Array<{ route: CitizenNavRoute; labelKey: string }> = [
+const NAV_ITEMS: Array<{
+  route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Profile';
+  labelKey: string;
+}> = [
   { route: 'Home', labelKey: 'home.navDashboard' },
+  { route: 'Community', labelKey: 'home.navCommunity' },
+  { route: 'Nearby', labelKey: 'home.navNearby' },
   { route: 'Report', labelKey: 'home.navReport' },
   { route: 'MyReports', labelKey: 'home.navMyReports' },
-  { route: 'Nearby', labelKey: 'home.navNearby' },
   { route: 'Profile', labelKey: 'home.navProfile' },
 ];
 

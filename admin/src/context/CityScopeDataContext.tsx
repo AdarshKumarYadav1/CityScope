@@ -26,12 +26,27 @@ import type {
   IssueRow,
   MediaRow,
   NotificationRow,
+  PriorityBreakdown,
+  PriorityLevel,
+  PriorityLevelsSetting,
+  PriorityScoringCapsSetting,
+  PriorityScoringWeightsSetting,
   ProfileRow,
   ReportRow,
   SettingRow,
   StatusHistoryRow,
   UserRole,
 } from '../types/database';
+
+interface AdminPriorityRpcRow {
+  issue_id: string;
+  priority_score: number;
+  priority_level: PriorityLevel;
+  is_overdue: boolean;
+  priority_breakdown: PriorityBreakdown | null;
+  orig_urgency?: number | null;
+  updated_at?: string | null;
+}
 
 export type WorkflowAction = 'verify' | 'assign' | 'start_progress' | 'resolve' | 'reject' | 'reopen';
 
@@ -63,6 +78,7 @@ interface CityScopeDataValue {
   realtimeConnected: boolean;
   workflowRpcAvailable: boolean;
   adminBackendReady: boolean;
+  priorityBackendReady: boolean;
   activeCityId: string;
   setActiveCityId: (cityId: string) => void;
   globalSearch: string;
@@ -70,6 +86,11 @@ interface CityScopeDataValue {
   loading: boolean;
   error: string | null;
   refreshAll: () => Promise<void>;
+  updatePriorityScoringConfig: (params: {
+    weights: PriorityScoringWeightsSetting;
+    caps: PriorityScoringCapsSetting;
+    levels: PriorityLevelsSetting;
+  }) => Promise<{ ok: boolean; error?: string }>;
   updateIssueAttributes: (
     issueId: string,
     patch: { department_id?: string | null; severity_override?: number | null }
@@ -142,6 +163,10 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
   const [adminBackendReady, setAdminBackendReady] = useState<boolean>(
     () => typeof supabase.rpc === 'function'
   );
+  const [priorityBackendReady, setPriorityBackendReady] = useState<boolean>(false);
+  const [priorityByIssueId, setPriorityByIssueId] = useState<Record<string, AdminPriorityRpcRow>>(
+    {}
+  );
 
   const [activeCityId, setActiveCityId] = useState<string>('all');
   const [globalSearch, setGlobalSearch] = useState<string>('');
@@ -193,6 +218,11 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
           ? supabase.rpc('admin_list_accounts')
           : Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'No rpc' } });
 
+      const priorityPromise =
+        typeof supabase.rpc === 'function'
+          ? supabase.rpc('admin_list_issues_with_priority')
+          : Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'No rpc' } });
+
       const [
         citiesRes,
         categoriesRes,
@@ -207,6 +237,7 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         assignRes,
         auditRes,
         accountsRes,
+        priorityRes,
       ] = await Promise.all([
         supabase.from('cities').select('*').order('name_en', { ascending: true }),
         supabase.from('categories').select('*').order('sort_order', { ascending: true }),
@@ -225,6 +256,7 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         assignmentsPromise,
         auditPromise,
         accountsPromise,
+        priorityPromise,
       ]);
 
       const firstErr =
@@ -282,6 +314,18 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         setAuditLogs((auditRes.data ?? []) as AuditLogRow[]);
       } else {
         setAuditLogs([]);
+      }
+
+      if (!priorityRes.error && Array.isArray(priorityRes.data)) {
+        const prioMap: Record<string, AdminPriorityRpcRow> = {};
+        for (const row of priorityRes.data as AdminPriorityRpcRow[]) {
+          prioMap[row.issue_id] = row;
+        }
+        setPriorityByIssueId(prioMap);
+        setPriorityBackendReady(true);
+      } else {
+        setPriorityByIssueId({});
+        setPriorityBackendReady(false);
       }
 
       if (!accountsRes.error && Array.isArray(accountsRes.data)) {
@@ -401,6 +445,8 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
       const originalReport =
         issueReports.find((r) => r.kind === 'original') ?? issueReports[0] ?? null;
 
+      const prio = priorityByIssueId[issue.id];
+
       return {
         id: issue.id,
         city_id: issue.city_id,
@@ -422,19 +468,24 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         resolution_note: issue.resolution_note,
         created_by: issue.created_by,
         created_at: issue.created_at,
+        updated_at: prio?.updated_at ?? issue.updated_at ?? issue.created_at,
         verified_at: issue.verified_at,
         resolved_at: issue.resolved_at,
         is_demo: issue.is_demo,
         report_count: reportCount,
         supporter_count: supporterCount,
         total_people_affected: totalPeopleAffected,
+        orig_urgency: prio?.orig_urgency ?? originalReport?.urgency ?? null,
         avg_urgency: avgUrgency,
         original_description: originalReport?.description ?? null,
-        priority_score: null,
-        priority_level: null,
+        priority_score:
+          prio && typeof prio.priority_score === 'number' ? Number(prio.priority_score) : null,
+        priority_level: prio?.priority_level ?? null,
+        is_overdue: prio?.is_overdue ?? false,
+        priority_breakdown: prio?.priority_breakdown ?? null,
       };
     });
-  }, [rawIssues, categories, reports]);
+  }, [rawIssues, categories, reports, priorityByIssueId]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.read_at).length,
@@ -776,6 +827,29 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
     }
   }, [notifications, profile]);
 
+  const updatePriorityScoringConfig = useCallback(
+    async (params: {
+      weights: PriorityScoringWeightsSetting;
+      caps: PriorityScoringCapsSetting;
+      levels: PriorityLevelsSetting;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      if (typeof supabase.rpc !== 'function') {
+        return { ok: false, error: 'RPC unavailable.' };
+      }
+      const { error: rpcErr } = await supabase.rpc('admin_update_priority_config', {
+        p_weights: params.weights,
+        p_caps: params.caps,
+        p_levels: params.levels,
+      });
+      if (rpcErr) {
+        return { ok: false, error: rpcErr.message };
+      }
+      await refreshAll();
+      return { ok: true };
+    },
+    [refreshAll]
+  );
+
   const getSignedMediaUrl = useCallback(async (storagePath: string): Promise<string | null> => {
     try {
       const { data, error: signErr } = await supabase.storage
@@ -808,6 +882,7 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         realtimeConnected,
         workflowRpcAvailable,
         adminBackendReady,
+        priorityBackendReady,
         activeCityId,
         setActiveCityId,
         globalSearch,
@@ -821,6 +896,7 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         updateAccount,
         upsertAuthorityAssignment,
         provisionAuthority,
+        updatePriorityScoringConfig,
         markNotificationRead,
         markAllNotificationsRead,
         getSignedMediaUrl,

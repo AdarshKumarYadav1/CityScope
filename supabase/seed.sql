@@ -97,8 +97,18 @@ values
   ),
   (
     'priority_levels',
-    '{"critical": 75, "high": 50, "medium": 25}'::jsonb,
-    'Minimum priority score thresholds for each priority level'
+    '{"critical": 75, "high": 50, "medium": 30}'::jsonb,
+    'Minimum priority score thresholds (0-29 Low, 30-49 Medium, 50-74 High, 75-100 Critical)'
+  ),
+  (
+    'priority_scoring_weights',
+    '{"urgency_severity": 25, "people_affected": 20, "community_support": 20, "issue_age": 15, "overdue_deadline": 10, "geographic_recurrence": 10}'::jsonb,
+    'Phase 5 server-side priority scoring factor weights (must sum to 100)'
+  ),
+  (
+    'priority_scoring_caps',
+    '{"people_affected": 100, "supporters": 20, "age_days": 30, "recurrence_radius_meters": 500, "recurrence_count": 5}'::jsonb,
+    'Caps and spatial recurrence parameters for Phase 5 priority scoring'
   ),
   (
     'duplicate_radius_meters',

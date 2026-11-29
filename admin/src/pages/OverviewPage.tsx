@@ -18,13 +18,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCityScopeData } from '../context/CityScopeDataContext';
-import { BACKEND_CAPABILITIES } from '../lib/capabilities';
 import {
   formatDateTime,
   formatRelativePending,
   getDaysPending,
   getLocalizedName,
 } from '../lib/format';
+import { compareByPriorityQueue } from '../lib/priority';
 import { PriorityBadge, SeverityMeter, StatusBadge } from '../components/ui/Badges';
 import { CardGridSkeleton, EmptyState, ErrorBanner, TableSkeleton } from '../components/ui/States';
 import { LeafletIssueMap } from '../components/map/LeafletIssueMap';
@@ -36,9 +36,16 @@ import type {
   EnrichedIssue,
   IssueStatus,
   LanguageCode,
+  PriorityLevel,
 } from '../types/database';
 
-type SortKey = 'created_desc' | 'reports_desc' | 'affected_desc' | 'severity_desc' | 'oldest_first';
+type SortKey =
+  | 'priority_desc'
+  | 'created_desc'
+  | 'reports_desc'
+  | 'affected_desc'
+  | 'severity_desc'
+  | 'oldest_first';
 
 const PAGE_SIZE = 8;
 
@@ -58,6 +65,7 @@ export function OverviewPage() {
     activeCityId,
     setActiveCityId,
     globalSearch,
+    priorityBackendReady,
     loading,
     error,
     refreshAll,
@@ -66,7 +74,8 @@ export function OverviewPage() {
   const [localSearch, setLocalSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('reports_desc');
+  const [priorityFilter, setPriorityFilter] = useState<'all' | PriorityLevel>('all');
+  const [sortBy, setSortBy] = useState<SortKey>('priority_desc');
   const [page, setPage] = useState(1);
   const [mapCategoryFilter, setMapCategoryFilter] = useState<string>('all');
   const [selectedIssue, setSelectedIssue] = useState<EnrichedIssue | null>(null);
@@ -104,8 +113,20 @@ export function OverviewPage() {
     const highSeverityOpen = cityScopedIssues.filter(
       (i) => i.status !== 'resolved' && i.status !== 'rejected' && i.effective_severity >= 4
     ).length;
-    const critical = BACKEND_CAPABILITIES.priorityScoringRpc
+    const critical = priorityBackendReady
       ? cityScopedIssues.filter((i) => i.priority_level === 'critical').length
+      : null;
+    const highPriority = priorityBackendReady
+      ? cityScopedIssues.filter((i) => i.priority_level === 'high').length
+      : null;
+    const mediumPriority = priorityBackendReady
+      ? cityScopedIssues.filter((i) => i.priority_level === 'medium').length
+      : null;
+    const lowPriority = priorityBackendReady
+      ? cityScopedIssues.filter((i) => i.priority_level === 'low').length
+      : null;
+    const overdueCount = priorityBackendReady
+      ? cityScopedIssues.filter((i) => i.is_overdue).length
       : null;
 
     const citizenCount = accounts.filter((a) => a.role === 'citizen').length;
@@ -119,16 +140,21 @@ export function OverviewPage() {
       resolved,
       highSeverityOpen,
       critical,
+      highPriority,
+      mediumPriority,
+      lowPriority,
+      overdueCount,
       citizenCount,
       authorityCount,
     };
-  }, [cityScopedIssues, accounts]);
+  }, [cityScopedIssues, accounts, priorityBackendReady]);
 
   const filteredQueue = useMemo(() => {
     const q = (localSearch || globalSearch).trim().toLowerCase();
     const list = cityScopedIssues.filter((issue) => {
       if (categoryFilter !== 'all' && issue.category_id !== categoryFilter) return false;
       if (statusFilter !== 'all' && issue.status !== statusFilter) return false;
+      if (priorityFilter !== 'all' && issue.priority_level !== priorityFilter) return false;
       if (q) {
         const hay = [
           issue.id,
@@ -146,6 +172,9 @@ export function OverviewPage() {
 
     const sorted = [...list];
     sorted.sort((a, b) => {
+      if (sortBy === 'priority_desc') {
+        return compareByPriorityQueue(a, b);
+      }
       if (sortBy === 'reports_desc') {
         return b.report_count - a.report_count || b.total_people_affected - a.total_people_affected;
       }
@@ -161,7 +190,17 @@ export function OverviewPage() {
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
     return sorted;
-  }, [cityScopedIssues, localSearch, globalSearch, categoryFilter, statusFilter, sortBy, categoriesById, lang]);
+  }, [
+    cityScopedIssues,
+    localSearch,
+    globalSearch,
+    categoryFilter,
+    statusFilter,
+    priorityFilter,
+    sortBy,
+    categoriesById,
+    lang,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQueue.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -361,6 +400,24 @@ export function OverviewPage() {
         </section>
       )}
 
+      {/* B0. Priority Overview Strip (Phase 5 Live Breakdown) */}
+      {!loading && priorityBackendReady && (
+        <section className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {[
+            { label: t('priority.critical'), value: kpis.critical ?? 0, style: 'border-[#E88D75] bg-[#FBE4DF]/70 text-[#963626] dark:bg-[#40211D] dark:text-[#F2A694] dark:border-[#8C4537]' },
+            { label: t('priority.high'), value: kpis.highPriority ?? 0, style: 'border-[#E8A975] bg-[#FCE9D8]/70 text-[#9A4B16] dark:bg-[#3E2716] dark:text-[#F3B583] dark:border-[#854D22]' },
+            { label: t('priority.medium'), value: kpis.mediumPriority ?? 0, style: 'border-[#F1D995] bg-[#FAF0CE]/70 text-[#7A5714] dark:bg-[#3A2F16] dark:text-[#F1D995] dark:border-[#6E5824]' },
+            { label: t('priority.low'), value: kpis.lowPriority ?? 0, style: 'border-[#9CD0B4] bg-[#DCEFE4]/70 text-[#1D5C48] dark:bg-[#19382E] dark:text-[#65CFC6] dark:border-[#286D67]' },
+            { label: t('authority.kpiOverdue'), value: kpis.overdueCount ?? 0, style: 'border-[#E88D75] bg-[#FBE4DF]/70 text-[#963626] dark:bg-[#40211D] dark:text-[#F2A694] dark:border-[#8C4537]' },
+          ].map((tile) => (
+            <div key={tile.label} className={`rounded-xl border px-3.5 py-2.5 text-xs ${tile.style}`}>
+              <div className="font-semibold">{tile.label}</div>
+              <div className="font-mono-num text-xl font-bold mt-0.5">{tile.value}</div>
+            </div>
+          ))}
+        </section>
+      )}
+
       {/* B. Priority / Triage Queue */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -429,11 +486,29 @@ export function OverviewPage() {
             </select>
 
             <select
+              value={priorityFilter}
+              onChange={(e) => {
+                setPriorityFilter(e.target.value as 'all' | PriorityLevel);
+                setPage(1);
+              }}
+              aria-label={t('common.allPriorities')}
+              className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-[#286D67] focus:outline-none"
+            >
+              <option value="all">{t('common.allPriorities')}</option>
+              {(['critical', 'high', 'medium', 'low'] as PriorityLevel[]).map((lvl) => (
+                <option key={lvl} value={lvl}>
+                  {t(`priority.${lvl}`)}
+                </option>
+              ))}
+            </select>
+
+            <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
               aria-label={t('dashboard.priorityQueue.sortBy')}
               className="h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 text-xs text-slate-700 dark:text-slate-200 focus:border-[#286D67] focus:outline-none"
             >
+              <option value="priority_desc">{t('dashboard.priorityQueue.sortOptions.priorityDesc')}</option>
               <option value="reports_desc">{t('dashboard.priorityQueue.sortOptions.reportsDesc')}</option>
               <option value="affected_desc">{t('dashboard.priorityQueue.sortOptions.affectedDesc')}</option>
               <option value="severity_desc">{t('dashboard.priorityQueue.sortOptions.severityDesc')}</option>
@@ -697,7 +772,15 @@ export function OverviewPage() {
 
       {/* D. Analytics Section */}
       <section aria-label={t('nav.analytics')}>
-        <AnalyticsCharts issues={cityScopedIssues} categories={categories} compact />
+        <AnalyticsCharts
+          issues={cityScopedIssues}
+          categories={categories}
+          departments={departments}
+          cities={cities}
+          allIssues={issues}
+          priorityBackendReady={priorityBackendReady}
+          compact
+        />
       </section>
 
       {/* D2. Department & City Breakdown */}

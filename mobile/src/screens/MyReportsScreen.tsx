@@ -288,7 +288,18 @@ export function MyReportsScreen({ navigation }: Props) {
               <Card>
                 <View className="flex-row items-center justify-between gap-2 flex-wrap mb-3">
                   <StatusBadge status={selected.status} />
-                  <Text className="text-xs text-muted">{formatDate(selected.created_at)}</Text>
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-xs text-muted">{formatDate(selected.created_at)}</Text>
+                    <Button
+                      label={t('community.viewDetails')}
+                      variant="secondary"
+                      onPress={() => {
+                        const targetId = selected.issue_id;
+                        setSelected(null);
+                        navigation.navigate('IssueDetail', { issueId: targetId });
+                      }}
+                    />
+                  </View>
                 </View>
 
                 <Text className="text-xl font-bold text-foreground">{selected.title}</Text>

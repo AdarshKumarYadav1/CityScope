@@ -197,14 +197,19 @@ export function HomeScreen({ navigation }: Props) {
       {/* Quick Action Bar for Native & Mobile Browsers */}
       <View className="flex-row flex-wrap gap-2 mb-5">
         <Button
-          label={t('home.navMyReports')}
+          label={t('home.navCommunity')}
           variant="secondary"
-          onPress={() => navigation.navigate('MyReports')}
+          onPress={() => navigation.navigate('Community')}
         />
         <Button
           label={t('home.navNearby')}
           variant="secondary"
           onPress={() => navigation.navigate('Nearby')}
+        />
+        <Button
+          label={t('home.navMyReports')}
+          variant="secondary"
+          onPress={() => navigation.navigate('MyReports')}
         />
         <Button
           label={t('home.navProfile')}
@@ -242,7 +247,7 @@ export function HomeScreen({ navigation }: Props) {
                   return (
                     <Pressable
                       key={item.my_report_id}
-                      onPress={() => navigation.navigate('MyReports')}
+                      onPress={() => navigation.navigate('IssueDetail', { issueId: item.issue_id })}
                       accessibilityRole="button"
                       className="rounded-lg border border-border-subtle bg-surface-subtle/50 px-3 py-2.5"
                     >
@@ -290,7 +295,7 @@ export function HomeScreen({ navigation }: Props) {
                   return (
                     <Pressable
                       key={item.issue_id}
-                      onPress={() => navigation.navigate('Nearby')}
+                      onPress={() => navigation.navigate('IssueDetail', { issueId: item.issue_id })}
                       accessibilityRole="button"
                       className="rounded-lg border border-border-subtle bg-surface-subtle/50 px-3 py-2.5"
                     >

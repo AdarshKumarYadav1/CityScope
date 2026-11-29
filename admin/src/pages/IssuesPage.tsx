@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Eye, FileWarning, FilterX, Search } from 'lucide-react';
 import { useCityScopeData } from '../context/CityScopeDataContext';
 import { formatDateShort, formatRelativePending, getLocalizedName } from '../lib/format';
+import { compareByPriorityQueue } from '../lib/priority';
 import { PriorityBadge, SeverityMeter, StatusBadge } from '../components/ui/Badges';
 import { EmptyState, ErrorBanner, TableSkeleton } from '../components/ui/States';
 import { IssueDetailDrawer } from '../components/issues/IssueDetailDrawer';
@@ -12,10 +13,17 @@ import type {
   EnrichedIssue,
   IssueStatus,
   LanguageCode,
+  PriorityLevel,
 } from '../types/database';
 
 type DateRangeKey = 'all' | '7d' | '30d' | '90d';
-type SortKey = 'created_desc' | 'reports_desc' | 'affected_desc' | 'severity_desc' | 'oldest_first';
+type SortKey =
+  | 'priority_desc'
+  | 'created_desc'
+  | 'reports_desc'
+  | 'affected_desc'
+  | 'severity_desc'
+  | 'oldest_first';
 
 const PAGE_SIZE = 12;
 
@@ -36,9 +44,10 @@ export function IssuesPage() {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState<'all' | PriorityLevel>('all');
   const [localityFilter, setLocalityFilter] = useState('all');
   const [dateRange, setDateRange] = useState<DateRangeKey>('all');
-  const [sortBy, setSortBy] = useState<SortKey>('created_desc');
+  const [sortBy, setSortBy] = useState<SortKey>('priority_desc');
   const [page, setPage] = useState(1);
   const [selectedIssue, setSelectedIssue] = useState<EnrichedIssue | null>(null);
   const [mountTimeMs] = useState(() => Date.now());
@@ -82,6 +91,7 @@ export function IssuesPage() {
     const list = cityScopedIssues.filter((issue) => {
       if (categoryFilter !== 'all' && issue.category_id !== categoryFilter) return false;
       if (statusFilter !== 'all' && issue.status !== statusFilter) return false;
+      if (priorityFilter !== 'all' && issue.priority_level !== priorityFilter) return false;
       if (localityFilter !== 'all' && (issue.locality?.trim() ?? '') !== localityFilter) {
         return false;
       }
@@ -103,6 +113,7 @@ export function IssuesPage() {
 
     const sorted = [...list];
     sorted.sort((a, b) => {
+      if (sortBy === 'priority_desc') return compareByPriorityQueue(a, b);
       if (sortBy === 'reports_desc') return b.report_count - a.report_count;
       if (sortBy === 'affected_desc') return b.total_people_affected - a.total_people_affected;
       if (sortBy === 'severity_desc') return b.effective_severity - a.effective_severity;
@@ -118,6 +129,7 @@ export function IssuesPage() {
     globalSearch,
     categoryFilter,
     statusFilter,
+    priorityFilter,
     localityFilter,
     dateRange,
     sortBy,
@@ -134,6 +146,7 @@ export function IssuesPage() {
     search !== '' ||
     categoryFilter !== 'all' ||
     statusFilter !== 'all' ||
+    priorityFilter !== 'all' ||
     localityFilter !== 'all' ||
     dateRange !== 'all';
 
@@ -141,6 +154,7 @@ export function IssuesPage() {
     setSearch('');
     setCategoryFilter('all');
     setStatusFilter('all');
+    setPriorityFilter('all');
     setLocalityFilter('all');
     setDateRange('all');
     setPage(1);
@@ -219,6 +233,23 @@ export function IssuesPage() {
         </select>
 
         <select
+          value={priorityFilter}
+          onChange={(e) => {
+            setPriorityFilter(e.target.value as 'all' | PriorityLevel);
+            setPage(1);
+          }}
+          aria-label={t('common.allPriorities')}
+          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
+        >
+          <option value="all">{t('common.allPriorities')}</option>
+          {(['critical', 'high', 'medium', 'low'] as PriorityLevel[]).map((lvl) => (
+            <option key={lvl} value={lvl}>
+              {t(`priority.${lvl}`)}
+            </option>
+          ))}
+        </select>
+
+        <select
           value={localityFilter}
           onChange={(e) => {
             setLocalityFilter(e.target.value);
@@ -256,6 +287,7 @@ export function IssuesPage() {
           aria-label={t('dashboard.priorityQueue.sortBy')}
           className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-[#286D67] focus:outline-none"
         >
+          <option value="priority_desc">{t('dashboard.priorityQueue.sortOptions.priorityDesc')}</option>
           <option value="created_desc">{t('dashboard.priorityQueue.sortOptions.createdDesc')}</option>
           <option value="reports_desc">{t('dashboard.priorityQueue.sortOptions.reportsDesc')}</option>
           <option value="affected_desc">{t('dashboard.priorityQueue.sortOptions.affectedDesc')}</option>
