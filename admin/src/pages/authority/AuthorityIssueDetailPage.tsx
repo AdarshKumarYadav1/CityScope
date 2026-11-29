@@ -58,6 +58,7 @@ export function AuthorityIssueDetailPage() {
   const [reports, setReports] = useState<AuthorityIssueReportSummary[]>([]);
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
   const [note, setNote] = useState('');
+  const [progressNote, setProgressNote] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [resolutionNote, setResolutionNote] = useState('');
@@ -119,12 +120,16 @@ export function AuthorityIssueDetailPage() {
   const hasAnyPermission = perms.canVerify || perms.canAssign || perms.canResolve || perms.canReject;
 
   async function handleAction(
-    action: 'verify' | 'assign' | 'start_progress' | 'resolve' | 'reject',
+    action: 'verify' | 'assign' | 'start_progress' | 'progress_note' | 'resolve' | 'reject',
     nextStatus: IssueStatus
   ) {
     if (!issue) return;
     setFeedback(null);
 
+    if (action === 'progress_note' && !progressNote.trim()) {
+      setFeedback({ type: 'error', message: t('authority.progressNoteRequired') });
+      return;
+    }
     if (action === 'reject' && !rejectionReason.trim()) {
       setFeedback({ type: 'error', message: t('issues.actions.rejectionReasonRequired') });
       return;
@@ -138,7 +143,14 @@ export function AuthorityIssueDetailPage() {
     const res = await transitionIssueStatus({
       issueId: issue.id,
       action,
-      note: action === 'reject' ? rejectionReason : action === 'resolve' ? resolutionNote : note,
+      note:
+        action === 'reject'
+          ? rejectionReason
+          : action === 'resolve'
+            ? resolutionNote
+            : action === 'progress_note'
+              ? progressNote
+              : note,
       dueAt: dueDate ? new Date(dueDate).toISOString() : null,
       resolutionFile: action === 'resolve' ? resolutionFile : null,
     });
@@ -147,9 +159,13 @@ export function AuthorityIssueDetailPage() {
     if (res.ok) {
       setFeedback({
         type: 'success',
-        message: t('issues.actions.transitionSuccess', { status: t(`status.${nextStatus}`) }),
+        message:
+          action === 'progress_note'
+            ? t('authority.progressNoteSuccess')
+            : t('issues.actions.transitionSuccess', { status: t(`status.${nextStatus}`) }),
       });
       setNote('');
+      setProgressNote('');
       setRejectionReason('');
       setResolutionNote('');
       setResolutionFile(null);
@@ -170,6 +186,15 @@ export function AuthorityIssueDetailPage() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <span
+            className={`rounded-lg border px-2 py-0.5 text-xs font-semibold ${
+              issue.assigned_to
+                ? 'border-[#9CD0B4] bg-[#DCEFE4] text-[#1D5C48] dark:border-[#286D67] dark:bg-[#19382E] dark:text-[#65CFC6]'
+                : 'border-[#E2D9C5] bg-[#EFE7D6]/70 text-[#52615D] dark:border-[#2C3834] dark:bg-[#242E2B] dark:text-[#CBD4CE]'
+            }`}
+          >
+            {issue.assigned_to ? t('authority.assignedToMeBadge') : t('authority.unassignedPoolBadge')}
+          </span>
           <PriorityBadge level={issue.priority_level} score={issue.priority_score} />
           <StatusBadge status={issue.status} />
           {issue.isOverdue && (
@@ -256,6 +281,38 @@ export function AuthorityIssueDetailPage() {
                     {formatRelativePending(issue.created_at, issue.resolved_at, lang)}
                   </span>{' '}
                   • {t('issues.supportersLabel', { count: issue.supporter_count })}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#EFE7D6] dark:border-[#2C3834]">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6E7D78] dark:text-[#97A6A0] mb-2">
+                {t('authority.timelineMetaTitle')}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                <div className="rounded-lg bg-[#F7F2E6]/60 dark:bg-[#242E2B]/60 px-2.5 py-1.5">
+                  <div className="text-[#6E7D78] dark:text-[#97A6A0]">{t('authority.verifiedAtLabel')}</div>
+                  <div className="font-medium text-[#303D3A] dark:text-[#F4EFE3]">
+                    {issue.verified_at ? formatDateTime(issue.verified_at, lang) : '—'}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#F7F2E6]/60 dark:bg-[#242E2B]/60 px-2.5 py-1.5">
+                  <div className="text-[#6E7D78] dark:text-[#97A6A0]">{t('authority.assignedAtLabel')}</div>
+                  <div className="font-medium text-[#303D3A] dark:text-[#F4EFE3]">
+                    {issue.assigned_at ? formatDateTime(issue.assigned_at, lang) : '—'}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#F7F2E6]/60 dark:bg-[#242E2B]/60 px-2.5 py-1.5">
+                  <div className="text-[#6E7D78] dark:text-[#97A6A0]">{t('authority.inProgressAtLabel')}</div>
+                  <div className="font-medium text-[#303D3A] dark:text-[#F4EFE3]">
+                    {issue.in_progress_at ? formatDateTime(issue.in_progress_at, lang) : '—'}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#F7F2E6]/60 dark:bg-[#242E2B]/60 px-2.5 py-1.5">
+                  <div className="text-[#6E7D78] dark:text-[#97A6A0]">{t('authority.resolvedAtLabel')}</div>
+                  <div className="font-medium text-[#303D3A] dark:text-[#F4EFE3]">
+                    {issue.resolved_at ? formatDateTime(issue.resolved_at, lang) : '—'}
+                  </div>
                 </div>
               </div>
             </div>
@@ -433,6 +490,36 @@ export function AuthorityIssueDetailPage() {
                     </button>
                   )}
                 </div>
+
+                {(issue.status === 'assigned' || issue.status === 'in_progress') &&
+                  (perms.canAssign || perms.canResolve) && (
+                    <div className="rounded-xl border border-[#E2D9C5] dark:border-[#2C3834] bg-[#F7F2E6]/60 dark:bg-[#242E2B]/60 p-3 space-y-2">
+                      <label
+                        htmlFor="authority-progress-note"
+                        className="block text-xs font-bold text-[#303D3A] dark:text-[#F4EFE3]"
+                      >
+                        {t('authority.progressNoteTitle')}
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          id="authority-progress-note"
+                          type="text"
+                          value={progressNote}
+                          onChange={(e) => setProgressNote(e.target.value)}
+                          placeholder={t('authority.progressNotePlaceholder')}
+                          className="flex-1 rounded-xl border border-[#CFC2A8] dark:border-[#364440] bg-[#FFFDF8] dark:bg-[#1B2321] px-2.5 py-1.5 text-xs text-[#303D3A] dark:text-[#F4EFE3]"
+                        />
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void handleAction('progress_note', issue.status)}
+                          className="rounded-xl border border-[#286D67] bg-[#FFFDF8] dark:bg-[#1B2321] px-3 py-1.5 text-xs font-semibold text-[#286D67] dark:text-[#65CFC6] hover:bg-[#DCEFE4]/50 disabled:opacity-50 cursor-pointer transition shrink-0"
+                        >
+                          {t('authority.addProgressNote')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                 {(issue.status === 'assigned' || issue.status === 'in_progress') && perms.canResolve && (
                   <div className="rounded-xl border border-[#9CD0B4] bg-[#DCEFE4]/45 dark:border-[#286D67] dark:bg-[#19382E] p-3 space-y-2.5">

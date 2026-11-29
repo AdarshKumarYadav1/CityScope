@@ -205,6 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthErrorKey(null);
     isSigningInRef.current = true;
     try {
+      const trimmedPhone = params.phone?.trim();
       const { data, error } = await supabase.auth.signUp({
         email: params.email.trim(),
         password: params.password,
@@ -212,6 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: {
             full_name: params.fullName.trim(),
             language: params.language,
+            ...(trimmedPhone ? { phone: trimmedPhone } : {}),
           },
         },
       });
@@ -221,7 +223,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return false;
       }
 
-      const trimmedPhone = params.phone?.trim();
       if (trimmedPhone && data.session) {
         await supabase
           .from('profiles')

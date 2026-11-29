@@ -1,5 +1,5 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { CityScopeDataProvider } from './context/CityScopeDataContext';
@@ -64,6 +64,29 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
   }
 }
 
+function CitizenPortalRedirect() {
+  const { pathname, search } = useLocation();
+  const suffix = pathname.replace(/^\/citizen\/?/, '');
+  const target = suffix ? `/portal/${suffix}${search}` : `/portal${search}`;
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location?.assign) {
+      window.location.assign(target);
+    }
+  }, [target]);
+
+  return (
+    <main className="min-h-screen flex items-center justify-center bg-[#F7F2E6] dark:bg-[#141A18] p-6">
+      <a
+        href={target}
+        className="rounded-xl bg-[#286D67] px-4 py-2 text-xs font-semibold text-[#FFFDF8]"
+      >
+        {target}
+      </a>
+    </main>
+  );
+}
+
 export function App() {
   return (
     <AppErrorBoundary>
@@ -72,6 +95,7 @@ export function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<LandingPage />} />
+              <Route path="/citizen/*" element={<CitizenPortalRedirect />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/admin/login" element={<LoginPage />} />
 

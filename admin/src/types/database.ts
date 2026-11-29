@@ -280,3 +280,34 @@ export interface ReportLimitsSetting {
   description_max_length: number;
   max_media_per_report: number;
 }
+
+export type MapVisualizationMode = 'markers' | 'heatmap' | 'hotspots' | 'both';
+
+export interface HeatmapPoint {
+  latitude: number;
+  longitude: number;
+  weight: number;
+  category_id: string;
+  issue_count: number;
+  report_count: number;
+  avg_priority_score: number | null;
+  is_blurred: boolean;
+}
+
+export interface HotspotCluster {
+  cluster_id: number;
+  city_id: string;
+  centroid_latitude: number;
+  centroid_longitude: number;
+  issue_count: number;
+  total_reports: number;
+  total_supporters: number;
+  total_people_affected: number;
+  dominant_category_id: string;
+  locality: string | null;
+  avg_priority_score: number | null;
+  max_priority_score: number | null;
+  max_priority_level: PriorityLevel | null;
+  radius_meters: number;
+  has_individual: boolean;
+}

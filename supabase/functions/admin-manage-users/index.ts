@@ -22,6 +22,7 @@ interface CreateAuthorityBody {
   department_id?: unknown;
   city_id?: unknown;
   can_verify?: unknown;
+  can_assign?: unknown;
   can_resolve?: unknown;
   can_reject?: unknown;
 }
@@ -93,8 +94,9 @@ Deno.serve(async (req: Request) => {
   const phone = typeof body.phone === 'string' ? body.phone.trim() || null : null;
   const language = body.language === 'hi' ? 'hi' : 'en';
   const departmentId = typeof body.department_id === 'string' ? body.department_id.trim() : '';
-  const cityId = typeof body.city_id === 'string' ? body.city_id.trim() : '';
+  const cityId = typeof body.city_id === 'string' && body.city_id.trim() ? body.city_id.trim() : null;
   const canVerify = body.can_verify !== false;
+  const canAssign = body.can_assign !== false;
   const canResolve = body.can_resolve !== false;
   const canReject = body.can_reject === true;
 
@@ -107,21 +109,31 @@ Deno.serve(async (req: Request) => {
   if (!fullName) {
     return jsonResponse({ ok: false, error: 'ERR_FULL_NAME_REQUIRED' }, 400);
   }
-  if (!departmentId || !cityId) {
+  if (!departmentId) {
     return jsonResponse({ ok: false, error: 'ERR_ASSIGNMENT_REQUIRED' }, 400);
   }
 
-  // Verify active department & city exist before creating Auth user
-  const [{ data: dept }, { data: city }] = await Promise.all([
-    serviceClient.from('departments').select('id').eq('id', departmentId).maybeSingle(),
-    serviceClient.from('cities').select('id').eq('id', cityId).maybeSingle(),
-  ]);
+  // Verify active department & optional city exist before creating Auth user
+  const { data: dept } = await serviceClient
+    .from('departments')
+    .select('id, is_active')
+    .eq('id', departmentId)
+    .maybeSingle();
 
-  if (!dept) {
+  if (!dept || dept.is_active === false) {
     return jsonResponse({ ok: false, error: 'ERR_INVALID_DEPARTMENT' }, 400);
   }
-  if (!city) {
-    return jsonResponse({ ok: false, error: 'ERR_INVALID_CITY' }, 400);
+
+  if (cityId) {
+    const { data: city } = await serviceClient
+      .from('cities')
+      .select('id, is_active')
+      .eq('id', cityId)
+      .maybeSingle();
+
+    if (!city || city.is_active === false) {
+      return jsonResponse({ ok: false, error: 'ERR_INVALID_CITY' }, 400);
+    }
   }
 
   try {
@@ -168,6 +180,7 @@ Deno.serve(async (req: Request) => {
         department_id: departmentId,
         city_id: cityId,
         can_verify: canVerify,
+        can_assign: canAssign,
         can_resolve: canResolve,
         can_reject: canReject,
         is_active: true,

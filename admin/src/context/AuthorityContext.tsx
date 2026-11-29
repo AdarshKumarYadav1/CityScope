@@ -88,7 +88,7 @@ interface AuthorityContextValue {
   getSignedMediaUrl: (storagePath: string) => Promise<string | null>;
   transitionIssueStatus: (params: {
     issueId: string;
-    action: 'verify' | 'assign' | 'start_progress' | 'resolve' | 'reject';
+    action: 'verify' | 'assign' | 'start_progress' | 'progress_note' | 'resolve' | 'reject';
     note?: string | null;
     dueAt?: string | null;
     resolutionFile?: File | null;
@@ -343,7 +343,7 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
       resolutionFile,
     }: {
       issueId: string;
-      action: 'verify' | 'assign' | 'start_progress' | 'resolve' | 'reject';
+      action: 'verify' | 'assign' | 'start_progress' | 'progress_note' | 'resolve' | 'reject';
       note?: string | null;
       dueAt?: string | null;
       resolutionFile?: File | null;

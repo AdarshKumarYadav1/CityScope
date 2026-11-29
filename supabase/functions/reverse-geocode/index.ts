@@ -95,7 +95,7 @@ Deno.serve(async (req: Request) => {
     global: { headers: { Authorization: authHeader } },
   });
   const { data: userData, error: userError } = await userClient.auth.getUser(token);
-  if (userError || !userData?.user) {
+  if (userError || !userData?.user || userData.user.is_anonymous === true) {
     return jsonResponse({ error: 'Unauthorized' }, 401);
   }
 
@@ -121,6 +121,16 @@ Deno.serve(async (req: Request) => {
   }
 
   const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
+
+  const { data: callerProfile } = await serviceClient
+    .from('profiles')
+    .select('is_active')
+    .eq('id', userData.user.id)
+    .maybeSingle();
+
+  if (!callerProfile || callerProfile.is_active === false) {
+    return jsonResponse({ error: 'ERR_ACCOUNT_DISABLED' }, 403);
+  }
 
   try {
     // 1. Load geocode settings (fail loudly if missing; no silent defaults)

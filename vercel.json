@@ -2,6 +2,18 @@
   "installCommand": "npm ci --prefix admin && npm ci --prefix mobile",
   "buildCommand": "npm run build --prefix admin",
   "outputDirectory": "admin/dist",
+  "redirects": [
+    {
+      "source": "/citizen",
+      "destination": "/portal",
+      "permanent": false
+    },
+    {
+      "source": "/citizen/:path*",
+      "destination": "/portal/:path*",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/portal",

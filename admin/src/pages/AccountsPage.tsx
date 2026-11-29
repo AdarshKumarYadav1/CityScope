@@ -147,6 +147,20 @@ export function AccountsPage() {
     }
   }
 
+  async function handleToggleUserRole(acc: AdminAccountRow) {
+    setFeedback(null);
+    const nextRole = acc.role === 'citizen' ? 'authority' : 'citizen';
+    const res = await updateAccount({
+      userId: acc.id,
+      role: nextRole,
+    });
+    if (!res.ok) {
+      setFeedback({ type: 'error', message: res.error || t('settings.saveError') });
+    } else {
+      setFeedback({ type: 'success', message: t('settings.saveSuccess') });
+    }
+  }
+
   async function handleToggleAssignmentActive(assign: AuthorityAssignmentRow) {
     setFeedback(null);
     const res = await upsertAuthorityAssignment({
@@ -625,6 +639,18 @@ export function AccountsPage() {
                       )}
                       <button
                         type="button"
+                        onClick={() => void handleToggleUserRole(acc)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#F7F2E6] dark:bg-[#242E2B] px-2.5 py-1.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] cursor-pointer"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5 text-[#7952A6]" aria-hidden="true" />
+                        <span>
+                          {acc.role === 'citizen'
+                            ? t('accounts.promoteToAuthority')
+                            : t('accounts.demoteToCitizen')}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => void handleToggleUserActive(acc)}
                         className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
                           acc.is_active
@@ -663,6 +689,16 @@ export function AccountsPage() {
                                 </span>
                                 <span className="text-[11px] opacity-85">
                                   ({city ? getLocalizedName(city, lang) : t('accounts.allCitiesOption')})
+                                </span>
+                                <span className="text-[10px] font-medium opacity-80">
+                                  {[
+                                    assign.can_verify ? t('accounts.permVerify') : null,
+                                    assign.can_assign ? t('accounts.permAssign') : null,
+                                    assign.can_resolve ? t('accounts.permResolve') : null,
+                                    assign.can_reject ? t('accounts.permReject') : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
                                 </span>
                                 <button
                                   type="button"

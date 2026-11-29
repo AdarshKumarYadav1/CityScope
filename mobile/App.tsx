@@ -20,6 +20,7 @@ import { CommunityFeedScreen } from './src/screens/CommunityFeedScreen';
 import { ReportScreen } from './src/screens/ReportScreen';
 import { MyReportsScreen } from './src/screens/MyReportsScreen';
 import { NearbyIssuesScreen } from './src/screens/NearbyIssuesScreen';
+import { NotificationsScreen } from './src/screens/NotificationsScreen';
 import { IssueDetailScreen } from './src/screens/IssueDetailScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { LoadingState } from './src/components/ui';
@@ -36,6 +37,7 @@ export type AppStackParamList = {
   Report: undefined;
   MyReports: undefined;
   Nearby: undefined;
+  Notifications: undefined;
   IssueDetail: { issueId: string };
   Profile: undefined;
 };
@@ -77,6 +79,7 @@ function buildWebLinking(
         Report: 'report',
         MyReports: 'my-reports',
         Nearby: 'nearby',
+        Notifications: 'notifications',
         IssueDetail: 'issues/:issueId',
         Profile: 'profile',
       };
@@ -138,6 +141,7 @@ function RootNavigator() {
           <AppStack.Screen name="Report" component={ReportScreen} />
           <AppStack.Screen name="MyReports" component={MyReportsScreen} />
           <AppStack.Screen name="Nearby" component={NearbyIssuesScreen} />
+          <AppStack.Screen name="Notifications" component={NotificationsScreen} />
           <AppStack.Screen name="IssueDetail" component={IssueDetailScreen} />
           <AppStack.Screen name="Profile" component={ProfileScreen} />
         </AppStack.Navigator>

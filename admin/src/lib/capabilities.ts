@@ -6,15 +6,15 @@
 export const BACKEND_CAPABILITIES = {
   /** Phase 5: server-side SQL priority scoring, community feed, and breakdown RPCs (migration 00014) */
   priorityScoringRpc: true,
-  /** Phase 6: get_heatmap(city, category, statuses) & ST_ClusterDBSCAN RPC not yet deployed */
-  heatmapRpc: false,
+  /** Phase 6: get_heatmap() & get_hotspots() PostGIS ST_ClusterDBSCAN RPCs (migration 00015) */
+  heatmapRpc: true,
   /** Attribute updates & DB-enforced status workflow transitions (migration 00013) */
   issueAttributeUpdate: true,
   workflowTransitionRpc: true,
   /** Municipal Authority portal & account management (migrations 00012-00013) */
   authorityPortal: true,
   adminAccountManagement: true,
-  /** Phase 8: notifications table + Realtime + read_at update exist; auto triggers pending Phase 8 */
+  /** Phase 8-9: notifications table + Realtime + automatic DB triggers (migrations 00013-00017) */
   notificationsTable: true,
-  notificationTriggers: false,
+  notificationTriggers: true,
 } as const;

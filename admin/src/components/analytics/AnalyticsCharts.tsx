@@ -211,6 +211,35 @@ export function AnalyticsCharts({
     return { resolvedCount: resolved.length, openCount, rate, avgDays };
   }, [issues]);
 
+  const departmentPerformance = useMemo(() => {
+    if (departments.length === 0) return [];
+    return departments
+      .map((dept) => {
+        const deptIssues = issues.filter((i) => i.department_id === dept.id);
+        const resolved = deptIssues.filter((i) => i.status === 'resolved');
+        const open = deptIssues.filter((i) => i.status !== 'resolved' && i.status !== 'rejected');
+        const overdue = open.filter((i) => i.is_overdue).length;
+        const rate = deptIssues.length > 0 ? Math.round((resolved.length / deptIssues.length) * 100) : 0;
+        const avgDays =
+          resolved.length > 0
+            ? resolved.reduce(
+                (sum, item) => sum + getDaysPending(item.created_at, item.resolved_at),
+                0
+              ) / resolved.length
+            : null;
+        return {
+          dept,
+          total: deptIssues.length,
+          openCount: open.length,
+          resolvedCount: resolved.length,
+          rate,
+          overdue,
+          avgDays,
+        };
+      })
+      .sort((a, b) => b.total - a.total || b.rate - a.rate);
+  }, [departments, issues]);
+
   const submissionTrends = useMemo(() => {
     if (issues.length === 0) return [];
     const byDay = new Map<string, { count: number; scoreSum: number; scoreCnt: number }>();
@@ -628,6 +657,53 @@ export function AnalyticsCharts({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Department Performance & Resolution Breakdown */}
+      {!compact && departmentPerformance.length > 0 && (
+        <div className="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {t('analytics.departmentPerformance')}
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th scope="col" className="py-2 pr-4">{t('analytics.deptColDepartment')}</th>
+                  <th scope="col" className="py-2 px-3">{t('analytics.deptColTotal')}</th>
+                  <th scope="col" className="py-2 px-3">{t('analytics.deptColOpen')}</th>
+                  <th scope="col" className="py-2 px-3">{t('analytics.deptColResolved')}</th>
+                  <th scope="col" className="py-2 px-3">{t('analytics.deptColRate')}</th>
+                  <th scope="col" className="py-2 px-3">{t('analytics.deptColOverdue')}</th>
+                  <th scope="col" className="py-2 pl-3 text-right">{t('analytics.deptColAvgDays')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {departmentPerformance.map((row) => (
+                  <tr key={row.dept.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    <td className="py-2.5 pr-4 font-medium text-slate-900 dark:text-slate-100">
+                      {getLocalizedName(row.dept, lang)}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono-num">{row.total}</td>
+                    <td className="py-2.5 px-3 font-mono-num">{row.openCount}</td>
+                    <td className="py-2.5 px-3 font-mono-num text-emerald-700 dark:text-emerald-400">
+                      {row.resolvedCount}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono-num font-semibold">{row.rate}%</td>
+                    <td className="py-2.5 px-3 font-mono-num text-rose-700 dark:text-rose-400">
+                      {row.overdue}
+                    </td>
+                    <td className="py-2.5 pl-3 text-right font-mono-num">
+                      {row.avgDays !== null
+                        ? t('analytics.daysUnit', { days: row.avgDays.toFixed(1) })
+                        : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

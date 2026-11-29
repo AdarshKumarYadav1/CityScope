@@ -212,6 +212,11 @@ export function HomeScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('MyReports')}
         />
         <Button
+          label={t('home.navNotifications')}
+          variant="secondary"
+          onPress={() => navigation.navigate('Notifications')}
+        />
+        <Button
           label={t('home.navProfile')}
           variant="secondary"
           onPress={() => navigation.navigate('Profile')}

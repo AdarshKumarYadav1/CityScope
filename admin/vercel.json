@@ -1,4 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/citizen",
+      "destination": "/portal",
+      "permanent": false
+    },
+    {
+      "source": "/citizen/:path*",
+      "destination": "/portal/:path*",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/portal",

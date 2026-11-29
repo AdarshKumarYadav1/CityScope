@@ -709,3 +709,108 @@ export async function fetchCitizenIssueDetail(issueId: string): Promise<{
     backendReady: true,
   };
 }
+
+export interface CitizenNotificationItem {
+  id: string;
+  user_id: string;
+  issue_id: string;
+  type: string;
+  created_at: string;
+  read_at: string | null;
+  issue_title?: string | null;
+  issue_status?: IssueStatus | null;
+  issue_locality?: string | null;
+}
+
+export async function fetchCitizenNotifications(
+  userId: string
+): Promise<CitizenNotificationItem[]> {
+  const { data, error } = await supabase
+    .from('notifications')
+    .select('id, user_id, issue_id, type, created_at, read_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  if (error) throw error;
+
+  const rawList = Array.isArray(data) ? (data as CitizenNotificationItem[]) : [];
+  if (rawList.length === 0) return [];
+
+  const issueIds = Array.from(new Set(rawList.map((n) => n.issue_id).filter(Boolean)));
+  const issueMap = new Map<
+    string,
+    { title: string | null; status: IssueStatus | null; locality: string | null }
+  >();
+
+  if (issueIds.length > 0) {
+    try {
+      const myRes = await fetchMyReportedIssues(userId);
+      for (const my of myRes.items) {
+        issueMap.set(my.issue_id, {
+          title: my.title,
+          status: my.status,
+          locality: my.is_individual ? null : my.locality,
+        });
+      }
+    } catch {
+      // Fall back safely to issues_public view below
+    }
+
+    const missingIds = issueIds.filter((id) => !issueMap.has(id));
+    if (missingIds.length > 0) {
+      try {
+        const { data: pubRows } = await supabase
+          .from('issues_public')
+          .select('id, title, status, locality, is_individual')
+          .in('id', missingIds);
+
+        for (const row of (pubRows ?? []) as Array<Record<string, unknown>>) {
+          const isIndiv = Boolean(row.is_individual);
+          issueMap.set(String(row.id), {
+            title: (row.title as string | null) ?? null,
+            status: (row.status as IssueStatus | null) ?? null,
+            locality: isIndiv ? null : ((row.locality as string | null) ?? null),
+          });
+        }
+      } catch {
+        // Non-fatal title enrichment fallback
+      }
+    }
+  }
+
+  return rawList.map((notif) => {
+    const meta = issueMap.get(notif.issue_id);
+    return {
+      ...notif,
+      issue_title: meta?.title ?? null,
+      issue_status: meta?.status ?? null,
+      issue_locality: meta?.locality ?? null,
+    };
+  });
+}
+
+export async function markCitizenNotificationRead(
+  notificationId: string,
+  userId: string
+): Promise<string> {
+  const readAt = new Date().toISOString();
+  const { error } = await supabase
+    .from('notifications')
+    .update({ read_at: readAt })
+    .eq('id', notificationId)
+    .eq('user_id', userId);
+  if (error) throw error;
+  return readAt;
+}
+
+export async function markAllCitizenNotificationsRead(userId: string): Promise<string> {
+  const readAt = new Date().toISOString();
+  const { error } = await supabase
+    .from('notifications')
+    .update({ read_at: readAt })
+    .eq('user_id', userId)
+    .is('read_at', null);
+  if (error) throw error;
+  return readAt;
+}

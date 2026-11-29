@@ -172,3 +172,69 @@ For Vercel:
 - Either set the Vercel Root Directory to `/` (uses root [vercel.json](file:///Users/harshkumar/Documents/GitHub/CityScope/vercel.json)) or `admin/` (uses [admin/vercel.json](file:///Users/harshkumar/Documents/GitHub/CityScope/admin/vercel.json)).
 - Set environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the build script falls back to `VITE_*` if `EXPO_PUBLIC_*` is unset).
 
+---
+
+## 7. Phase 6: Category-Wise Heatmap & Geographic Hotspot Detection
+
+Phase 6 adds PostGIS-backed spatial intelligence to the Operations Console (`/admin/map`), combining weighted issue density heatmaps with automated DBSCAN hotspot clustering.
+
+### Database & PostGIS (`00015_phase6_heatmap_and_hotspots.sql`)
+
+- **`public.utm_srid_for_point(lon, lat)`**: Computes the local WGS84 UTM EPSG code (e.g., EPSG `32643` for Bhopal, `32644` for Lucknow/Delhi) per issue/city so meter-based clustering uses metric coordinates rather than raw degrees.
+- **`public.get_heatmap(p_city_id, p_category_id, p_statuses)`**:
+  - Filters out `is_duplicate = true` issues and non-approved/private individual records as appropriate.
+  - Uses Phase 5 `compute_priority_details(...)` for weighted intensity and enforces `priority_caps.reports` + `priority_weights` from `public.settings`.
+  - Applies `privacy_blur_decimals` (3 decimals, ~110 m) for individual-category issues when called by unauthenticated or standard citizen users, while returning aggregate fields (`latitude`, `longitude`, `weight`, `category_id`, `issue_count`, `report_count`, `avg_priority_score`, `is_blurred`) without any citizen PII.
+- **`public.get_hotspots(p_city_id, p_category_id, p_statuses)`**:
+  - Reads `hotspot_cluster.distance_meters` (default `300`) and `hotspot_cluster.min_points` (default `3`) from `public.settings`.
+  - Clusters issues per city and UTM zone via `ST_ClusterDBSCAN(geom_metric, eps => distance_meters, minpoints => min_points)`.
+  - Pre-blurs individual-category points prior to clustering and masks centroid/locality (`locality = NULL`) for unauthorized callers when a cluster contains individual-category issues.
+  - Returns cluster aggregates: `cluster_id`, `city_id`, `centroid_latitude`, `centroid_longitude`, `issue_count`, `total_reports`, `total_supporters`, `total_people_affected`, `dominant_category_id`, `locality`, `avg_priority_score`, `max_priority_score`, `max_priority_level`, `radius_meters`, and `has_individual`.
+
+### Admin Web Console (`admin/`)
+
+- **`leaflet.heat` (`HeatLayer`)**: Added to `admin/package.json` and integrated into `LeafletIssueMap.tsx` alongside metric `L.circle` + `L.circleMarker` hotspot cluster overlays.
+- **Interactive Controls (`LiveMapPage.tsx`)**:
+  - Live `City`, `Category`, and `Status` filters driving both `get_heatmap()` and `get_hotspots()` RPCs.
+  - Mode switcher (`Both`, `Heatmap`, `Hotspots`, `Pins Only`), independent `Issue Pins` overlay toggle, dynamic legend, clear filters, loading/empty/RPC-missing states, and clickable hotspot cards.
+  - **Hotspot Inspector Side Panel**: Displays cluster metrics, lists nearby matching issues to open `IssueDetailDrawer`, and deep-links to `/admin/issues` pre-filtered by dominant category, locality, and status (`IssuesPage.tsx`).
+
+### Verification Suites
+
+- **PostgreSQL / PostGIS SQL suite**: `supabase/tests/07_heatmap.sql`
+- **Frontend Vitest suite**: `admin/src/__tests__/phase6Heatmap.test.tsx`
+
+---
+
+## 8. Phases 7–10: Complete Authority, Citizen & Admin Portals and Production Integration
+
+### Database Migrations (`00016`–`00017`) & Edge Functions
+
+1. **Migration `00016_phase7_authority_workflow_sync.sql`**:
+   - Extends `public.authority_assignments` with `can_assign` and optional `NULL city_id` (All-Cities scope).
+   - Updates `authority_can_access_issue`, `authority_list_issues`, and `authority_list_priority_issues` to support All-Cities authority assignments cleanly.
+   - Adds the frontend-aligned `transition_issue_status(p_issue_id, p_action, p_note, p_department_id, p_assigned_to, p_due_at, p_resolution_storage_path)` RPC supporting `verify`, `assign`, `start_progress`, intermediate `progress_note` logging, `resolve` (mandatory note + uploaded photo), `reject`, and admin `reopen`.
+2. **Migration `00017_phase9_admin_management_and_notifications.sql` & Edge Function `admin-manage-users`**:
+   - Synchronizes `admin_update_account(p_target_user_id, ...)`, `admin_upsert_authority_assignment(..., p_can_assign, ...)` with optional `NULL city_id`, 3-arg `admin_provision_authority_by_email`, and non-destructive `admin_assign_issue` preserving existing `severity_override` when omitted.
+   - Seeds `notification_settings` in `public.settings` and activates `trg_issues_notify_admins` (`notify_admins_on_new_issue`) to alert active administrators whenever a new citizen report is created.
+   - Updates `admin-manage-users` Edge Function to support optional `city_id = null` and `can_assign`.
+
+### Portal Capabilities & Routing
+
+- **`/portal/*` (with `/citizen/*` alias redirects)**: Citizen Portal (`mobile/` Expo Web): registration/login/reset password, GPS + manual Leaflet pin picker, `reverse-geocode` Edge Function, compressed image/video uploads, `find_similar_issues` duplicate prevention + "I Face This Too", `My Reports`, `Nearby Issues`, `Community Feed`, `Profile`, and the **`Notifications`** center (`NotificationsScreen.tsx`).
+- **`/authority/*`**: Department-scoped Authority Desk (`AuthorityDashboardPage`, `AuthorityIssuesPage`, `AuthorityIssueDetailPage` with assignment milestone strip, intermediate field progress notes, video/photo evidence viewer, resolution proof upload, and `AuthorityProfilePage`).
+- **`/admin/*`**: Full Platform Oversight (`OverviewPage`, `IssuesPage` with original & supporting report inspection in `IssueDetailDrawer`, `LiveMapPage` heatmap/hotspots, `ResolvedPage` before/after comparison, `AnalyticsPage` with Department Performance & Resolution metrics, `NotificationsPage`, `AccountsPage` with role promotion/demotion & authority scopes, and `SettingsPage` with notification trigger settings & department officer counts).
+
+### End-to-End Automated Test Suites & Build Verification
+
+- **SQL Suites (run inside transaction rollback against linked Supabase/PostGIS)**:
+  - `supabase/tests/07_heatmap.sql`
+  - `supabase/tests/08_phase7_authority_workflow.sql`
+  - `supabase/tests/09_phase9_admin_and_notifications.sql`
+  - `supabase/tests/10_phase10_e2e_rbac.sql`
+- **Admin & Authority Web (`admin/`)**: `.\node_modules\.bin\vitest.cmd run` + `.\node_modules\.bin\tsc.cmd -b --noEmit` + `.\node_modules\.bin\oxlint.cmd`
+- **Citizen Portal (`mobile/`)**: `.\node_modules\.bin\jest.cmd` + `.\node_modules\.bin\tsc.cmd --noEmit`
+- **Unified Production Web Build (`admin/` + `/portal`)**: `cd admin && npm run build`
+
+
+

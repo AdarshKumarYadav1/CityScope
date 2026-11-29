@@ -11,19 +11,22 @@ export type CitizenNavRoute =
   | 'Report'
   | 'MyReports'
   | 'Nearby'
+  | 'Notifications'
   | 'IssueDetail'
   | 'Profile';
 
 interface CitizenShellProps {
   activeRoute: CitizenNavRoute;
-  onNavigate: (route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Profile') => void;
+  onNavigate: (
+    route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Notifications' | 'Profile'
+  ) => void;
   title?: string;
   children: ReactNode;
   scroll?: boolean;
 }
 
 const NAV_ITEMS: Array<{
-  route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Profile';
+  route: 'Home' | 'Community' | 'Report' | 'MyReports' | 'Nearby' | 'Notifications' | 'Profile';
   labelKey: string;
 }> = [
   { route: 'Home', labelKey: 'home.navDashboard' },
@@ -31,6 +34,7 @@ const NAV_ITEMS: Array<{
   { route: 'Nearby', labelKey: 'home.navNearby' },
   { route: 'Report', labelKey: 'home.navReport' },
   { route: 'MyReports', labelKey: 'home.navMyReports' },
+  { route: 'Notifications', labelKey: 'home.navNotifications' },
   { route: 'Profile', labelKey: 'home.navProfile' },
 ];
 

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import {
   Building2,
   CheckCircle2,
@@ -52,6 +53,7 @@ export function SettingsPage() {
     categories,
     departments,
     cities,
+    authorityAssignments,
     loading,
     refreshAll,
     updatePriorityScoringConfig,
@@ -118,6 +120,11 @@ export function SettingsPage() {
     title_max_length: 120,
     description_max_length: 1000,
     max_media_per_report: 1,
+  });
+  const [notifSettings, setNotifSettings] = useState({
+    notify_admins_on_new_issue: true,
+    notify_citizens_on_status: true,
+    notify_citizens_on_progress_note: true,
   });
 
   // Tab 3: Category editor
@@ -197,6 +204,9 @@ export function SettingsPage() {
     setReportLimits(
       readJsonSetting<ReportLimitsSetting>(settingsMap.report_limits?.value, reportLimits)
     );
+    setNotifSettings(
+      readJsonSetting(settingsMap.notification_settings?.value, notifSettings)
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settingsMap]);
 
@@ -208,11 +218,20 @@ export function SettingsPage() {
     weights.urgency;
 
   async function upsertSetting(key: string, value: unknown) {
-    const { error: upsertErr } = await supabase
-      .from('settings')
+    const query = supabase.from('settings');
+    if (!(key in settingsMap) && typeof query.upsert === 'function') {
+      const { error: upsertErr } = await query.upsert(
+        { key, value, updated_at: new Date().toISOString() },
+        { onConflict: 'key' }
+      );
+      if (upsertErr) throw new Error(upsertErr.message);
+      return;
+    }
+
+    const { error: updateErr } = await query
       .update({ value, updated_at: new Date().toISOString() })
       .eq('key', key);
-    if (upsertErr) throw new Error(upsertErr.message);
+    if (updateErr) throw new Error(updateErr.message);
   }
 
   const scoringSum =
@@ -306,6 +325,7 @@ export function SettingsPage() {
         upsertSetting('map_tile_attribution', tileAttribution.trim()),
         upsertSetting('media_limits', mediaLimits),
         upsertSetting('report_limits', reportLimits),
+        upsertSetting('notification_settings', notifSettings),
       ]);
       await refreshAll();
       setFeedback({ type: 'success', message: t('settings.saveSuccess') });
@@ -1172,6 +1192,53 @@ export function SettingsPage() {
             </div>
           </div>
 
+          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-slate-900">
+              {t('settings.notificationConfigTitle')}
+            </h3>
+            <div className="space-y-2.5 text-xs text-slate-700">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={notifSettings.notify_admins_on_new_issue}
+                  onChange={(e) =>
+                    setNotifSettings((p) => ({
+                      ...p,
+                      notify_admins_on_new_issue: e.target.checked,
+                    }))
+                  }
+                />
+                <span>{t('settings.fields.notifyAdminsNewIssue')}</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={notifSettings.notify_citizens_on_status}
+                  onChange={(e) =>
+                    setNotifSettings((p) => ({
+                      ...p,
+                      notify_citizens_on_status: e.target.checked,
+                    }))
+                  }
+                />
+                <span>{t('settings.fields.notifyCitizensStatus')}</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={notifSettings.notify_citizens_on_progress_note}
+                  onChange={(e) =>
+                    setNotifSettings((p) => ({
+                      ...p,
+                      notify_citizens_on_progress_note: e.target.checked,
+                    }))
+                  }
+                />
+                <span>{t('settings.fields.notifyCitizensProgressNote')}</span>
+              </label>
+            </div>
+          </div>
+
           <div className="flex justify-end">
             <button
               type="submit"
@@ -1472,14 +1539,33 @@ export function SettingsPage() {
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   <th scope="col" className="py-2.5 px-4">{t('settings.departmentForm.nameEn')}</th>
                   <th scope="col" className="py-2.5 px-3">{t('settings.departmentForm.nameHi')}</th>
+                  <th scope="col" className="py-2.5 px-3">{t('settings.departmentForm.categoriesCol')}</th>
+                  <th scope="col" className="py-2.5 px-3">{t('settings.departmentForm.officersCol')}</th>
                   <th scope="col" className="py-2.5 px-4 text-right">{t('dashboard.priorityQueue.columns.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {departments.map((dept) => (
+                {departments.map((dept) => {
+                  const deptCatCount = categories.filter((c) => c.default_department_id === dept.id).length;
+                  const deptOfficerCount = new Set(
+                    authorityAssignments
+                      .filter((a) => a.department_id === dept.id && a.is_active)
+                      .map((a) => a.user_id)
+                  ).size;
+                  return (
                   <tr key={dept.id} className="hover:bg-slate-50/60">
                     <td className="py-2.5 px-4 font-medium text-slate-900">{dept.name_en}</td>
                     <td className="py-2.5 px-3 text-slate-700">{dept.name_hi}</td>
+                    <td className="py-2.5 px-3 font-mono-num text-slate-600">{deptCatCount}</td>
+                    <td className="py-2.5 px-3 font-mono-num text-slate-700">
+                      <span className="mr-2 font-semibold">{deptOfficerCount}</span>
+                      <Link
+                        to="/admin/accounts"
+                        className="text-[11px] font-medium text-[#286D67] hover:underline"
+                      >
+                        {t('settings.departmentForm.manageOfficersLink')}
+                      </Link>
+                    </td>
                     <td className="py-2.5 px-4 text-right space-x-2">
                       <button
                         type="button"
@@ -1499,7 +1585,8 @@ export function SettingsPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

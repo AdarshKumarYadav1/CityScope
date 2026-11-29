@@ -164,6 +164,11 @@ values
     'people_affected_options',
     '[1, 5, 10, 25, 50, 100]'::jsonb,
     'Allowed discrete options for the people affected selector'
+  ),
+  (
+    'notification_settings',
+    '{"notify_admins_on_new_issue": true, "notify_citizens_on_status": true, "notify_citizens_on_progress_note": true}'::jsonb,
+    'Controls automatic in-app notifications for new citizen submissions, status transitions, and field progress notes'
   )
 on conflict (key) do update set
   value = excluded.value,

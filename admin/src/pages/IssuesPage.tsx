@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Eye, FileWarning, FilterX, Search } from 'lucide-react';
 import { useCityScopeData } from '../context/CityScopeDataContext';
@@ -41,11 +42,18 @@ export function IssuesPage() {
     refreshAll,
   } = useCityScopeData();
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState(
+    () => searchParams.get('category') || 'all'
+  );
+  const [statusFilter, setStatusFilter] = useState(
+    () => searchParams.get('status') || 'all'
+  );
   const [priorityFilter, setPriorityFilter] = useState<'all' | PriorityLevel>('all');
-  const [localityFilter, setLocalityFilter] = useState('all');
+  const [localityFilter, setLocalityFilter] = useState(
+    () => searchParams.get('locality') || 'all'
+  );
   const [dateRange, setDateRange] = useState<DateRangeKey>('all');
   const [sortBy, setSortBy] = useState<SortKey>('priority_desc');
   const [page, setPage] = useState(1);
@@ -158,6 +166,9 @@ export function IssuesPage() {
     setLocalityFilter('all');
     setDateRange('all');
     setPage(1);
+    if (searchParams.toString()) {
+      setSearchParams({}, { replace: true });
+    }
   }
 
   const activeDrawerIssue = useMemo(

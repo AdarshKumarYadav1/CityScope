@@ -46,6 +46,7 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
   const {
     categories,
     departments,
+    reports,
     media,
     statusHistory,
     profilesById,
@@ -81,6 +82,16 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
   const category = useMemo(
     () => categories.find((c) => c.id === issue?.category_id) ?? null,
     [categories, issue?.category_id]
+  );
+
+  const issueReports = useMemo(
+    () =>
+      issue
+        ? reports
+            .filter((r) => r.issue_id === issue.id)
+            .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+        : [],
+    [reports, issue]
   );
 
   const issueMedia = useMemo(
@@ -428,6 +439,54 @@ export function IssueDetailDrawer({ issue, onClose }: IssueDetailDrawerProps) {
                 breakdown={issue.priority_breakdown}
               />
             </div>
+
+            {issueReports.length > 0 && (
+              <div className="pt-3 border-t border-slate-100 space-y-2.5">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  {t('issues.detail.sectionReports', { count: issueReports.length })}
+                </h4>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  {issueReports.map((rep) => {
+                    const reporter = profilesById[rep.user_id];
+                    const reporterLabel =
+                      reporter?.full_name || `${rep.user_id.slice(0, 8)}...`;
+                    return (
+                      <div
+                        key={rep.id}
+                        className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs space-y-1"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold border ${
+                                rep.kind === 'original'
+                                  ? 'border-[#9CD0B4] bg-[#DCEFE4] text-[#1D5C48]'
+                                  : 'border-[#A9B6E8] bg-[#E6ECFA] text-[#3B4B85]'
+                              }`}
+                            >
+                              {rep.kind === 'original'
+                                ? t('issues.detail.originalReportTag')
+                                : t('issues.detail.supportReportTag')}
+                            </span>
+                            <span className="font-semibold text-slate-800">{reporterLabel}</span>
+                          </div>
+                          <span className="text-[11px] text-slate-500">
+                            {t(`urgency.${rep.urgency}`)} •{' '}
+                            {t('issues.detail.peopleAffectedInline', {
+                              count: rep.people_affected,
+                            })}{' '}
+                            • {formatDateTime(rep.created_at, lang)}
+                          </span>
+                        </div>
+                        {rep.kind === 'support' && rep.description && (
+                          <p className="text-slate-700 leading-snug">{rep.description}</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* 3. Evidence & Media */}
