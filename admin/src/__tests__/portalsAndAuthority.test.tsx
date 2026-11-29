@@ -484,4 +484,38 @@ describe('Three-Portal RBAC, Municipal Authority Portal & Admin Accounts', () =>
     expect(screen.getByRole('link', { name: 'Explore Nearby Issues' })).toHaveAttribute('href', '/portal/nearby');
     expect(screen.getByRole('link', { name: 'Authority Sign In' })).toHaveAttribute('href', '/authority/login');
   });
+
+  it('supports password toggle and hackathon demo login on /authority/login', async () => {
+    window.history.pushState({}, '', '/authority/login');
+    render(<App />);
+
+    const pwInput = await screen.findByLabelText('Password');
+    expect(pwInput).toHaveAttribute('type', 'password');
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(pwInput).toHaveAttribute('type', 'text');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Demo Login (Hackathon)' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Demo credentials are not configured.');
+
+    vi.stubEnv('VITE_DEMO_AUTHORITY_EMAIL', 'officer-demo@chaukascitizen.gov');
+    vi.stubEnv('VITE_DEMO_AUTHORITY_PASSWORD', 'officer-pass');
+    mockSignInWithPassword.mockResolvedValue({
+      data: {
+        user: { id: 'auth-user-1', email: 'officer-demo@chaukascitizen.gov' },
+        session: { user: { id: 'auth-user-1', email: 'officer-demo@chaukascitizen.gov' } },
+      },
+      error: null,
+    });
+
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Demo Login (Hackathon)' }));
+      expect(await screen.findByText('Welcome, Officer Priya')).toBeInTheDocument();
+      expect(mockSignInWithPassword).toHaveBeenCalledWith({
+        email: 'officer-demo@chaukascitizen.gov',
+        password: 'officer-pass',
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

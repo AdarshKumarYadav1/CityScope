@@ -53,10 +53,28 @@ export function PortalAuthCard({
 
   return (
     <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="min-h-screen justify-center p-4 sm:p-6 bg-background"
+      className="flex-1 bg-background relative"
+      contentContainerClassName="min-h-screen justify-center p-4 sm:p-6 bg-background relative overflow-hidden"
     >
-      <View className="mx-auto w-full max-w-4xl flex-col lg:flex-row rounded-[24px] border-2 border-border-subtle bg-surface overflow-hidden shadow-lg">
+      {/* Large Aesthetic Geometric Background Circles */}
+      <View
+        aria-hidden
+        className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#65CFC6]/35"
+      />
+      <View
+        aria-hidden
+        className="pointer-events-none absolute -top-16 right-[8%] h-64 w-64 rounded-full bg-[#F1D995]/55"
+      />
+      <View
+        aria-hidden
+        className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full bg-[#A9B6E8]/40"
+      />
+      <View
+        aria-hidden
+        className="pointer-events-none absolute -bottom-16 left-[18%] h-52 w-52 rounded-full bg-[#C9DECE]/70"
+      />
+
+      <View className="relative z-10 mx-auto w-full max-w-4xl flex-col lg:flex-row rounded-[24px] border-2 border-border-subtle bg-surface overflow-hidden shadow-lg">
         {/* Left Illustrated Pastel Brand Panel — matches Admin & Authority Login */}
         <View className="lg:w-[42%] bg-[#286D67] p-7 sm:p-8 justify-between overflow-hidden relative">
           <View className="space-y-5">

@@ -66,6 +66,12 @@ export const en = {
     passwordPlaceholder: 'Enter your password',
     signIn: 'Sign In',
     signingIn: 'Signing in...',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    demoDivider: 'Hackathon Quick Access',
+    demoLogin: 'Demo Login (Hackathon)',
+    demoNotConfigured:
+      'Demo credentials are not configured. Set VITE_DEMO_ADMIN_EMAIL and VITE_DEMO_ADMIN_PASSWORD in admin/.env to enable one-click demo login.',
     emailRequired: 'Email is required.',
     emailInvalid: 'Please enter a valid email address.',
     passwordRequired: 'Password is required.',

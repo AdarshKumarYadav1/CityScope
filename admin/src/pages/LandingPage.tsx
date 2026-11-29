@@ -241,7 +241,7 @@ export function LandingPage() {
           </a>
 
           {/* Centre: Section Links */}
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -251,24 +251,12 @@ export function LandingPage() {
                 {link.label}
               </a>
             ))}
-            <a
-              href="/portal"
-              className="text-sm font-bold text-[#286D67] dark:text-[#65CFC6] hover:text-[#1F5752] dark:hover:text-[#A5ECE6] transition-colors"
-            >
-              {t('landing.nav.citizenPortal')}
-            </a>
           </nav>
 
-          {/* Right: Theme + Language + Authority + Admin Login + Citizen Portal */}
+          {/* Right: Theme + Language + Admin Login + Sign Up */}
           <div className="hidden md:flex items-center gap-2">
             <ThemeSwitcher />
             <LanguageSwitcher />
-            <Link
-              to="/authority/login"
-              className="inline-flex h-8 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#52615D] dark:text-[#CBD4CE] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
-            >
-              {t('landing.nav.authorityLogin')}
-            </Link>
             <Link
               to="/login"
               className="inline-flex h-8 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3.5 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3] hover:bg-[#EFE7D6] dark:hover:bg-[#2E3A36] transition"
@@ -317,20 +305,6 @@ export function LandingPage() {
               ))}
             </nav>
             <div className="pt-2 border-t border-[#EFE7D6] dark:border-[#2C3834] grid grid-cols-2 gap-2">
-              <a
-                href="/portal"
-                onClick={() => setMobileMenuOpen(false)}
-                className="col-span-2 inline-flex h-9 items-center justify-center rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
-              >
-                {t('landing.portals.citizenAction')}
-              </a>
-              <Link
-                to="/authority/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex h-9 items-center justify-center rounded-xl border border-[#CFC2A8] dark:border-[#3E4D48] bg-[#FFFDF8] dark:bg-[#242E2B] px-3 text-xs font-semibold text-[#303D3A] dark:text-[#F4EFE3]"
-              >
-                {t('landing.nav.authorityLogin')}
-              </Link>
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
@@ -338,6 +312,13 @@ export function LandingPage() {
               >
                 {t('landing.nav.login')}
               </Link>
+              <a
+                href="/portal"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex h-9 items-center justify-center rounded-xl bg-[#286D67] px-3 text-xs font-semibold text-[#FFFDF8] hover:bg-[#1F5752]"
+              >
+                {t('landing.nav.signUp')}
+              </a>
             </div>
           </div>
         )}
