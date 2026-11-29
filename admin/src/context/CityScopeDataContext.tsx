@@ -674,12 +674,12 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         return { ok: false, error: 'Assignment RPC unavailable.' };
       }
 
+      void canAssign;
       const { error: rpcErr } = await supabase.rpc('admin_upsert_authority_assignment', {
         p_user_id: userId,
         p_department_id: departmentId,
         p_city_id: cityId,
         p_can_verify: canVerify,
-        p_can_assign: canAssign,
         p_can_resolve: canResolve,
         p_can_reject: canReject,
         p_is_active: isActive,
@@ -763,8 +763,11 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         'admin_provision_authority_by_email',
         {
           p_email: email.trim(),
-          p_full_name: fullName.trim() || null,
-          p_phone: phone?.trim() || null,
+          p_department_id: departmentId,
+          p_city_id: cityId,
+          p_can_verify: canVerify,
+          p_can_resolve: canResolve,
+          p_can_reject: canReject,
         }
       );
 
@@ -775,18 +778,20 @@ export function CityScopeDataProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      return upsertAuthorityAssignment({
-        userId: String(userId),
-        departmentId,
-        cityId,
-        canVerify,
-        canAssign,
-        canResolve,
-        canReject,
-        isActive: true,
-      });
+      const trimmedName = fullName.trim();
+      const trimmedPhone = phone?.trim() || '';
+      if (trimmedName || trimmedPhone) {
+        await supabase.rpc('admin_update_account', {
+          p_user_id: String(userId),
+          p_full_name: trimmedName || null,
+          p_phone: trimmedPhone || null,
+        });
+      }
+
+      await refreshAll();
+      return { ok: true };
     },
-    [refreshAll, upsertAuthorityAssignment]
+    [refreshAll]
   );
 
   const markNotificationRead = useCallback(async (notificationId: string) => {
