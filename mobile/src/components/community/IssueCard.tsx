@@ -86,7 +86,11 @@ export function IssueCard({
   }
 
   return (
-    <View className="rounded-xl bg-surface border border-border-subtle p-5">
+    <View
+      className={`rounded-3xl ${
+        Platform.OS === 'web' ? 'cs-glass-card' : 'bg-surface'
+      } border border-border-subtle p-5`}
+    >
       {/* Header: Avatar, Privacy-Safe Reporter Attribution, Time, Category, Badges & Menu */}
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-0">
@@ -206,7 +210,9 @@ export function IssueCard({
           <Pressable
             onPress={() => onOpenDetail(item.issue_id)}
             accessibilityRole="button"
-            className="min-h-[36px] rounded-lg px-3 py-1.5 bg-surface-subtle/75 border border-border-subtle flex-row items-center gap-1.5 active:opacity-80"
+            className={`${
+              Platform.OS === 'web' ? 'cs-comic-btn-sm' : ''
+            } min-h-[36px] rounded-xl px-3 py-1.5 bg-surface-subtle/75 border border-border-subtle flex-row items-center gap-1.5 active:opacity-80`}
           >
             <Text className="text-xs font-semibold text-foreground">
               {t('community.viewDetails')}
@@ -218,7 +224,7 @@ export function IssueCard({
             <Pressable
               onPress={() => void handleShare()}
               accessibilityRole="button"
-              className="min-h-[36px] rounded-lg px-3 py-1.5 border border-border-subtle bg-surface flex-row items-center gap-1.5 active:opacity-80"
+              className="cs-comic-btn-sm min-h-[36px] rounded-xl px-3 py-1.5 border border-border-subtle bg-surface flex-row items-center gap-1.5 active:opacity-80"
             >
               <CommunityIcon name="share" size={13} color="#5A6661" />
               <Text className="text-xs font-medium text-muted">

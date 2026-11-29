@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Text } from 'react-native';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
@@ -44,6 +44,8 @@ export function Button({
   const isDisabled = disabled || loading;
   const styles = VARIANT_CLASSES[variant];
 
+  const webComicClass = Platform.OS === 'web' && !isDisabled ? 'cs-comic-btn' : '';
+
   return (
     <Pressable
       onPress={onPress}
@@ -52,9 +54,9 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      className={`min-h-[44px] rounded-md px-4 py-3 flex-row items-center justify-center ${
+      className={`min-h-[44px] rounded-2xl px-4 py-3 flex-row items-center justify-center ${
         styles.container
-      } ${isDisabled ? 'opacity-60' : 'active:opacity-85'} ${className}`}
+      } ${webComicClass} ${isDisabled ? 'opacity-60' : 'active:opacity-85'} ${className}`}
     >
       {loading ? (
         <ActivityIndicator color={styles.spinner} />

@@ -1,3 +1,84 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Citizen Portal web parity with Admin Dashboard frosted surfaces & comic buttons */
+.cs-glass-card {
+  background-color: rgba(255, 253, 248, 0.76);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.cs-dark-glass-card {
+  background-color: rgba(27, 38, 36, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.cs-comic-btn,
+.cs-comic-btn-sm {
+  position: relative;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+  transition-timing-function:
+    linear(0, 0.35 12%, 1.14 42%, 0.96 68%, 1.02 84%, 1),
+    linear(0, 0.35 12%, 1.14 42%, 0.96 68%, 1.02 84%, 1),
+    ease-out,
+    ease-out;
+}
+
+.cs-comic-btn:hover:not([aria-disabled="true"]) {
+  transform: translate(-3px, -5px) scale(1.03) rotate(-1deg);
+  border-color: #303d3a;
+  box-shadow:
+    0 0 0 2px #303d3a,
+    5px 6px 0 0 #303d3a;
+}
+
+.cs-comic-btn:active:not([aria-disabled="true"]) {
+  transform: translate(1px, 1px) scale(0.98) rotate(0deg);
+  border-color: #303d3a;
+  box-shadow:
+    0 0 0 2px #303d3a,
+    1px 2px 0 0 #303d3a;
+}
+
+.cs-comic-btn-sm:hover:not([aria-disabled="true"]) {
+  z-index: 2;
+  transform: translate(-2px, -3px) scale(1.03) rotate(-0.6deg);
+  border-color: #303d3a;
+  box-shadow:
+    0 0 0 1.5px #303d3a,
+    3px 4px 0 0 #303d3a;
+}
+
+.cs-comic-btn-sm:active:not([aria-disabled="true"]) {
+  transform: translate(1px, 1px) scale(0.98) rotate(0deg);
+  border-color: #303d3a;
+  box-shadow:
+    0 0 0 1.5px #303d3a,
+    1px 1px 0 0 #303d3a;
+}
+
+.cs-comic-btn:focus-visible,
+.cs-comic-btn-sm:focus-visible {
+  outline: 2px solid #303d3a;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-comic-btn,
+  .cs-comic-btn-sm {
+    transition: box-shadow 150ms ease-out, background-color 150ms ease-out;
+  }
+
+  .cs-comic-btn:hover:not([aria-disabled="true"]),
+  .cs-comic-btn:active:not([aria-disabled="true"]),
+  .cs-comic-btn-sm:hover:not([aria-disabled="true"]),
+  .cs-comic-btn-sm:active:not([aria-disabled="true"]) {
+    transform: none;
+  }
+}

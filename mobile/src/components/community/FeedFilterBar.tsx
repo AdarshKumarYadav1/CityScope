@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FormSection, OptionPicker, TextField } from '../ui';
 import { CommunityIcon } from './CommunityIcon';
@@ -60,7 +60,11 @@ export function FeedFilterBar({
   const hasSecondaryActive = categoryFilter !== 'all' || statusFilter !== 'all';
 
   return (
-    <View className="rounded-xl bg-surface border border-border-subtle p-4 mb-4">
+    <View
+      className={`rounded-3xl ${
+        Platform.OS === 'web' ? 'cs-glass-card' : 'bg-surface'
+      } border border-border-subtle p-4 mb-4`}
+    >
       {/* Compact Search Input */}
       <View className="flex-row items-center gap-2 mb-3">
         <View className="flex-1">

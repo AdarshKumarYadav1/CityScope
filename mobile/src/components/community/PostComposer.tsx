@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { CommunityIcon } from './CommunityIcon';
 import { getUserInitials } from './UserProfilePanel';
@@ -11,9 +11,11 @@ interface PostComposerProps {
 export function PostComposer({ userName, onStartReport }: PostComposerProps) {
   const { t } = useTranslation();
   const initials = getUserInitials(userName);
+  const glassClass = Platform.OS === 'web' ? 'cs-glass-card' : 'bg-surface';
+  const webBtnClass = Platform.OS === 'web' ? 'cs-comic-btn-sm' : '';
 
   return (
-    <View className="rounded-xl bg-surface border border-border-subtle p-4 mb-4">
+    <View className={`rounded-3xl ${glassClass} border border-border-subtle p-4 mb-4`}>
       <View className="flex-row items-center gap-3">
         <View className="h-10 w-10 rounded-full bg-olive-soft border border-olive-border items-center justify-center shrink-0">
           <Text className="text-xs font-bold text-olive">{initials}</Text>
@@ -59,7 +61,7 @@ export function PostComposer({ userName, onStartReport }: PostComposerProps) {
         <Pressable
           onPress={onStartReport}
           accessibilityRole="button"
-          className="min-h-[36px] rounded-lg bg-olive px-3.5 py-1.5 flex-row items-center gap-1.5 active:opacity-85"
+          className={`${webBtnClass} min-h-[36px] rounded-2xl bg-olive px-3.5 py-1.5 flex-row items-center gap-1.5 active:opacity-85`}
         >
           <CommunityIcon name="report" size={14} color="#FFFDF9" />
           <Text className="text-xs font-semibold text-primary-foreground">

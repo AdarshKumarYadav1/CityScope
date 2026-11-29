@@ -24,6 +24,7 @@ export function AuthorityIssuesPage() {
     cities,
     tileUrl,
     tileAttribution,
+    globalSearch,
     loading,
   } = useAuthorityData();
 
@@ -49,7 +50,7 @@ export function AuthorityIssuesPage() {
   );
 
   const filteredIssues = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = (search || globalSearch).trim().toLowerCase();
     const cutoffMs =
       dateRange === '7d'
         ? mountTimeMs - 7 * 86400000
@@ -111,6 +112,7 @@ export function AuthorityIssuesPage() {
     overdueOnly,
     sortBy,
     search,
+    globalSearch,
     categoriesById,
     lang,
     mountTimeMs,

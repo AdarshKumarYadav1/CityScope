@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EnrichedIssue, IssueStatus } from '../../types/database';
+import type { IssueStatus } from '../../types/database';
 
 const STATUS_META: Array<{
   status: IssueStatus;
@@ -16,7 +16,7 @@ const STATUS_META: Array<{
 ];
 
 interface StatusAnalyticsProps {
-  issues: EnrichedIssue[];
+  issues: Array<{ status: IssueStatus }>;
   onSelectStatus?: (status: IssueStatus) => void;
 }
 

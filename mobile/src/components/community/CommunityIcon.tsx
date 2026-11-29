@@ -21,7 +21,9 @@ export type CommunityIconName =
   | 'close'
   | 'sparkles'
   | 'dots'
-  | 'refresh';
+  | 'refresh'
+  | 'chevronLeft'
+  | 'chevronRight';
 
 const WEB_PATHS: Record<CommunityIconName, string[]> = {
   dashboard: [
@@ -100,6 +102,8 @@ const WEB_PATHS: Record<CommunityIconName, string[]> = {
     'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16',
     'M8 16H3v5',
   ],
+  chevronLeft: ['m15 18-6-6 6-6'],
+  chevronRight: ['m9 18 6-6-6-6'],
 };
 
 const NATIVE_FALLBACKS: Record<CommunityIconName, string> = {
@@ -123,6 +127,8 @@ const NATIVE_FALLBACKS: Record<CommunityIconName, string> = {
   sparkles: '✦',
   dots: '•••',
   refresh: '↻',
+  chevronLeft: '‹',
+  chevronRight: '›',
 };
 
 export function CommunityIcon({

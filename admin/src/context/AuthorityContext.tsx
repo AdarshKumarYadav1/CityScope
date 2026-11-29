@@ -82,6 +82,8 @@ interface AuthorityContextValue {
   error: string | null;
   backendReady: boolean;
   priorityBackendReady: boolean;
+  globalSearch: string;
+  setGlobalSearch: (value: string) => void;
   refreshAll: () => Promise<void>;
   getPermissionsForIssue: (issue: AuthorityScopedIssue) => AuthorityIssuePermissions;
   fetchIssueReports: (issueId: string) => Promise<AuthorityIssueReportSummary[]>;
@@ -150,6 +152,7 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [backendReady, setBackendReady] = useState(true);
   const [priorityBackendReady, setPriorityBackendReady] = useState(true);
+  const [globalSearch, setGlobalSearch] = useState('');
 
   const refreshAll = useCallback(async () => {
     if (!session || profile?.role !== 'authority') {
@@ -397,6 +400,8 @@ export function AuthorityProvider({ children }: { children: ReactNode }) {
         error,
         backendReady,
         priorityBackendReady,
+        globalSearch,
+        setGlobalSearch,
         refreshAll,
         getPermissionsForIssue,
         fetchIssueReports,

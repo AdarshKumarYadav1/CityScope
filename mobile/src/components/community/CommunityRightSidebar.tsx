@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '../ui';
 import { CommunityIcon } from './CommunityIcon';
@@ -51,31 +51,35 @@ export function CommunityRightSidebar({
   }
   const topCategories = categories.slice(0, 6);
 
+  const glassClass = Platform.OS === 'web' ? 'cs-glass-card' : 'bg-surface';
+  const darkGlassClass = Platform.OS === 'web' ? 'cs-dark-glass-card' : 'bg-[#1B2624]';
+  const webBtnSmClass = Platform.OS === 'web' ? 'cs-comic-btn-sm' : '';
+
   return (
     <View className="gap-4">
-      {/* 1. Community Snapshot */}
-      <View className="rounded-xl bg-surface border border-border-subtle p-4">
-        <Text className="text-xs font-bold uppercase tracking-wider text-olive mb-3">
+      {/* 1. Contrasting Dark Charcoal-Teal Community Snapshot */}
+      <View className={`rounded-3xl border border-[#2C3A37] p-4 ${darkGlassClass}`}>
+        <Text className="text-xs font-bold uppercase tracking-wider text-[#65CFC6] mb-3">
           {t('community.snapshotTitle')}
         </Text>
         <View className="grid grid-cols-3 gap-2 flex-row">
-          <View className="flex-1 rounded-lg bg-surface-subtle/80 p-2.5">
-            <Text className="text-base font-bold text-foreground">
+          <View className="flex-1 rounded-2xl bg-[#212E2C] p-2.5 border border-[#2C3E3A]">
+            <Text className="text-base font-bold text-[#FFFDF8]">
               {Math.max(totalCount, activeCount)}
             </Text>
-            <Text className="text-[11px] text-muted mt-0.5" numberOfLines={1}>
+            <Text className="text-[11px] text-[#A7B8B2] mt-0.5" numberOfLines={1}>
               {t('community.activeCount')}
             </Text>
           </View>
-          <View className="flex-1 rounded-lg bg-surface-subtle/80 p-2.5">
-            <Text className="text-base font-bold text-primary">{resolvedCount}</Text>
-            <Text className="text-[11px] text-muted mt-0.5" numberOfLines={1}>
+          <View className="flex-1 rounded-2xl bg-[#212E2C] p-2.5 border border-[#2C3E3A]">
+            <Text className="text-base font-bold text-[#65CFC6]">{resolvedCount}</Text>
+            <Text className="text-[11px] text-[#A7B8B2] mt-0.5" numberOfLines={1}>
               {t('community.resolvedCount')}
             </Text>
           </View>
-          <View className="flex-1 rounded-lg bg-surface-subtle/80 p-2.5">
-            <Text className="text-base font-bold text-olive">{supportersSum}</Text>
-            <Text className="text-[11px] text-muted mt-0.5" numberOfLines={1}>
+          <View className="flex-1 rounded-2xl bg-[#212E2C] p-2.5 border border-[#2C3E3A]">
+            <Text className="text-base font-bold text-[#F1D995]">{supportersSum}</Text>
+            <Text className="text-[11px] text-[#A7B8B2] mt-0.5" numberOfLines={1}>
               {t('community.supportersTotal')}
             </Text>
           </View>
@@ -83,12 +87,16 @@ export function CommunityRightSidebar({
       </View>
 
       {/* 2. Nearby Issues Panel */}
-      <View className="rounded-xl bg-surface border border-border-subtle p-4">
+      <View className={`rounded-3xl ${glassClass} border border-border-subtle p-4`}>
         <View className="flex-row items-center justify-between mb-3">
           <Text className="text-xs font-bold uppercase tracking-wider text-olive">
             {t('community.nearbyPanelTitle')}
           </Text>
-          <Pressable onPress={onOpenNearby} accessibilityRole="button">
+          <Pressable
+            onPress={onOpenNearby}
+            accessibilityRole="button"
+            className={`${webBtnSmClass} rounded-xl px-2 py-0.5`}
+          >
             <Text className="text-xs font-semibold text-primary">
               {t('community.openNearbyMap')}
             </Text>
@@ -127,7 +135,7 @@ export function CommunityRightSidebar({
 
       {/* 3. Trending Categories (from real categories table) */}
       {topCategories.length > 0 ? (
-        <View className="rounded-xl bg-surface border border-border-subtle p-4">
+        <View className={`rounded-3xl ${glassClass} border border-border-subtle p-4`}>
           <Text className="text-xs font-bold uppercase tracking-wider text-olive mb-3">
             {t('community.trendingTitle')}
           </Text>
@@ -171,7 +179,7 @@ export function CommunityRightSidebar({
       ) : null}
 
       {/* 4. Community Highlights (top supported issues from active feed) */}
-      <View className="rounded-xl bg-surface border border-border-subtle p-4">
+      <View className={`rounded-3xl ${glassClass} border border-border-subtle p-4`}>
         <View className="flex-row items-center gap-1.5 mb-3">
           <CommunityIcon name="sparkles" size={14} color="#73693D" />
           <Text className="text-xs font-bold uppercase tracking-wider text-olive">
